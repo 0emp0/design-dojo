@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nébule Parfums</title>
+<meta name="description" content="Perfume made in small batches in Grasse. A sample business by Emp0.">
+<meta name="theme-color" content="#f3eee6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect x=%225%22 y=%228%22 width=%2214%22 height=%2214%22 rx=%223%22 fill=%22%23c8325a%22/%3E%3Crect x=%229%22 y=%222%22 width=%226%22 height=%225%22 fill=%22%231d1a17%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Albert+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3eee6;
+    --ink: #1c1916;
+    --ink-2: rgba(28, 25, 22, .66);
+    --ink-3: rgba(28, 25, 22, .4);
+    --line: rgba(28, 25, 22, .15);
+    --rose: #b8304f;
+    --display: "Bodoni Moda", "Didot", serif;
+    --sans: "Albert Sans", system-ui, sans-serif;
+    --gutter: clamp(16px, 4.5vw, 76px);
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body { margin: 0; background: transparent; color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body.loading { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  :focus-visible { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0; font-optical-sizing: auto; }
+  em { font-style: italic; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  .fallback #gl { display: none; }
+  .fallback body { background: radial-gradient(60% 50% at 70% 40%, #f0d2d8, transparent 70%), radial-gradient(50% 40% at 85% 75%, #e4dccb, transparent 70%), var(--paper); }
+  main, footer { position: relative; z-index: 2; }
+  .mask { display: block; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; }
+  .mask > span { display: inline-block; will-change: transform; }
+  .label { font-size: 11.5px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); }
+  .frost { background: rgba(243, 238, 230, .62); backdrop-filter: blur(18px) saturate(120%); -webkit-backdrop-filter: blur(18px) saturate(120%); }
+
+  .loader { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: grid; place-items: center; }
+  .loader-in { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .loader-word { font-family: var(--display); font-size: clamp(28px, 4vw, 44px); letter-spacing: .34em; padding-left: .34em; display: flex; }
+  .loader-word span { opacity: 0; }
+  .loader-line { width: 120px; height: 1px; background: var(--line); position: relative; overflow: hidden; }
+  .loader-line i { position: absolute; inset: 0; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px var(--gutter); transition: transform .7s var(--ease); }
+  .nav.hide { transform: translateY(-120%); }
+  .wordmark { font-family: var(--display); font-size: 20px; letter-spacing: .38em; text-transform: uppercase; font-weight: 500; }
+  .nav-links { display: flex; align-items: center; gap: 30px; font-size: 13.5px; }
+  .nav-links > a:not(.bag) { color: var(--ink-2); transition: color .3s; position: relative; }
+  .nav-links > a:not(.bag):hover { color: var(--ink); }
+  .bag { display: inline-flex; gap: 10px; align-items: center; padding: 9px 18px; border: 1px solid var(--ink); border-radius: 999px; }
+  .bag b { font-weight: 600; min-width: 1ch; text-align: center; }
+
+  /* hero */
+  .hero { min-height: 100svh; position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 130px var(--gutter) clamp(40px, 8vh, 90px); pointer-events: none; }
+  .hero .label { margin-bottom: 26px; display: flex; gap: 14px; align-items: center; }
+  .hero .label::before { content: ""; width: 30px; height: 1px; background: currentColor; }
+  .hero h1 { font-size: clamp(54px, 8.4vw, 150px); line-height: .9; letter-spacing: -0.03em; max-width: 9.5ch; font-variation-settings: "opsz" 96; }
+  .hero h1 em { color: var(--rose); }
+  .hero-foot { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-top: 34px; }
+  .hero-foot p { margin: 0; max-width: 24rem; font-size: 16px; color: var(--ink-2); }
+  .stir { display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+  .stir svg { width: 38px; height: 38px; }
+  .stir svg path { stroke-dasharray: 40; animation: stir 3.2s var(--ease) infinite; }
+  @keyframes stir { 0% { stroke-dashoffset: 40; } 60%, 100% { stroke-dashoffset: 0; } }
+
+  /* notes */
+  .notes { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 10vh var(--gutter) 0; }
+  .notes .rail { grid-column: 2; }
+  .tier { min-height: 92svh; display: flex; flex-direction: column; justify-content: center; padding: 8vh 0; }
+  .tier-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 26px; }
+  .tier-head .n { font-family: var(--display); font-size: 15px; font-style: italic; color: var(--ink-3); }
+  .tier h2 { font-size: clamp(44px, 5vw, 86px); line-height: .95; letter-spacing: -0.02em; margin-bottom: 22px; }
+  .tier h2 em { color: var(--rose); }
+  .tier p { margin: 0 0 34px; color: var(--ink-2); max-width: 29rem; font-size: 16px; }
+  .note-words { display: flex; flex-wrap: wrap; gap: 6px 0; font-family: var(--display); font-size: clamp(28px, 2.6vw, 42px); line-height: 1.15; }
+  .note-words button { display: inline-flex; align-items: baseline; gap: 12px; padding-right: 22px; transition: opacity .4s; text-align: left; }
+  .note-words button i { width: .32em; height: .32em; border-radius: 50%; transform: translateY(-.12em); flex: none; transition: transform .5s var(--ease); }
+  .note-words button small { font-family: var(--sans); font-size: 12px; letter-spacing: .06em; color: var(--ink-3); transform: translateY(-.9em); }
+  .note-words:hover button { opacity: .35; }
+  .note-words button:hover { opacity: 1; }
+  .note-words button:hover i { transform: translateY(-.12em) scale(1.5); }
+  .timeline { position: absolute; left: var(--gutter); top: 0; bottom: 0; width: 1px; pointer-events: none; }
+
+  /* collection */
+  .collection { padding: 18vh var(--gutter) 14vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  .collection .head { grid-column: 1 / 3; display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 6vh; }
+  .collection h2 { font-size: clamp(56px, 7.4vw, 128px); line-height: .9; letter-spacing: -0.025em; }
+  .collection h2 em { color: var(--rose); }
+  .collection .head p { max-width: 23rem; color: var(--ink-2); margin: 0 0 .6em; }
+  .perfumes { border-top: 1px solid var(--line); }
+  .perfume { border-bottom: 1px solid var(--line); padding: 26px 0; cursor: pointer; }
+  .perfume-top { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; }
+  .perfume h3 { font-size: clamp(38px, 3.6vw, 62px); line-height: 1; letter-spacing: -0.02em; transition: transform .6s var(--ease), color .4s; }
+  .perfume .price { font-family: var(--display); font-size: 24px; white-space: nowrap; }
+  .perfume .price small { font-family: var(--sans); font-size: 12px; color: var(--ink-3); margin-left: 6px; }
+  .perfume .tri { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13.5px; color: var(--ink-2); }
+  .perfume .tri span { display: inline-flex; gap: 8px; align-items: center; }
+  .perfume .tri i { width: 9px; height: 9px; border-radius: 50%; }
+  .perfume .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .7s var(--ease); }
+  .perfume .more > div { overflow: hidden; }
+  .perfume .more p { margin: 16px 0 16px; max-width: 30rem; color: var(--ink-2); font-size: 15px; }
+  .perfume.on .more { grid-template-rows: 1fr; }
+  .perfume.on h3 { transform: translateX(16px); }
+  .perfume:not(.on) h3 { color: var(--ink-3); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 12px 22px; border-radius: 999px; border: 1px solid var(--ink); font-size: 14px; font-weight: 500; transition: background .3s, color .3s; }
+  .btn:hover, .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: transparent; color: var(--ink); }
+
+  /* compose */
+  .compose { padding: 16vh var(--gutter) 14vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  .compose .card { grid-column: 1; padding: clamp(24px, 3vw, 44px); border-radius: 6px; }
+  .compose h2 { font-size: clamp(50px, 5.6vw, 96px); line-height: .92; letter-spacing: -0.025em; margin: 18px 0 18px; }
+  .compose h2 em { color: var(--rose); }
+  .compose .card > p { color: var(--ink-2); max-width: 28rem; margin: 0 0 30px; }
+  .pick { padding: 18px 0; border-top: 1px solid var(--line); }
+  .pick h4 { margin: 0 0 12px; display: flex; justify-content: space-between; font-weight: 600; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); }
+  .pick h4 span { font-weight: 400; letter-spacing: .04em; text-transform: none; font-size: 12.5px; color: var(--ink-3); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px 9px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 14.5px; transition: border-color .3s, background .3s, color .3s; }
+  .chip:hover { border-color: var(--ink-3); }
+  .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; }
+  .namefield { display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .namefield label, .order label { font-weight: 600; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); }
+  .namefield input, .order input { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0; font-family: var(--display); font-size: 26px; border-radius: 0; transition: border-color .3s; }
+  .order input { font-family: var(--sans); font-size: 17px; }
+  .namefield input:focus, .order input:focus { outline: none; border-color: var(--ink); }
+  .summary { padding: 18px 0 0; border-top: 1px solid var(--line); }
+  .summary .char { font-family: var(--display); font-style: italic; font-size: 22px; line-height: 1.25; margin: 0 0 20px; }
+  .order { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; }
+  .order .f { display: flex; flex-direction: column; gap: 4px; }
+  .ordered { display: none; }
+  .card.done .order { display: none; }
+  .card.done .ordered { display: block; }
+  .ordered p { margin: 0 0 8px; color: var(--ink-2); }
+
+  footer { padding: 14vh var(--gutter) 30px; overflow: hidden; }
+  .giant { font-family: var(--display); font-size: 17vw; line-height: .8; letter-spacing: .02em; margin: 0 0 3vw -0.03em; display: flex; justify-content: space-between; }
+  .giant span { display: inline-block; }
+  .foot { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+  .toast { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; padding: 13px 20px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 14px; transition: opacity .3s, transform .5s var(--ease); pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    .nav-links > a:not(.bag) { display: none; }
+    .hero { justify-content: flex-start; padding-top: 104px; }
+    .hero h1 { font-size: clamp(48px, 13.5vw, 84px); }
+    .hero-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; margin: 0; }
+    .hero-foot p { font-size: 14.5px; max-width: 15rem; }
+    .stir span { display: none; }
+    .notes { grid-template-columns: 1fr; padding-top: 0; }
+    .notes .rail { grid-column: 1; }
+    .tier { min-height: 0; padding: 26vh 0 8vh; }
+    .tier-inner { padding: 22px; border-radius: 6px; background: rgba(243, 238, 230, .66); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .collection, .compose { grid-template-columns: 1fr; }
+    .collection { padding-top: 12vh; }
+    .collection .head { grid-column: 1; flex-direction: column; align-items: start; }
+    .perfumes { margin-top: 34vh; padding: 0 18px; border-radius: 6px; background: rgba(243, 238, 230, .7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+    .compose .card { margin-top: 36vh; }
+    .order { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .nav { padding: 16px; }
+    .wordmark { font-size: 16px; letter-spacing: .3em; }
+    .bag { padding: 7px 14px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stir svg path { animation: none; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="loading">
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-in">
+    <div class="loader-word"><span>N</span><span>É</span><span>B</span><span>U</span><span>L</span><span>E</span></div>
+    <div class="loader-line"><i id="loader-bar"></i></div>
+  </div>
+</div>
+<header class="nav" id="nav">
+  <a class="wordmark" href="#top">Nébule</a>
+  <nav class="nav-links">
+    <a href="#notes">The notes</a>
+    <a href="#collection">Collection</a>
+    <a href="#compose">Make your own</a>
+    <a class="bag" href="#collection">Bag <b id="bag-n">0</b></a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" data-state="hero" data-notes="rose,iris,bergamot,amber">
+    <div class="label"><span class="mask"><span>Parfumerie · Grasse</span></span></div>
+    <h1><span class="mask"><span>Perfume,</span></span><span class="mask"><span><em>slowly</em> made</span></span><span class="mask"><span>in Grasse.</span></span></h1>
+    <div class="hero-foot">
+      <p class="fade">Every colour in the water is one of our notes. Move through it to stir them together.</p>
+      <div class="stir fade"><svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.1"><circle cx="19" cy="19" r="18" opacity=".35"/><path d="M10 21c4-8 10 3 18-5"/></svg><span>Move to stir</span></div>
+    </div>
+  </section>
+
+  <section class="notes" id="notes">
+    <div class="rail">
+      <div class="tier" data-state="notes" data-notes="bergamot,pepper,neroli,cardamom" data-tint="top">
+        <div class="tier-inner">
+          <div class="tier-head"><span class="n">i.</span><span class="label">Top notes · the first ten minutes</span></div>
+          <h2>What you smell <em>first.</em></h2>
+          <p>The bright, light oils you notice when you spray. They are gone within the hour, so we use them to say hello.</p>
+          <div class="note-words" data-tier="top"></div>
+        </div>
+      </div>
+      <div class="tier" data-state="notes" data-notes="rose,iris,fig,jasmine" data-tint="heart">
+        <div class="tier-inner">
+          <div class="tier-head"><span class="n">ii.</span><span class="label">Heart notes · the next few hours</span></div>
+          <h2>What people <em>notice</em> on you.</h2>
+          <p>Flowers and green leaves, distilled in the valley below the workshop from crops we buy by the field.</p>
+          <div class="note-words" data-tier="heart"></div>
+        </div>
+      </div>
+      <div class="tier" data-state="notes" data-notes="vetiver,sandalwood,amber,oud" data-tint="base">
+        <div class="tier-inner">
+          <div class="tier-head"><span class="n">iii.</span><span class="label">Base notes · the next morning</span></div>
+          <h2>What is <em>still there</em> tomorrow.</h2>
+          <p>Woods, resins and roots. Heavy molecules that evaporate slowly and hold everything else down.</p>
+          <div class="note-words" data-tier="base"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="collection" id="collection" data-state="collection" data-notes="fig,iris,amber">
+    <div class="head">
+      <h2><span class="mask"><span>The</span></span><span class="mask"><span><em>collection.</em></span></span></h2>
+      <p>Three perfumes, each made in batches of 400 bottles. When a batch is gone, the next one takes about two months.</p>
+    </div>
+    <div class="perfumes" id="perfumes"></div>
+  </section>
+
+  <section class="compose" id="compose" data-state="compose" data-notes="mine">
+    <div class="card frost" id="card">
+      <div class="label">Make your own</div>
+      <h2>Choose <em>three</em> notes.</h2>
+      <p>We blend them at the workshop and send you three 5 ml samples to wear for a week. If you like it, we make the full bottle.</p>
+      <div class="pick"><h4>Top <span id="pk-top"></span></h4><div class="chips" data-pick="top"></div></div>
+      <div class="pick"><h4>Heart <span id="pk-heart"></span></h4><div class="chips" data-pick="heart"></div></div>
+      <div class="pick"><h4>Base <span id="pk-base"></span></h4><div class="chips" data-pick="base"></div></div>
+      <div class="namefield"><label for="blend-name">Name on the label</label><input id="blend-name" maxlength="16" placeholder="Your blend" autocomplete="off"></div>
+      <div class="summary">
+        <p class="char" id="my-char"></p>
+        <form class="order" id="order">
+          <div class="f"><label for="email">Email for the sample set</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <button class="btn solid" type="submit">Order samples · €38</button>
+        </form>
+        <div class="ordered" aria-live="polite">
+          <p id="ordered-text"></p>
+          <p>On a real site this would go to checkout. This is a demo, so nothing was ordered.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer data-state="footer" data-notes="rose,amber,iris">
+  <div class="giant" id="giant" aria-hidden="true"><span>N</span><span>É</span><span>B</span><span>U</span><span>L</span><span>E</span></div>
+  <div class="foot">
+    <span>Nébule is a sample business. Emp0 made this site to show our web design work; the perfumes and prices are not real.</span>
+    <span>Studio light: Poly Haven (CC0) · <a href="https://emp0.com">Made by Emp0</a></span>
+  </div>
+</footer>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ================= notes and perfumes ================= */
+const NOTES = {
+  bergamot: { name: 'Bergamot', tier: 'top', color: '#d1bd2c', d: 'citrus' },
+  pepper: { name: 'Pink pepper', tier: 'top', color: '#e0466f', d: 'spice' },
+  neroli: { name: 'Neroli', tier: 'top', color: '#ef9330', d: 'blossom' },
+  cardamom: { name: 'Cardamom', tier: 'top', color: '#3ea582', d: 'cool' },
+  rose: { name: 'Rose', tier: 'heart', color: '#b8183f', d: 'May rose' },
+  iris: { name: 'Iris', tier: 'heart', color: '#5a47c8', d: 'powder' },
+  fig: { name: 'Fig leaf', tier: 'heart', color: '#3d8a36', d: 'milky' },
+  jasmine: { name: 'Jasmine', tier: 'heart', color: '#e8b52e', d: 'night' },
+  vetiver: { name: 'Vetiver', tier: 'base', color: '#4a6226', d: 'smoke' },
+  sandalwood: { name: 'Sandalwood', tier: 'base', color: '#a96c34', d: 'cream' },
+  amber: { name: 'Amber', tier: 'base', color: '#c4500f', d: 'resin' },
+  oud: { name: 'Oud', tier: 'base', color: '#4e1a1f', d: 'dark' },
+};
+const CHAR = { top: { bergamot: 'fresh', pepper: 'spiced', neroli: 'sunny', cardamom: 'cool' }, heart: { rose: 'floral', iris: 'powdery', fig: 'green', jasmine: 'heady' }, base: { vetiver: 'smoky', sandalwood: 'creamy', amber: 'warm', oud: 'dark' } };
+const PERFUMES = [
+  { name: 'Figuier', notes: ['cardamom', 'fig', 'sandalwood'], price: 145, text: 'A fig tree in August: the milky sap of a snapped leaf, then warm wood. Our most worn perfume, and the one we wear ourselves.', liquid: '#cbd39a' },
+  { name: 'Iris Pluie', notes: ['pepper', 'iris', 'vetiver'], price: 160, text: 'Iris root after rain, with a crack of pink pepper on top and a smoky vetiver finish. Cool, powdery and quiet.', liquid: '#c9bfe0' },
+  { name: 'Ambre Salé', notes: ['neroli', 'jasmine', 'amber'], price: 150, text: 'Orange blossom on warm skin, jasmine in the evening, and amber that lasts until the next day. Made for summer nights.', liquid: '#e9a75c' },
+];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrowQ = matchMedia('(max-width: 900px)');
+const params = new URLSearchParams(location.search);
+const hexRgb = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mix = (a, b, t) => a + (b - a) * t;
+
+/* ================= page content ================= */
+document.querySelectorAll('.note-words').forEach((box) => {
+  for (const [k, n] of Object.entries(NOTES)) {
+    if (n.tier !== box.dataset.tier) continue;
+    const b = document.createElement('button');
+    b.dataset.drop = k;
+    b.innerHTML = `<i style="background:${n.color}"></i>${n.name}<small>${n.d}</small>`;
+    box.appendChild(b);
+  }
+});
+const perfumesEl = document.getElementById('perfumes');
+let bag = 0, selected = 0;
+PERFUMES.forEach((p, i) => {
+  const el = document.createElement('article');
+  el.className = 'perfume' + (i === 0 ? ' on' : '');
+  el.innerHTML = `<div class="perfume-top"><h3>${p.name}</h3><span class="price">€${p.price}<small>50 ml</small></span></div>
+    <div class="tri">${p.notes.map((n) => `<span><i style="background:${NOTES[n].color}"></i>${NOTES[n].name}</span>`).join('')}</div>
+    <div class="more"><div><p>${p.text}</p><button class="btn" type="button">Add to bag</button></div></div>`;
+  const choose = () => {
+    if (selected === i) return;
+    selected = i;
+    perfumesEl.querySelectorAll('.perfume').forEach((x, k) => x.classList.toggle('on', k === i));
+    if (state === 'collection') { setBottle(PERFUMES[i].name, PERFUMES[i].notes, PERFUMES[i].liquid); p.notes.forEach((n, k) => setTimeout(() => dropNote(n, true), k * 200)); }
+  };
+  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') choose(); });
+  el.addEventListener('click', choose);
+  el.querySelector('.btn').addEventListener('click', (e) => { e.stopPropagation(); bag++; document.getElementById('bag-n').textContent = bag; toast(`${p.name} is in your bag. This is a demo, so there's no checkout.`); });
+  perfumesEl.appendChild(el);
+});
+const pick = { top: 'bergamot', heart: 'iris', base: 'sandalwood' };
+document.querySelectorAll('[data-pick]').forEach((box) => {
+  const tier = box.dataset.pick;
+  for (const [k, n] of Object.entries(NOTES)) {
+    if (n.tier !== tier) continue;
+    const b = document.createElement('button');
+    b.className = 'chip'; b.type = 'button'; b.dataset.note = k; b.setAttribute('aria-pressed', String(pick[tier] === k));
+    b.innerHTML = `<i style="background:${n.color}"></i>${n.name}`;
+    b.addEventListener('click', () => {
+      pick[tier] = k;
+      box.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      renderMine(); dropNote(k, true); dropNote(k, true);
+    });
+    box.appendChild(b);
+  }
+});
+const nameInput = document.getElementById('blend-name');
+nameInput.addEventListener('input', () => renderMine());
+const mine = () => [pick.top, pick.heart, pick.base];
+function blendColor(notes) {
+  // the liquid is a pale mix of the three notes, the way an alcohol tincture looks
+  const c = notes.map((n) => hexRgb(NOTES[n].color)), w = [0.25, 0.35, 0.4];
+  const m = [0, 1, 2].map((k) => c.reduce((s, col, i) => s + col[k] * w[i], 0));
+  return '#' + m.map((v) => Math.round(clamp(mix(v, 0.97, 0.55), 0, 1) * 255).toString(16).padStart(2, '0')).join('');
+}
+function renderMine() {
+  const notes = mine(), name = nameInput.value.trim() || 'Your blend';
+  for (const t of ['top', 'heart', 'base']) document.getElementById(`pk-${t}`).textContent = NOTES[pick[t]].name;
+  const c = [CHAR.top[pick.top], CHAR.heart[pick.heart], CHAR.base[pick.base]];
+  document.getElementById('my-char').textContent = `${c[0][0].toUpperCase() + c[0].slice(1)} to start, ${c[1]} in the middle, ${c[2]} at the end.`;
+  if (state === 'compose') setBottle(name, notes, blendColor(notes));
+}
+document.getElementById('order').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const email = document.getElementById('email');
+  if (!email.value || !email.checkValidity()) { email.focus(); return; }
+  const name = nameInput.value.trim() || 'your blend';
+  document.getElementById('ordered-text').textContent = `Three samples of ${name} (${mine().map((n) => NOTES[n].name).join(', ')}) for ${email.value}.`;
+  document.getElementById('card').classList.add('done');
+});
+const toastEl = document.getElementById('toast');
+let toastT;
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2800); }
+
+/* ================= renderer ================= */
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+const ok = renderer && renderer.capabilities.isWebGL2;
+if (!ok) document.documentElement.classList.add('fallback');
+const dprMax = Math.min(devicePixelRatio, 2);
+let dpr = Math.min(dprMax, 1.5);
+if (ok) { renderer.setPixelRatio(dpr); renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.0; renderer.autoClear = false; }
+
+/* ================= ink in water: stable fluids, run as render passes ================= */
+const VS = `varying vec2 vUv, vL, vR, vT, vB; uniform vec2 texel;
+void main(){ vUv = uv; vL = vUv - vec2(texel.x, 0.); vR = vUv + vec2(texel.x, 0.); vT = vUv + vec2(0., texel.y); vB = vUv - vec2(0., texel.y); gl_Position = vec4(position.xy, 0., 1.); }`;
+const H = `varying vec2 vUv, vL, vR, vT, vB;\n`;
+const FS = {
+  clear: H + `uniform sampler2D uT; uniform float value; void main(){ gl_FragColor = value * texture2D(uT, vUv); }`,
+  splat: H + `uniform sampler2D uT; uniform float aspect, radius; uniform vec3 color; uniform vec2 point;
+    void main(){ vec2 p = vUv - point; p.x *= aspect; vec3 s = exp(-dot(p, p) / radius) * color; gl_FragColor = vec4(texture2D(uT, vUv).xyz + s, 1.); }`,
+  advect: H + `uniform sampler2D uV, uS; uniform vec2 vTexel; uniform float dt, dissipation;
+    void main(){ vec2 c = vUv - dt * texture2D(uV, vUv).xy * vTexel; vec4 r = texture2D(uS, c) / (1. + dissipation * dt); gl_FragColor = vec4(r.rgb, 1.); }`,
+  divergence: H + `uniform sampler2D uV;
+    void main(){ float L = texture2D(uV, vL).x, R = texture2D(uV, vR).x, T = texture2D(uV, vT).y, B = texture2D(uV, vB).y; vec2 C = texture2D(uV, vUv).xy;
+      if (vL.x < 0.) L = -C.x; if (vR.x > 1.) R = -C.x; if (vT.y > 1.) T = -C.y; if (vB.y < 0.) B = -C.y;
+      gl_FragColor = vec4(.5 * (R - L + T - B), 0., 0., 1.); }`,
+  curl: H + `uniform sampler2D uV;
+    void main(){ float L = texture2D(uV, vL).y, R = texture2D(uV, vR).y, T = texture2D(uV, vT).x, B = texture2D(uV, vB).x; gl_FragColor = vec4(.5 * (R - L - T + B), 0., 0., 1.); }`,
+  vorticity: H + `uniform sampler2D uV, uC; uniform float curl, dt;
+    void main(){ float L = texture2D(uC, vL).x, R = texture2D(uC, vR).x, T = texture2D(uC, vT).x, B = texture2D(uC, vB).x, C = texture2D(uC, vUv).x;
+      vec2 f = .5 * vec2(abs(T) - abs(B), abs(R) - abs(L)); f /= length(f) + .0001; f *= curl * C; f.y *= -1.;
+      vec2 v = texture2D(uV, vUv).xy + f * dt; gl_FragColor = vec4(clamp(v, -1000., 1000.), 0., 1.); }`,
+  pressure: H + `uniform sampler2D uP, uD;
+    void main(){ float L = texture2D(uP, vL).x, R = texture2D(uP, vR).x, T = texture2D(uP, vT).x, B = texture2D(uP, vB).x, d = texture2D(uD, vUv).x; gl_FragColor = vec4((L + R + B + T - d) * .25, 0., 0., 1.); }`,
+  gradient: H + `uniform sampler2D uP, uV;
+    void main(){ float L = texture2D(uP, vL).x, R = texture2D(uP, vR).x, T = texture2D(uP, vT).x, B = texture2D(uP, vB).x; vec2 v = texture2D(uV, vUv).xy - vec2(R - L, T - B); gl_FragColor = vec4(v, 0., 1.); }`,
+  // how the ink looks: absorbance on warm paper, pigment gathering darker at the edges of each cloud,
+  // a little relief where the ink is thick, a soft vignette and fine grain
+  display: H + `uniform sampler2D uD; uniform vec3 paper; uniform float time; uniform vec2 res;
+    float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    void main(){
+      vec3 A = texture2D(uD, vUv).rgb;
+      vec3 a1 = texture2D(uD, vL).rgb, a2 = texture2D(uD, vR).rgb, a3 = texture2D(uD, vT).rgb, a4 = texture2D(uD, vB).rgb;
+      float l = dot(a1, vec3(.33)), r = dot(a2, vec3(.33)), t = dot(a3, vec3(.33)), b = dot(a4, vec3(.33));
+      float edge = clamp(length(vec2(l - r, t - b)) * 3.2, 0., 1.);
+      vec3 n = normalize(vec3(l - r, b - t, .28));
+      float light = clamp(dot(n, normalize(vec3(-.5, .6, .8))), 0., 1.);
+      vec3 absorb = A * (1.25 + edge * 1.6);
+      vec3 col = paper * exp(-absorb);
+      float dens = dot(A, vec3(.33));
+      col += (light - .78) * .14 * smoothstep(0., .5, dens);
+      vec2 q = vUv - .5; q.x *= res.x / res.y;
+      col *= 1. - .16 * smoothstep(.35, 1.1, length(q));
+      col += (hash(gl_FragCoord.xy + fract(time) * 37.) - .5) * .02;
+      gl_FragColor = vec4(col, 1.);
+    }`,
+};
+let sim = null;
+function makeSim() {
+  const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; quadScene.add(quad);
+  const mats = {};
+  for (const [k, src] of Object.entries(FS)) {
+    mats[k] = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: src, uniforms: { texel: { value: new THREE.Vector2() } }, depthTest: false, depthWrite: false });
+  }
+  const U = (m, name, v) => { (m.uniforms[name] ||= { value: v }).value = v; };
+  const rt = (w, h, linear = true) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: linear ? THREE.LinearFilter : THREE.NearestFilter, magFilter: linear ? THREE.LinearFilter : THREE.NearestFilter, depthBuffer: false, wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping });
+  const dbl = (w, h) => { let a = rt(w, h), b = rt(w, h); return { w, h, get read() { return a; }, get write() { return b; }, swap() { [a, b] = [b, a]; }, dispose() { a.dispose(); b.dispose(); } }; };
+  let T = {};
+  const texel = (t) => new THREE.Vector2(1 / t.width, 1 / t.height);
+  function size() {
+    for (const k in T) T[k].dispose?.();
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, a = w / h;
+    const r = (base) => { const lo = Math.round(base), hi = Math.round(base * Math.max(a, 1 / a)); return a > 1 ? [hi, lo] : [lo, hi]; };
+    const [sw, sh] = r(128), [dw, dh] = r(innerWidth < 700 ? 384 : 640);
+    T = { vel: dbl(sw, sh), dye: dbl(dw, dh), div: rt(sw, sh), curl: rt(sw, sh), pres: dbl(sw, sh), disp: rt(dw * 1.5 | 0, dh * 1.5 | 0) };
+    T.aspect = a;
+  }
+  size();
+  const pass = (mat, target, tx) => { if (tx) mat.uniforms.texel.value.set(1 / tx.w, 1 / tx.h); quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); };
+  function splat(x, y, dx, dy, color, radius) {
+    const m = mats.splat, tx = { w: T.vel.w, h: T.vel.h };
+    U(m, 'aspect', T.aspect); U(m, 'point', new THREE.Vector2(x, y)); U(m, 'radius', radius / 100 * (T.aspect > 1 ? 1 : 1 / T.aspect));
+    U(m, 'uT', T.vel.read.texture); U(m, 'color', new THREE.Vector3(dx, dy, 0)); pass(m, T.vel.write, tx); T.vel.swap();
+    if (!color) return;
+    U(m, 'uT', T.dye.read.texture); U(m, 'color', new THREE.Vector3(...color)); pass(m, T.dye.write, tx); T.dye.swap();
+  }
+  function step(dt) {
+    const tx = { w: T.vel.w, h: T.vel.h };
+    let m = mats.curl; U(m, 'uV', T.vel.read.texture); pass(m, T.curl, tx);
+    m = mats.vorticity; U(m, 'uV', T.vel.read.texture); U(m, 'uC', T.curl.texture); U(m, 'curl', 26); U(m, 'dt', dt); pass(m, T.vel.write, tx); T.vel.swap();
+    m = mats.divergence; U(m, 'uV', T.vel.read.texture); pass(m, T.div, tx);
+    m = mats.clear; U(m, 'uT', T.pres.read.texture); U(m, 'value', 0.8); pass(m, T.pres.write, tx); T.pres.swap();
+    m = mats.pressure; U(m, 'uD', T.div.texture);
+    for (let i = 0; i < 20; i++) { U(m, 'uP', T.pres.read.texture); pass(m, T.pres.write, tx); T.pres.swap(); }
+    m = mats.gradient; U(m, 'uP', T.pres.read.texture); U(m, 'uV', T.vel.read.texture); pass(m, T.vel.write, tx); T.vel.swap();
+    m = mats.advect; U(m, 'vTexel', new THREE.Vector2(1 / T.vel.w, 1 / T.vel.h)); U(m, 'dt', dt);
+    U(m, 'uV', T.vel.read.texture); U(m, 'uS', T.vel.read.texture); U(m, 'dissipation', 0.25); pass(m, T.vel.write, tx); T.vel.swap();
+    U(m, 'uV', T.vel.read.texture); U(m, 'uS', T.dye.read.texture); U(m, 'dissipation', 0.3); pass(m, T.dye.write, { w: T.dye.w, h: T.dye.h }); T.dye.swap();
+  }
+  function display(t) {
+    const m = mats.display;
+    U(m, 'uD', T.dye.read.texture); U(m, 'paper', new THREE.Vector3(0.953, 0.933, 0.902)); U(m, 'time', t); U(m, 'res', new THREE.Vector2(innerWidth, innerHeight));
+    pass(m, T.disp, { w: T.dye.w, h: T.dye.h });
+    return T.disp.texture;
+  }
+  return { splat, step, display, size, get aspect() { return T.aspect; } };
+}
+
+/* ink is stored as how much light it absorbs, so colours mix like real dye */
+const absorb = (hex, k) => hexRgb(hex).map((c) => -Math.log(Math.max(0.04, c)) * k);
+const streams = [];
+function dropNote(key, centre) {
+  if (!ok || !sim) return;
+  const n = NOTES[key], wide = innerWidth > 900;
+  const bx = bottleScreenX();
+  const x = centre ? bx + (Math.random() - 0.5) * 0.14 : (wide ? 0.08 + Math.random() * 0.84 : 0.1 + Math.random() * 0.8);
+  streams.push({ x, y: 1.02, vx: (Math.random() - 0.5) * 0.06, vy: -(0.34 + Math.random() * 0.22), life: 0.75 + Math.random() * 0.4, color: absorb(n.color, 0.05), wob: Math.random() * 6 });
+}
+function runStreams(dt) {
+  for (let i = streams.length - 1; i >= 0; i--) {
+    const s = streams[i];
+    s.life -= dt; s.x += (s.vx + Math.sin(s.wob + s.life * 6) * 0.04) * dt; s.y += s.vy * dt; s.vy *= 1 - dt * 0.9;
+    sim.splat(s.x, s.y, s.vx * 260, s.vy * 360, s.color, 0.24);
+    if (s.life <= 0) streams.splice(i, 1);
+  }
+}
+
+/* ================= the bottle ================= */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+camera.position.set(0, 0, 14);
+// the ink, drawn behind everything so the glass can refract it
+const bgMat = new THREE.ShaderMaterial({
+  uniforms: { uBg: { value: null } }, depthWrite: false, depthTest: false, toneMapped: false,
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, .9999, 1.); }`,
+  fragmentShader: `uniform sampler2D uBg; varying vec2 vUv; void main(){ vec3 c = texture2D(uBg, vUv).rgb; gl_FragColor = vec4(pow(max(c, 0.), vec3(2.2)), 1.);
+    #include <colorspace_fragment>
+  }`,
+});
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat); bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
+
+const bottle = new THREE.Group(); scene.add(bottle);
+const inner = new THREE.Group(); bottle.add(inner);
+const BW = 2.1, BH = 2.7, BD = 1.25;
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transmission: 1, thickness: 1.6, ior: 1.52, specularIntensity: 1, envMapIntensity: 1.8, attenuationColor: new THREE.Color(0xe6efe8), attenuationDistance: 9, dispersion: 0.25 });
+const glass = new THREE.Mesh(new RoundedBoxGeometry(BW, BH, BD, 8, 0.26), glassMat);
+glass.position.y = BH / 2; inner.add(glass);
+// the perfume: samples the ink behind it with a small offset and tints it, so it reads as a clear coloured liquid
+const liquidMat = new THREE.ShaderMaterial({
+  uniforms: { uBg: { value: null }, tint: { value: new THREE.Color(0xe9a1a8) }, res: { value: new THREE.Vector2(1, 1) }, halfH: { value: 0.89 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = -mv.xyz; vY = position.y; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform sampler2D uBg; uniform vec3 tint; uniform vec2 res; uniform float halfH; varying vec3 vN; varying vec3 vV; varying float vY;
+    void main(){
+      vec2 uv = gl_FragCoord.xy / res;
+      vec3 n = normalize(vN);
+      // the liquid acts as a lens: the ink behind is flipped and squeezed a little, then tinted
+      uv += n.xy * .05 + vec2(0., (vY / halfH) * -.025);
+      vec3 c = texture2D(uBg, uv).rgb;
+      float f = pow(1. - abs(dot(n, normalize(vV))), 3.);
+      float h = vY / halfH;                          // -1 at the bottom, 1 at the surface
+      vec3 t = mix(vec3(1.), tint, .62 + .22 * (1. - h) * .5);
+      vec3 col = c * t * (1.02 - .1 * (1. - h) * .5) + f * .1;
+      col += smoothstep(.93, .985, h) * .1;         // the bright line of the meniscus
+      gl_FragColor = vec4(pow(max(col, 0.), vec3(2.2)), 1.);
+      #include <colorspace_fragment>
+    }`,
+  toneMapped: false,
+});
+const LH = 1.78;
+const liquid = new THREE.Mesh(new RoundedBoxGeometry(BW - 0.42, LH, BD - 0.38, 6, 0.12), liquidMat);
+liquid.position.y = 0.36 + LH / 2; inner.add(liquid);
+const capMat = new THREE.MeshPhysicalMaterial({ color: 0x141210, roughness: 0.16, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08 });
+const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xe0b878, metalness: 1, roughness: 0.22 });
+const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.2, 48), goldMat); collar.position.y = BH + 0.08; inner.add(collar);
+const cap = new THREE.Mesh(new RoundedBoxGeometry(1.0, 0.86, 0.86, 6, 0.08), capMat); cap.position.y = BH + 0.18 + 0.43; inner.add(cap);
+// the label: a paper card on the front of the glass, redrawn when the perfume changes
+const labelCanvas = document.createElement('canvas'); labelCanvas.width = 1024; labelCanvas.height = 640;
+const labelTex = new THREE.CanvasTexture(labelCanvas); labelTex.colorSpace = THREE.SRGBColorSpace; labelTex.anisotropy = 8;
+const label = new THREE.Mesh(new THREE.PlaneGeometry(1.24, 0.775), new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.85 }));
+label.position.set(0, 1.28, BD / 2 + 0.004); inner.add(label);
+function drawLabel(name, notes) {
+  const x = labelCanvas.getContext('2d'), W = 1024, Hh = 640;
+  x.fillStyle = '#f6f1e8'; x.fillRect(0, 0, W, Hh);
+  x.strokeStyle = 'rgba(28,25,22,.55)'; x.lineWidth = 2; x.strokeRect(26, 26, W - 52, Hh - 52);
+  x.fillStyle = '#1c1916'; x.textAlign = 'center';
+  x.font = '600 34px "Albert Sans", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '14px';
+  x.fillText('NÉBULE', W / 2 + 7, 112);
+  if ('letterSpacing' in x) x.letterSpacing = '0px';
+  let fs = 132; x.font = `400 ${fs}px "Bodoni Moda", serif`;
+  while (x.measureText(name).width > W - 140 && fs > 50) { fs -= 6; x.font = `400 ${fs}px "Bodoni Moda", serif`; }
+  x.fillText(name, W / 2, 350);
+  x.font = 'italic 400 38px "Bodoni Moda", serif'; x.fillStyle = 'rgba(28,25,22,.7)';
+  x.fillText(notes.map((n) => NOTES[n].name).join(' · '), W / 2, 450);
+  x.font = '500 26px "Albert Sans", sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '8px'; x.fillStyle = 'rgba(28,25,22,.6)';
+  x.fillText('GRASSE · 50 ML', W / 2 + 4, 556);
+  if ('letterSpacing' in x) x.letterSpacing = '0px';
+  labelTex.needsUpdate = true;
+}
+const tintTarget = new THREE.Color(0xe9a1a8);
+let labelKey = '';
+function setBottle(name, notes, liquidHex) {
+  tintTarget.set(liquidHex);
+  const k = name + notes.join();
+  if (k !== labelKey) { labelKey = k; drawLabel(name, notes); }
+}
+
+/* where the bottle sits in each part of the page (x, y as a share of the half-view; s is scale) */
+const POSE = {
+  wide: { hero: { x: 0.36, y: -0.05, s: 1, ry: -0.5 }, notes: { x: -0.5, y: -0.08, s: 0.92, ry: 0.55 }, collection: { x: 0.5, y: -0.1, s: 0.95, ry: -0.35 }, compose: { x: 0.5, y: -0.08, s: 1.05, ry: -0.2 }, footer: { x: 0.2, y: -1.9, s: 0.8, ry: 0.6 } },
+  narrow: { hero: { x: 0.12, y: -0.32, s: 0.72, ry: -0.45 }, notes: { x: 0.0, y: 0.42, s: 0.5, ry: 0.4 }, collection: { x: 0, y: 0.2, s: 0.62, ry: -0.3 }, compose: { x: 0, y: 0.38, s: 0.55, ry: -0.2 }, footer: { x: 0, y: -1.9, s: 0.5, ry: 0.6 } },
+};
+let state = 'hero';
+const cur = { x: 0.36, y: -0.05, s: 1, ry: -0.5 };
+function halfView() { const h = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z; return [h * camera.aspect, h]; }
+function bottleScreenX() { return 0.5 + cur.x * 0.5; }
+
+/* ================= loop ================= */
+let last = performance.now(), dripT = 1.2, colorI = 0, ftAvg = 16, ftN = 0;
+const ptr = { x: 0, y: 0, px: 0, py: 0, moved: false, init: false, tx: 0, ty: 0 };
+function onMove(x, y) { const nx = x / innerWidth, ny = 1 - y / innerHeight; if (!ptr.init) { ptr.px = nx; ptr.py = ny; ptr.init = true; } ptr.x = nx; ptr.y = ny; ptr.moved = true; ptr.tx = nx * 2 - 1; ptr.ty = ny * 2 - 1; }
+addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') onMove(e.clientX, e.clientY); }, { passive: true });
+addEventListener('touchmove', (e) => { const t = e.touches[0]; if (t) onMove(t.clientX, t.clientY); }, { passive: true });
+addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) { ptr.init = false; onMove(t.clientX, t.clientY); } }, { passive: true });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-drop]'); if (b) { dropNote(b.dataset.drop, false); dropNote(b.dataset.drop, false); } });
+let active = ['rose', 'iris', 'bergamot', 'amber'];
+const fpsEl = params.has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { style: 'position:fixed;left:10px;bottom:10px;z-index:99;font:12px ui-monospace,monospace;color:#060;background:#fffc;padding:6px 8px;border-radius:6px' }) : null;
+let visible = true;
+window.__long = [];
+try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  liquidMat.uniforms.res.value.set(w * dpr, h * dpr);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!visible) return;
+  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  ftAvg = mix(ftAvg, dt * 1000, 0.05);
+  if (++ftN % 90 === 0) {
+    if (ftAvg > 21 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
+    else if (ftAvg < 12.5 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
+  }
+  if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}`;
+  // ink
+  dripT -= dt;
+  const list = active || mine();
+  if (dripT <= 0) { dropNote(list[Math.floor(Math.random() * list.length)], Math.random() < 0.5); dripT = reduced ? 5 : 2.2 + Math.random() * 1.6; }
+  if (ptr.moved) {
+    const dx = ptr.x - ptr.px, dy = ptr.y - ptr.py;
+    if (Math.abs(dx) + Math.abs(dy) > 0.0004) { colorI = (colorI + 1) % (list.length * 40); sim.splat(ptr.x, ptr.y, dx * 5200, dy * 5200, absorb(NOTES[list[Math.floor(colorI / 40)]].color, 0.014), 0.18); }
+    ptr.px = ptr.x; ptr.py = ptr.y; ptr.moved = false;
+  }
+  runStreams(dt);
+  sim.step(reduced ? dt * 0.4 : dt);
+  const bgTex = sim.display(now / 1000);
+  bgMat.uniforms.uBg.value = bgTex; liquidMat.uniforms.uBg.value = bgTex;
+  // bottle
+  const P = (narrowQ.matches ? POSE.narrow : POSE.wide)[state] || POSE.wide.hero;
+  const k = 1 - Math.exp(-dt * 2.6);
+  for (const key of ['x', 'y', 's', 'ry']) cur[key] = mix(cur[key], P[key], k);
+  const [hw, hh] = halfView(), t = now / 1000;
+  bottle.position.set(cur.x * hw, cur.y * hh - BH * 0.55 * cur.s + Math.sin(t * 0.8) * 0.06, 0);
+  bottle.scale.setScalar(cur.s);
+  bottle.rotation.set(0.08 + ptr.ty * -0.06, cur.ry + Math.sin(t * 0.35) * 0.16 + ptr.tx * 0.16, Math.sin(t * 0.5) * 0.02);
+  liquidMat.uniforms.tint.value.lerp(tintTarget, k);
+  renderer.setRenderTarget(null); renderer.clear();
+  renderer.render(scene, camera);
+}
+
+/* ================= motion ================= */
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((tt) => lenis.raf(tt * 1000)); gsap.ticker.lagSmoothing(0);
+  lenis.stop();
+}
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  const id = a.getAttribute('href'), tg = id === '#top' ? 0 : document.querySelector(id);
+  if (tg === null) return; e.preventDefault();
+  lenis ? lenis.scrollTo(tg, { duration: 1.8 }) : (tg === 0 ? scrollTo(0, 0) : tg.scrollIntoView());
+}));
+const navEl = document.getElementById('nav');
+let lastY = 0;
+ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { const y = s.scroll(); navEl.classList.toggle('hide', y > lastY && y > 400); lastY = y; } });
+// which part of the page is in the middle of the screen decides the bottle's pose, its liquid and the notes that drip
+document.querySelectorAll('[data-state]').forEach((sec) => {
+  ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => { if (s.isActive) enter(sec); } });
+});
+function enter(sec) {
+  const st = sec.dataset.state, v = sec.dataset.notes;
+  const next = v === 'mine' ? null : v.split(',');
+  const changed = String(next) !== String(active) || st !== state;
+  state = st; active = next;
+  if (st === 'hero') setBottle('Rose de Mai', ['pepper', 'rose', 'amber'], '#efb2b6');
+  if (st === 'notes') { const tier = sec.dataset.tint, notes = next; setBottle(tier === 'top' ? 'Tête' : tier === 'heart' ? 'Cœur' : 'Fond', notes.slice(0, 3), blendColor(notes.slice(0, 3))); }
+  if (st === 'collection') setBottle(PERFUMES[selected].name, PERFUMES[selected].notes, PERFUMES[selected].liquid);
+  if (st === 'compose') { const n = mine(); setBottle(nameInput.value.trim() || 'Your blend', n, blendColor(n)); }
+  if (changed) (next || mine()).forEach((kk, i) => setTimeout(() => dropNote(kk, i % 2 === 0), i * 260));
+}
+gsap.to('.hero h1, .hero .label', { yPercent: -18, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 30%', scrub: true } });
+document.querySelectorAll('.tier-inner').forEach((el) => {
+  gsap.from(el.children, { y: 40, opacity: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 75%' } });
+});
+document.querySelectorAll('.collection h2 .mask > span').forEach((el) => gsap.from(el, { yPercent: 115, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: '.collection h2', start: 'top 85%' } }));
+gsap.from('.perfume', { y: 30, opacity: 0, duration: 1.1, stagger: 0.1, ease: 'expo.out', scrollTrigger: { trigger: '#perfumes', start: 'top 85%' } });
+gsap.from('.compose .card > *', { y: 26, opacity: 0, duration: 1.1, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: '#card', start: 'top 80%' } });
+gsap.from('#giant span', { yPercent: 100, opacity: 0, duration: 1.5, stagger: 0.07, ease: 'expo.out', scrollTrigger: { trigger: 'footer', start: 'top 85%' } });
+
+/* ================= boot ================= */
+gsap.set('.hero .mask > span', { yPercent: 115 });
+gsap.set('.fade', { opacity: 0, y: 12 });
+gsap.set('#nav', { opacity: 0 });
+gsap.to('.loader-word span', { opacity: 1, duration: 0.9, stagger: 0.08, ease: 'power2.out' });
+const bar = document.getElementById('loader-bar');
+const setBar = (v) => gsap.to(bar, { scaleX: v, duration: 0.7, ease: 'power2.out' });
+setBar(0.2);
+async function boot() {
+  if (!ok) { finishIntro(); return; }
+  resize();
+  sim = makeSim();
+  addEventListener('resize', () => { resize(); sim.size(); });
+  const pm = new THREE.PMREMGenerator(renderer);
+  try {
+    const hdr = await Promise.race([new RGBELoader().loadAsync('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr'), new Promise((_, r) => setTimeout(r, 7000))]);
+    scene.environment = pm.fromEquirectangular(hdr).texture; hdr.dispose();
+  } catch (e) { scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; }
+  scene.environmentIntensity = 1.1; scene.environmentRotation.set(0.2, 0.6, 0);
+  setBar(0.7);
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+  setBottle('Rose de Mai', ['pepper', 'rose', 'amber'], '#efb2b6');
+  liquidMat.uniforms.tint.value.copy(tintTarget);
+  // compile behind the loader
+  sim.step(0.016); const bgTex = sim.display(0); bgMat.uniforms.uBg.value = bgTex; liquidMat.uniforms.uBg.value = bgTex;
+  renderer.compile(scene, camera); renderer.setRenderTarget(null); renderer.render(scene, camera);
+  setBar(1);
+  requestAnimationFrame((n) => { last = n; frame(n); });
+  ['rose', 'iris', 'bergamot', 'amber', 'pepper'].forEach((kk, i) => setTimeout(() => dropNote(kk, i % 2 === 0), 300 + i * 380));
+  setTimeout(finishIntro, 700);
+}
+function finishIntro() {
+  const tl = gsap.timeline();
+  tl.to('.loader-in', { opacity: 0, y: -10, duration: 0.6, ease: 'power2.in' })
+    .to('#loader', { opacity: 0, duration: 1.2, ease: 'power2.inOut' }, '-=0.1')
+    .add(() => { document.body.classList.remove('loading'); lenis?.start(); }, '-=0.9')
+    .to('.hero .mask > span', { yPercent: 0, duration: 1.5, stagger: 0.09, ease: 'expo.out' }, '-=0.8')
+    .to('.fade', { opacity: 1, y: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out' }, '-=1.1')
+    .to('#nav', { opacity: 1, duration: 1 }, '-=1.2')
+    .set('#loader', { display: 'none' });
+}
+renderMine();
+boot();
+</script>
+</body>
+</html>
