@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Halocline Dive Centre</title>
+<meta name="description" content="Dive school and boat trips on Isla Calma. A sample business by Emp0.">
+<meta name="theme-color" content="#0b4a63">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%2211%22 fill=%22%230b4a63%22/%3E%3Cpath d=%22M3 11c3-2 6 2 9 0s6-2 9 0%22 stroke=%22%23bfefff%22 stroke-width=%221.6%22 fill=%22none%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --foam: #eefaff;
+    --foam-2: rgba(238, 250, 255, .7);
+    --foam-3: rgba(238, 250, 255, .42);
+    --line: rgba(238, 250, 255, .18);
+    --navy: #06263a;
+    --lure: #9ff3ff;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --sans: "Onest", system-ui, sans-serif;
+    --gutter: clamp(16px, 4vw, 64px);
+    --ease: cubic-bezier(.16, 1, .3, 1);
+  }
+  * { box-sizing: border-box; }
+  html { background: #0b4a63; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body { margin: 0; background: transparent; color: var(--foam); font-family: var(--sans); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  body.loading { overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--lure); outline-offset: 3px; border-radius: 6px; }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; touch-action: pan-y; }
+  main { position: relative; z-index: 2; }
+  .fallback #gl { display: none; }
+  .fallback body { background: linear-gradient(#9fdcef, #0b4a63 30%, #03172a 70%, #000 100%); }
+
+  /* loader: the surface, seen from just under it */
+  .loader { position: fixed; inset: 0; z-index: 100; background: #0b4a63; display: grid; place-items: center; color: var(--foam); }
+  .loader-in { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .loader-mark { font-family: var(--display); font-weight: 600; font-size: 22px; letter-spacing: .02em; font-variation-settings: "wdth" 85; }
+  .loader-depth { font-family: var(--display); font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: var(--foam-3); font-variant-numeric: tabular-nums; }
+  .bubbles { position: relative; width: 60px; height: 70px; }
+  .bubbles i { position: absolute; bottom: 0; border-radius: 50%; border: 1.5px solid rgba(238,250,255,.7); animation: rise 2.2s ease-in infinite; opacity: 0; }
+  .bubbles i:nth-child(1) { left: 18px; width: 10px; height: 10px; }
+  .bubbles i:nth-child(2) { left: 32px; width: 7px; height: 7px; animation-delay: .6s; }
+  .bubbles i:nth-child(3) { left: 24px; width: 13px; height: 13px; animation-delay: 1.2s; }
+  @keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-64px) scale(1.15); opacity: 0; } }
+
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px var(--gutter); transition: color .5s; }
+  .nav.sky { color: var(--navy); }
+  .wordmark { font-family: var(--display); font-weight: 650; font-size: 23px; letter-spacing: -0.01em; font-variation-settings: "wdth" 85; display: flex; align-items: center; gap: 10px; }
+  .wordmark svg { width: 22px; height: 22px; }
+  .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; }
+  .nav-links a:not(.pill) { opacity: .8; transition: opacity .3s; }
+  .nav-links a:not(.pill):hover { opacity: 1; }
+  .pill { padding: 10px 18px; border-radius: 999px; border: 1px solid currentColor; font-weight: 500; transition: background .3s, color .3s; }
+  .nav .pill:hover { background: var(--foam); color: var(--navy); border-color: var(--foam); }
+  .nav.sky .pill:hover { background: var(--navy); color: var(--foam); border-color: var(--navy); }
+
+  /* the dive computer */
+  .gauge { position: fixed; right: var(--gutter); top: 50%; transform: translateY(-50%); z-index: 15; display: flex; gap: 18px; align-items: stretch; pointer-events: none; transition: opacity .6s; }
+  .gauge.off { opacity: 0; }
+  .readout { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; gap: 14px; }
+  .depth { font-family: var(--display); font-weight: 300; font-size: clamp(46px, 5vw, 76px); line-height: .9; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; font-variation-settings: "wdth" 80; }
+  .depth small { font-size: .36em; font-weight: 500; letter-spacing: 0; margin-left: 4px; color: var(--foam-2); }
+  .stats { display: grid; grid-template-columns: auto auto; gap: 4px 14px; font-size: 12px; letter-spacing: .06em; color: var(--foam-3); font-variant-numeric: tabular-nums; }
+  .stats b { color: var(--foam); font-weight: 500; text-align: right; }
+  .track { position: relative; width: 1px; background: var(--line); margin: 6px 0; pointer-events: auto; }
+  .track .dot { position: absolute; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--foam); box-shadow: 0 0 0 4px rgba(238,250,255,.16); transform: translateY(-50%); }
+  .track button { position: absolute; left: 12px; transform: translateY(-50%); font-size: 11px; letter-spacing: .08em; color: var(--foam-3); white-space: nowrap; transition: color .3s; }
+  .track button::before { content: ""; position: absolute; left: -15px; top: 50%; width: 7px; height: 1px; background: var(--line); }
+  .track button:hover, .track button.on { color: var(--foam); }
+  .gauge-wrap { display: flex; gap: 18px; height: min(62vh, 520px); }
+
+  /* stops */
+  .stop { position: relative; min-height: 135svh; display: flex; align-items: center; padding: 0 var(--gutter); }
+  .hero { min-height: 100svh; display: block; padding: 0; }
+  .hero-sky { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 56%; color: var(--navy); }
+  .hero-sky .tag { color: rgba(6, 38, 58, .66); }
+  .hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(46px, 7.6vw, 132px); line-height: .88; letter-spacing: -0.035em; margin: 14px 0 0; max-width: 12ch; font-variation-settings: "wdth" 78; }
+  .hero-sea { position: absolute; left: var(--gutter); top: 50%; margin-top: 40px; max-width: 27rem; }
+  .hero-sea p { margin: 0; font-size: 17px; color: var(--foam-2); }
+  .cue { margin-top: 26px; display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--foam-3); }
+  .cue i { width: 1px; height: 36px; background: var(--line); position: relative; overflow: hidden; }
+  .cue i::after { content: ""; position: absolute; left: 0; right: 0; height: 40%; background: var(--foam); animation: cue 2.2s var(--ease) infinite; }
+  @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
+  .tag { display: inline-flex; gap: 10px; align-items: baseline; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--foam-3); }
+  .tag b { font-family: var(--display); font-weight: 600; font-size: 15px; letter-spacing: .02em; color: var(--foam); }
+  .hero-sky .tag b { color: var(--navy); }
+
+  .card { width: min(500px, 100%); padding: clamp(24px, 2.6vw, 38px); border-radius: 18px; background: rgba(3, 28, 44, .28); border: 1px solid rgba(238, 250, 255, .14); backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%); }
+  .card h2 { font-family: var(--display); font-weight: 600; font-size: clamp(36px, 3.6vw, 58px); line-height: .95; letter-spacing: -0.03em; margin: 16px 0 16px; font-variation-settings: "wdth" 82; }
+  .card > p { margin: 0 0 22px; color: var(--foam-2); }
+  .facts { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 24px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .facts li { flex: 1 1 33%; padding: 12px 14px 0 0; }
+  .facts span { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--foam-3); }
+  .facts strong { font-weight: 500; font-size: 15px; }
+  .book-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: var(--foam); color: var(--navy); font-weight: 600; font-size: 14.5px; transition: transform .4s var(--ease), box-shadow .4s; }
+  .book-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 20, 40, .35); }
+  .book-btn svg { width: 14px; height: 14px; }
+  .hint { margin-top: 14px; font-size: 13.5px; color: var(--lure); }
+
+  /* the bottom */
+  .final { min-height: 120svh; flex-direction: column; justify-content: center; align-items: flex-start; }
+  .booking { --lx: 80%; --ly: 10%; --glow: 0; position: relative; width: min(560px, 100%); padding: clamp(26px, 3vw, 42px); border-radius: 20px; border: 1px solid rgba(159, 243, 255, calc(.08 + var(--glow) * .25)); background:
+      radial-gradient(420px 320px at var(--lx) var(--ly), rgba(120, 235, 255, calc(var(--glow) * .22)), transparent 70%),
+      rgba(2, 10, 18, .55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .booking h2 { font-family: var(--display); font-weight: 600; font-size: clamp(40px, 4vw, 64px); line-height: .95; letter-spacing: -0.03em; margin: 0 0 12px; font-variation-settings: "wdth" 82; }
+  .booking > form > p, .sent p { color: var(--foam-2); margin: 0 0 22px; }
+  .trips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .trip { position: relative; }
+  .trip input { position: absolute; opacity: 0; pointer-events: none; }
+  .trip label { display: flex; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; font-size: 14px; transition: border-color .3s, background .3s; }
+  .trip label b { font-weight: 500; color: var(--foam-2); }
+  .trip input:checked + label { border-color: var(--lure); background: rgba(159, 243, 255, .08); }
+  .trip input:focus-visible + label { outline: 2px solid var(--lure); outline-offset: 2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--foam-3); }
+  .field input { background: rgba(238,250,255,.04); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 16px; color-scheme: dark; transition: border-color .3s; }
+  .field input:focus { outline: none; border-color: var(--lure); }
+  .submit { width: 100%; justify-content: center; padding: 16px; margin-top: 6px; background: var(--lure); }
+  .sent { display: none; }
+  .booking.done form { display: none; }
+  .booking.done .sent { display: block; }
+  .sent h2 { margin-bottom: 14px; }
+  footer { margin-top: 12vh; width: 100%; display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; font-size: 12.5px; color: var(--foam-3); padding-bottom: 30px; }
+  footer a { color: var(--foam-2); }
+
+  .fps { position: fixed; left: 10px; bottom: 10px; z-index: 99; font: 12px ui-monospace, monospace; color: #9f9; background: rgba(0,0,0,.6); padding: 6px 8px; border-radius: 6px; }
+
+  @media (max-width: 860px) {
+    .nav-links a:not(.pill) { display: none; }
+    .gauge { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; transform: none; }
+    .gauge-wrap { height: auto; }
+    .track { display: none; }
+    .stats { display: none; }
+    .depth { font-size: 34px; }
+    .stop { align-items: flex-end; padding-bottom: 14vh; }
+    .hero-sky { top: 88px; bottom: auto; }
+    .hero h1 { font-size: clamp(40px, 11.5vw, 64px); }
+    .hero-sea { top: 44%; margin-top: 30px; right: var(--gutter); }
+    .hero-sea p { font-size: 15px; }
+    .card { padding: 22px; }
+    .row { grid-template-columns: 1fr; }
+    .trips { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .nav { padding: 16px; }
+    .wordmark { font-size: 20px; }
+    .pill { padding: 8px 14px; font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cue i::after, .bubbles i { animation: none; } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="loading">
+<canvas id="gl" aria-label="The water off Isla Calma. Scrolling takes you deeper; moving the pointer scares the fish, and clicking lets out bubbles."></canvas>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-in">
+    <div class="bubbles"><i></i><i></i><i></i></div>
+    <div class="loader-mark">Halocline</div>
+    <div class="loader-depth" id="loader-depth">Equalising · 0%</div>
+  </div>
+</div>
+
+<header class="nav sky" id="nav">
+  <a class="wordmark" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10.5"/><path d="M2.5 11c3-2 6.3 2 9.5 0s6.5-2 9.5 0"/></svg>Halocline</a>
+  <nav class="nav-links">
+    <a href="#s1">Trips</a>
+    <a href="#s3">Courses</a>
+    <a href="#s5">The wreck</a>
+    <a class="pill" href="#book">Book a dive</a>
+  </nav>
+</header>
+
+<aside class="gauge off" id="gauge" aria-label="Depth">
+  <div class="gauge-wrap">
+    <div class="readout">
+      <div class="depth"><span id="d-m">0.0</span><small>m</small></div>
+      <div class="stats">
+        <span>Light</span><b id="d-light">100%</b>
+        <span>Water</span><b id="d-temp">26 °C</b>
+        <span>Pressure</span><b id="d-bar">1.0 bar</b>
+      </div>
+    </div>
+    <div class="track" id="track"><span class="dot" id="track-dot"></span></div>
+  </div>
+</aside>
+
+<main id="top">
+  <section class="stop hero" id="s0" data-m="0">
+    <div class="hero-sky">
+      <span class="tag"><b>Isla Calma</b> Punta Sal harbour</span>
+      <h1>Dive school and boat trips on Isla Calma.</h1>
+    </div>
+    <div class="hero-sea">
+      <p>Small groups from the harbour at Punta Sal, from a first snorkel to the wreck at 40 metres.</p>
+      <div class="cue"><i></i>Scroll to go under</div>
+    </div>
+  </section>
+
+  <section class="stop" id="s1" data-m="5">
+    <div class="card">
+      <span class="tag"><b>5 m</b> Snorkel</span>
+      <h2>Snorkel the house reef</h2>
+      <p>Two hours over the reef in front of the dive centre, with a guide in the water the whole time. Masks and fins are included.</p>
+      <ul class="facts"><li><span>Price</span><strong>€45</strong></li><li><span>Ages</span><strong>8 and up</strong></li><li><span>Leaves</span><strong>09:00, 14:00</strong></li></ul>
+      <button class="book-btn" data-trip="snorkel">Book this trip <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M2 8l5 5 5-5"/></svg></button>
+      <p class="hint" data-touch="Touch the water to scare the fish.">Move through the water and the fish will scatter.</p>
+    </div>
+  </section>
+
+  <section class="stop" id="s2" data-m="12">
+    <div class="card">
+      <span class="tag"><b>12 m</b> First dive</span>
+      <h2>Try diving in one morning</h2>
+      <p>A lesson in the shallows, then a guided dive to 12 metres along the reef wall. You don't need a certificate.</p>
+      <ul class="facts"><li><span>Price</span><strong>€95</strong></li><li><span>Ages</span><strong>10 and up</strong></li><li><span>Takes</span><strong>4 hours</strong></li></ul>
+      <button class="book-btn" data-trip="try">Book this dive <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M2 8l5 5 5-5"/></svg></button>
+    </div>
+  </section>
+
+  <section class="stop" id="s3" data-m="18">
+    <div class="card">
+      <span class="tag"><b>18 m</b> Course</span>
+      <h2>Get certified in four days</h2>
+      <p>The Open Water course: two days of skills in the bay, then four dives at sea. Afterwards you can dive to 18 metres anywhere in the world.</p>
+      <ul class="facts"><li><span>Price</span><strong>€420</strong></li><li><span>Group</span><strong>Up to 4</strong></li><li><span>Starts</span><strong>Mondays</strong></li></ul>
+      <button class="book-btn" data-trip="openwater">Book the course <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M2 8l5 5 5-5"/></svg></button>
+      <p class="hint" data-touch="Tap the water to breathe out.">Click anywhere in the water to breathe out.</p>
+    </div>
+  </section>
+
+  <section class="stop" id="s4" data-m="30">
+    <div class="card">
+      <span class="tag"><b>30 m</b> Manta Point</span>
+      <h2>Mantas, March to June</h2>
+      <p>Manta rays come to a ridge off the north point to be cleaned by small fish. We wait at 30 metres and let them come to us. Look up.</p>
+      <ul class="facts"><li><span>Price</span><strong>€110 a dive</strong></li><li><span>Needs</span><strong>Advanced certificate</strong></li></ul>
+      <button class="book-btn" data-trip="manta">Book Manta Point <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M2 8l5 5 5-5"/></svg></button>
+    </div>
+  </section>
+
+  <section class="stop" id="s5" data-m="40">
+    <div class="card">
+      <span class="tag"><b>40 m</b> Wreck</span>
+      <h2>The Santa Brígida</h2>
+      <p>A cargo steamer that sank in a storm in 1931 and still sits upright on a ledge at 40 metres. If you need it, deep-dive training is included.</p>
+      <ul class="facts"><li><span>Price</span><strong>€160</strong></li><li><span>Needs</span><strong>Deep certificate or our course</strong></li></ul>
+      <button class="book-btn" data-trip="wreck">Book the wreck <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 1v12M2 8l5 5 5-5"/></svg></button>
+    </div>
+  </section>
+
+  <section class="stop" id="s6" data-m="200">
+    <div class="card">
+      <span class="tag"><b>200 m</b> Twilight zone</span>
+      <h2>This is where daylight runs out</h2>
+      <p>We don't dive this deep, but plenty lives here, and most of it makes its own light.</p>
+      <p class="hint" data-touch="Drag through the water to light up the plankton.">Move through the water and the plankton will light up.</p>
+    </div>
+  </section>
+
+  <section class="stop final" id="book" data-m="1000">
+    <div class="booking" id="booking">
+      <form id="form" novalidate>
+        <span class="tag"><b>1,000 m</b> As deep as it gets</span>
+        <h2 style="margin-top:14px">Book a dive</h2>
+        <p>Tell us what you'd like to do and when. We'll reply within a day with a time and what to bring.</p>
+        <div class="trips" id="trips"></div>
+        <div class="row">
+          <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" required></div>
+          <div class="field"><label for="people">People</label><input id="people" name="people" type="number" min="1" max="8" value="2" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" required></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+        </div>
+        <button class="book-btn submit" type="submit">Send booking request</button>
+      </form>
+      <div class="sent" aria-live="polite">
+        <h2>Request ready</h2>
+        <p id="sent-text"></p>
+        <p>On a real site this would go to the dive centre's inbox. This is a demo, so nothing was sent.</p>
+        <button class="book-btn" id="again" type="button">Start again</button>
+      </div>
+    </div>
+    <footer>
+      <span>Halocline is a sample business. Emp0 made this site to show our web design work; the trips, prices and wreck are not real.</span>
+      <span>Rocks, shell, buoy and textures: Poly Haven (CC0) · <a href="https://emp0.com">Made by Emp0</a></span>
+    </footer>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const touch = matchMedia('(hover: none)').matches;
+const params = new URLSearchParams(location.search);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+function seeded(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rnd = seeded(7);
+if (touch) document.querySelectorAll('[data-touch]').forEach((el) => (el.textContent = el.dataset.touch));
+
+/* ================= depth model ================= */
+// metres at each stop, and the colour of the water there (red goes first, then green)
+const STOPS = [0, 5, 12, 18, 30, 40, 200, 1000];
+const COLS = [[0.30, 0.80, 0.84], [0.10, 0.62, 0.74], [0.04, 0.45, 0.62], [0.03, 0.34, 0.52], [0.02, 0.22, 0.38], [0.015, 0.15, 0.29], [0.005, 0.045, 0.10], [0.0, 0.008, 0.022]];
+function waterAt(m, out) {
+  let i = 0; while (i < STOPS.length - 2 && m > STOPS[i + 1]) i++;
+  const t = clamp((m - STOPS[i]) / (STOPS[i + 1] - STOPS[i]));
+  const a = COLS[i], b = COLS[i + 1];
+  return out.setRGB(mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t), THREE.SRGBColorSpace);
+}
+// the first 45 m are 1:1; below that the next 955 m are squeezed into 55 units
+const yOf = (m) => (m <= 45 ? -m : -45 - (m - 45) * (55 / 955));
+const lightAt = (m) => Math.exp(-m / 22);
+
+/* ================= renderer ================= */
+const canvas = document.getElementById('gl');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) {}
+const ok = !!renderer && renderer.capabilities.isWebGL2;
+if (ok) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0; }
+if (!ok) document.documentElement.classList.add('fallback');
+const dprMax = Math.min(devicePixelRatio, touch ? 1.75 : 2);
+let dpr = Math.min(dprMax, touch ? 1.5 : 1.5);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 900);
+const camA = new THREE.PerspectiveCamera(50, 1, 0.1, 2000); // above the surface, for the over-under shot
+const U = { time: { value: 0 }, caus: { value: 1 }, depth: { value: 0 } };
+
+/* ---------- water volume: a gradient dome around the camera, with Snell's window overhead ---------- */
+const domeMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: { uUp: { value: new THREE.Color() }, uDown: { value: new THREE.Color() }, uLight: { value: 1 }, uAbove: { value: 0 }, uSun: { value: new THREE.Vector3(0.3, 0.75, -0.6).normalize() }, uTime: U.time },
+  vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position = p.xyww; }`,
+  fragmentShader: `uniform vec3 uUp, uDown, uSun; uniform float uLight, uAbove, uTime; varying vec3 vDir;
+    void main(){
+      vec3 d = normalize(vDir); vec3 col;
+      if (uAbove > .5) {
+        // the sky over the island: pale at the horizon, deep blue overhead, a hazy sun
+        vec3 hz = vec3(.86, .93, .95), zen = vec3(.22, .5, .78);
+        col = mix(hz, zen, pow(clamp(d.y, 0., 1.), .55));
+        float s = max(dot(d, uSun), 0.);
+        col += vec3(1., .95, .85) * (pow(s, 900.) * 6. + pow(s, 12.) * .25);
+        col = mix(col, vec3(.55, .72, .76), smoothstep(.02, -.05, d.y));
+      } else {
+        col = mix(uDown, uUp, smoothstep(-.75, .95, d.y));
+        float win = smoothstep(.6, .86, d.y);
+        float ripple = .5 + .5 * sin(d.x * 40. + uTime * 1.3) * sin(d.z * 37. - uTime * 1.1);
+        col += uUp * win * (1.1 + ripple * .25) * uLight;
+      }
+      gl_FragColor = vec4(col, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 48, 24), domeMat); dome.frustumCulled = false; dome.renderOrder = -10; scene.add(dome);
+
+/* ---------- the surface, from above and from below ---------- */
+const surfMat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide, fog: false, transparent: false,
+  uniforms: { uTime: U.time, uCam: { value: new THREE.Vector3() }, uSun: domeMat.uniforms.uSun, uUnder: { value: new THREE.Color() }, uLight: { value: 1 } },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: `uniform float uTime, uLight; uniform vec3 uCam, uSun, uUnder; varying vec3 vW;
+    vec2 grad(vec2 p, float t){
+      vec2 g = vec2(0.);
+      g += vec2(cos(p.x * .9 + t * 1.2), cos(p.y * .7 + t * .9)) * .09;
+      g += vec2(cos(dot(p, vec2(1.9, 1.3)) + t * 1.9)) * vec2(1.9, 1.3) * .03;
+      g += vec2(cos(dot(p, vec2(-3.1, 2.3)) - t * 2.6)) * vec2(-3.1, 2.3) * .012;
+      g += vec2(cos(dot(p, vec2(6.3, -5.1)) + t * 3.7)) * vec2(6.3, -5.1) * .004;
+      return g;
+    }
+    void main(){
+      vec2 g = grad(vW.xz, uTime);
+      vec3 n = normalize(vec3(-g.x, 1., -g.y));
+      vec3 v = normalize(vW - uCam);
+      float dist = length(vW - uCam);
+      vec3 col;
+      if (gl_FrontFacing) {
+        float fres = .03 + .97 * pow(1. - max(dot(-v, n), 0.), 5.);
+        vec3 r = reflect(v, n);
+        vec3 sky = mix(vec3(.82, .9, .93), vec3(.26, .52, .78), pow(clamp(r.y, 0., 1.), .6));
+        vec3 deep = vec3(.03, .26, .33);
+        col = mix(deep, sky, fres);
+        col += vec3(1., .96, .88) * pow(max(dot(r, uSun), 0.), 420.) * 9.;
+        col = mix(col, vec3(.6, .76, .8), smoothstep(40., 260., dist));
+      } else {
+        // from below: inside a 97 degree cone you see the sky, outside it the surface mirrors the deep
+        vec3 nb = -n;
+        float up = clamp(-v.y * -1., 0., 1.);
+        float win = smoothstep(.62, .7, v.y + dot(nb.xz, nb.xz) * .8);
+        vec3 inside = vec3(.75, .95, 1.) * (1.2 + .4 * pow(max(dot(normalize(v + vec3(g.x, 0., g.y) * 2.), uSun), 0.), 30.));
+        col = mix(uUnder * .7, inside, win) * uLight;
+        col = mix(col, uUnder, smoothstep(10., 60., dist));
+      }
+      gl_FragColor = vec4(col, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const surface = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200, 1, 1).rotateX(-Math.PI / 2), surfMat);
+scene.add(surface);
+// the island on the horizon, only seen from the surface
+const island = (() => {
+  const g = new THREE.PlaneGeometry(520, 40, 160, 1), p = g.attributes.position, r = seeded(3);
+  const bumps = Array.from({ length: 7 }, () => [r() * 6.28, 0.5 + r() * 3, r()]);
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) {
+    const x = p.getX(i) / 520; let h = 0;
+    for (const [ph, f, a] of bumps) h += Math.sin(x * f * 6.28 + ph) * a;
+    h = 6 + Math.max(0, h * 6 + 10 * Math.exp(-(((x + 0.12) / 0.12) ** 2)) + 5 * Math.exp(-(((x - 0.22) / 0.08) ** 2)));
+    p.setY(i, h);
+  } else p.setY(i, -2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: new THREE.Color(0.47, 0.6, 0.62), fog: false }));
+  m.position.set(-40, 0, -330); return m;
+})();
+scene.add(island);
+
+/* ---------- light ---------- */
+const sun = new THREE.DirectionalLight(0xfff4e0, 2.4); sun.position.set(6, 30, 8); scene.add(sun, sun.target);
+const hemi = new THREE.HemisphereLight(0x9fe6ff, 0x0a2230, 1.0); scene.add(hemi);
+scene.fog = new THREE.FogExp2(0x0b4a63, 0.03);
+
+/* ---------- caustics, added to every real surface the sun reaches ---------- */
+function underwater(mat, causticScale = 1) {
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = U.time; sh.uniforms.uCaus = U.caus;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCw;').replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 cw0 = vec4(transformed, 1.);
+      #ifdef USE_INSTANCING
+        cw0 = instanceMatrix * cw0;
+      #endif
+      vCw = (modelMatrix * cw0).xyz;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vCw; uniform float uTime, uCaus;
+      float causticBand(vec2 p, float t){
+        vec2 q = p; float c = 0.;
+        for (int i = 0; i < 4; i++) { float fi = float(i); q += vec2(sin(q.y * 1.3 + t * .7 + fi), cos(q.x * 1.1 - t * .6 + fi * 1.7)) * .5; c += sin(q.x + q.y); }
+        return pow(.5 + .5 * sin(c * 1.4), 7.);
+      }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      vec3 upV = normalize((viewMatrix * vec4(0., 1., 0., 0.)).xyz);
+      float facing = clamp(dot(normal, upV) * .8 + .25, 0., 1.);
+      vec2 cp = vCw.xz * ${(0.42 * causticScale).toFixed(3)} + vCw.y * .05;
+      float cst = causticBand(cp, uTime) * .7 + causticBand(cp * 1.7 + 3.1, uTime * 1.2) * .5;
+      reflectedLight.directDiffuse += diffuseColor.rgb * cst * facing * uCaus * 2.2;`);
+  };
+  return mat;
+}
+
+/* ---------- real assets from Poly Haven (CC0) ---------- */
+const PH = 'https://dl.polyhaven.org/file/ph-assets/';
+function loadPH(id) {
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier((url) => {
+    const f = url.split('/').pop();
+    if (f.endsWith('.bin')) return `${PH}Models/gltf/8k/${id}/${f}`;
+    if (f.endsWith('.jpg') || f.endsWith('.png')) return `${PH}Models/jpg/1k/${id}/${f}`;
+    return url;
+  });
+  return new GLTFLoader(manager).loadAsync(`${PH}Models/gltf/1k/${id}/${id}_1k.gltf`);
+}
+const texLoader = new THREE.TextureLoader();
+const tex = (id, map, rep, color) => new Promise((res) => texLoader.load(`${PH}Textures/jpg/1k/${id}/${id}_${map}_1k.jpg`, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)));
+
+/* the reef wall: a backing face plus instanced rocks, on the right, running down to the ledge */
+const wallMat = underwater(new THREE.MeshStandardMaterial({ color: 0x8a9a8c, roughness: 0.95 }));
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 60, 70), wallMat);
+{ // a rough, leaning face rather than a flat sheet
+  const p = wall.geometry.attributes.position, r = seeded(11);
+  const n = Array.from({ length: 12 }, () => [r() * 0.2, r() * 0.2, r() * 6.28, 0.6 + r() * 2.2]);
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); let d = 0; for (const [a, b, ph, amp] of n) d += Math.sin(x * a + y * b + ph) * amp; p.setZ(i, d); }
+  wall.geometry.computeVertexNormals();
+}
+wall.rotation.y = -Math.PI / 2 + 0.12; wall.position.set(11.5, -62, -20); scene.add(wall);
+const ledgeMat = underwater(new THREE.MeshStandardMaterial({ color: 0x9a9a88, roughness: 1 }), 0.8);
+// a seabed that is flat inside a rectangle and falls away steeply outside it, so it never shows an edge
+function seabed(cx, cz, size, rect, base, drop, mat, seed) {
+  const g = new THREE.PlaneGeometry(size, size, 90, 90).rotateX(-Math.PI / 2), p = g.attributes.position, r = seeded(seed);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) + cx, z = p.getZ(i) + cz;
+    const dx = Math.max(rect[0] - x, 0, x - rect[1]), dz = Math.max(rect[2] - z, 0, z - rect[3]), out = Math.hypot(dx, dz);
+    const bump = Math.sin(x * 0.21 + 1) * 0.7 + Math.sin(z * 0.17) * 0.9 + Math.sin((x + z) * 0.6) * 0.25 + (r() - 0.5) * 0.25;
+    p.setY(i, base + bump - drop * ss(0, 12, out) - out * 0.15);
+  }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat); m.position.set(cx, 0, cz); return m;
+}
+const ledge = seabed(-25, -40, 150, [-60, 6, -100, -7], -52, 70, ledgeMat, 5); scene.add(ledge);
+const shallowMat = underwater(new THREE.MeshStandardMaterial({ color: 0xc8c0a8, roughness: 1 }), 1);
+const shallows = seabed(-40, -40, 120, [-80, -18, -85, -22], -15, 55, shallowMat, 9); scene.add(shallows);
+let rockGroup = null;
+async function buildRocks() {
+  const g = await loadPH('rock_moss_set_01');
+  const meshes = []; g.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  rockGroup = new THREE.Group(); scene.add(rockGroup);
+  const r = seeded(21), per = touch ? 12 : 18;
+  meshes.forEach((src, k) => {
+    src.geometry.center(); src.geometry.computeBoundingSphere();
+    const base = 1 / src.geometry.boundingSphere.radius;
+    const mat = underwater(src.material.clone());
+    mat.color = new THREE.Color(0xb9c8bb);
+    const im = new THREE.InstancedMesh(src.geometry, mat, per);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
+    for (let i = 0; i < per; i++) {
+      const y = 2 - Math.pow(r(), 0.9) * 50, z = 6 - r() * 52;
+      const nearSurface = y > -4;
+      const sc = (nearSurface ? 1.4 : 2.2) + r() * (nearSurface ? 1.6 : 3.4);
+      p.set(5.6 + r() * 3.8 + Math.max(0, -y - 30) * 0.08, Math.min(y, -1.4 - sc * 0.75), z);
+      q.setFromEuler(new THREE.Euler(r() * 6.28, r() * 6.28, r() * 6.28));
+      s.setScalar(sc * base);
+      im.setMatrixAt(i, m4.compose(p, q, s));
+    }
+    rockGroup.add(im);
+    // a few on the ledge at 40 m, around the wreck
+    const im2 = new THREE.InstancedMesh(src.geometry, mat, 5);
+    for (let i = 0; i < 5; i++) { p.set(-26 + r() * 22, -52, -34 - r() * 36); q.setFromEuler(new THREE.Euler(r(), r() * 6.28, r())); s.setScalar((1.4 + r() * 2.6) * base); im2.setMatrixAt(i, m4.compose(p, q, s)); }
+    rockGroup.add(im2);
+  });
+  // borrow the rock textures for the wall and ledge so they match
+  const m0 = meshes[0].material;
+  if (m0.map) { const t = m0.map.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 12); t.needsUpdate = true; wallMat.map = t; wallMat.color.set(0x9aa99c); wallMat.needsUpdate = true; }
+}
+async function buildSurfaceTextures() {
+  const [cd, cn, wd, wn, sd] = await Promise.all([tex('coral_ground_02', 'diff', [7, 7], true), tex('coral_ground_02', 'nor_gl', [7, 7]), tex('coral_stone_wall', 'diff', [6, 7], true), tex('coral_stone_wall', 'nor_gl', [6, 7]), tex('coral_gravel', 'diff', [8, 6], true)]);
+  if (cd) { ledgeMat.map = cd; ledgeMat.normalMap = cn; ledgeMat.color.set(0xd0cbb8); ledgeMat.needsUpdate = true; }
+  if (wd && !wallMat.map) { wallMat.map = wd; wallMat.normalMap = wn; wallMat.color.set(0xb0b6a6); wallMat.needsUpdate = true; }
+  else if (wn) { wallMat.normalMap = wn; wallMat.needsUpdate = true; }
+  if (sd) { shallowMat.map = sd; shallowMat.color.set(0xe4dccb); shallowMat.needsUpdate = true; }
+}
+let shell = null, buoy = null;
+async function buildShell() {
+  const g = await loadPH('lambis_shell'); shell = g.scene;
+  const box = new THREE.Box3().setFromObject(shell), size = box.getSize(new THREE.Vector3());
+  shell.scale.setScalar(0.55 / Math.max(size.x, size.y, size.z));
+  shell.traverse((o) => { if (o.isMesh) o.material = underwater(o.material); });
+  shell.position.set(-9, -13.7, -12); shell.rotation.set(0.1, 2.2, 0.05); scene.add(shell);
+}
+async function buildBuoy() {
+  const g = await loadPH('lateral_sea_marker'); buoy = g.scene;
+  const box = new THREE.Box3().setFromObject(buoy), size = box.getSize(new THREE.Vector3());
+  const k = 3.2 / size.y; buoy.scale.setScalar(k);
+  buoy.userData.base = -box.min.y * k - 3.2 * 0.42; // about 40% under water
+  buoy.position.set(3.2, buoy.userData.base, -13);
+  scene.add(buoy);
+  // a mooring line down to the reef
+  const line = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 30, 6), new THREE.MeshStandardMaterial({ color: 0x3b3a33, roughness: 0.9 }));
+  line.position.set(3.2, -15.5, -13); line.rotation.z = 0.06; scene.add(line);
+}
+
+/* ---------- the wreck: a hull coming out of the gloom on the ledge, lit by a diver's torch ---------- */
+const wreck = new THREE.Group(); scene.add(wreck);
+const rustMat = underwater(new THREE.MeshStandardMaterial({ color: 0x6b4a36, roughness: 0.9, metalness: 0.2 }), 0.5);
+(function buildWreck() {
+  const L = 34, B = 7.5, Hh = 6.5, prof = new THREE.Shape();
+  prof.moveTo(-L / 2, 0); prof.lineTo(L / 2 - 4, 0); prof.quadraticCurveTo(L / 2 + 1.2, 0.4, L / 2 + 2.2, Hh); prof.lineTo(-L / 2 - 0.6, Hh); prof.quadraticCurveTo(-L / 2 - 1.2, 2.4, -L / 2, 0);
+  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(prof, { depth: B, bevelEnabled: true, bevelThickness: 0.6, bevelSize: 0.6, bevelSegments: 3, curveSegments: 16 }), rustMat);
+  hull.geometry.translate(0, 0, -B / 2); wreck.add(hull);
+  const house = new THREE.Mesh(new THREE.BoxGeometry(7, 3.6, 5.5), rustMat); house.position.set(-5, Hh + 1.8, 0); wreck.add(house);
+  const funnel = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.05, 4.2, 18, 1, true), rustMat); funnel.position.set(-2, Hh + 4.6, 0); funnel.rotation.z = -0.1; wreck.add(funnel);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 12, 8), rustMat); mast.position.set(8, Hh + 5, 0); mast.rotation.z = 0.32; wreck.add(mast);
+  for (let i = 0; i < 9; i++) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 5), rustMat); post.position.set(2 + i * 1.4, Hh + 0.55, B / 2 - 0.1); wreck.add(post); }
+  wreck.position.set(2.5, -52.6, -18); wreck.rotation.set(0.04, -0.62, 0.1); wreck.scale.setScalar(0.85);
+})();
+Promise.all([tex('rusty_metal_02', 'diff', [4, 2], true), tex('rusty_metal_02', 'nor_gl', [4, 2])]).then(([d, n]) => { if (d) { rustMat.map = d; rustMat.normalMap = n; rustMat.color.set(0xb7a08c); rustMat.needsUpdate = true; } });
+const torch = new THREE.SpotLight(0xfff1d6, 0, 60, 0.3, 0.6, 1.2); torch.position.set(-5, -43, -2); scene.add(torch, torch.target);
+const beamMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+  uniforms: { uO: { value: 0 } },
+  vertexShader: `varying float vY; varying vec3 vN; varying vec3 vV; void main(){ vY = uv.y; vec4 mv = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float uO; varying float vY; varying vec3 vN; varying vec3 vV; void main(){ float e = pow(abs(dot(vN, vV)), 2.); gl_FragColor = vec4(vec3(1., .95, .82) * uO * e * pow(vY, 2.) * .22, 1.); }`,
+});
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 5.5, 26, 32, 1, true).translate(0, -13, 0).rotateX(-Math.PI / 2), beamMat);
+scene.add(beam);
+
+/* ---------- light shafts from the surface ---------- */
+const rayMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+  uniforms: { uO: { value: 1 }, uTime: U.time, uCol: { value: new THREE.Color(0.7, 0.95, 1) } },
+  vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = -mv.z; vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform float uO, uTime; uniform vec3 uCol; varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying float vD;
+    void main(){ float e = pow(abs(dot(vN, vV)), 3.); float flick = .7 + .3 * sin(vUv.x * 40. + uTime * .8) * sin(vUv.x * 17. - uTime * .5);
+      gl_FragColor = vec4(uCol * uO * e * pow(vUv.y, 1.6) * flick * .09 * smoothstep(6., 18., vD), 1.); }`,
+});
+const rays = new THREE.Group(); scene.add(rays);
+for (let i = 0; i < 9; i++) {
+  const ray = new THREE.Mesh(new THREE.CylinderGeometry(0.4 + rnd() * 1.2, 3 + rnd() * 5, 60, 24, 1, true).translate(0, -30, 0), rayMat);
+  ray.position.set(-22 + rnd() * 24, 0, -22 - rnd() * 30); ray.rotation.set(0.1 + rnd() * 0.06, 0, -0.22 + rnd() * 0.1);
+  ray.userData.ph = rnd() * 6.28; rays.add(ray);
+}
+
+/* ---------- fish: built in code, countershaded, swimming with a travelling body wave ---------- */
+function fishGeometry() {
+  const segs = 18, ring = 12, pos = [], col = [], idx = [];
+  const dark = new THREE.Color(0x2e4656), light = new THREE.Color(0xe6eef0), c = new THREE.Color();
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs, z = -0.5 + t; // tail to head
+    const r = Math.pow(Math.sin(Math.PI * Math.min(1, t * 1.08)), 0.75) * 0.5 * (t < 0.12 ? 0.55 + t * 3.7 : 1);
+    for (let k = 0; k < ring; k++) {
+      const a = k / ring * Math.PI * 2, y = Math.sin(a) * r * 0.36, x = Math.cos(a) * r * 0.11;
+      pos.push(x, y, z);
+      c.copy(light).lerp(dark, ss(-0.04, 0.12, y)); col.push(c.r, c.g, c.b);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let k = 0; k < ring; k++) { const a = i * ring + k, b = i * ring + (k + 1) % ring, c2 = a + ring, d = b + ring; idx.push(a, c2, b, b, c2, d); }
+  // forked tail and a dorsal fin, as thin double-sided triangles
+  const add = (pts, shade) => { const base = pos.length / 3; pts.forEach((p) => { pos.push(...p); col.push(shade.r, shade.g, shade.b); }); idx.push(base, base + 1, base + 2, base + 2, base + 1, base, base, base + 2, base + 3, base + 3, base + 2, base); };
+  add([[0, 0, -0.44], [0, 0.2, -0.7], [0, 0.03, -0.58], [0, -0.2, -0.7]], new THREE.Color(0x5a6f7c));
+  add([[0, 0.17, 0.08], [0, 0.28, -0.12], [0, 0.15, -0.22], [0, 0.17, 0.08]], new THREE.Color(0x3a5262));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+const fishMat = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.45, roughness: 0.32, side: THREE.DoubleSide });
+fishMat.onBeforeCompile = (sh) => {
+  sh.uniforms.uTime = U.time;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime; attribute float aPhase; attribute float aSpeed;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    float tailw = smoothstep(.45, -.55, position.z);
+    transformed.x += sin(position.z * 7. - uTime * (8. + aSpeed * 10.) + aPhase) * .09 * tailw;`);
+};
+const SCHOOLS = [
+  { n: 70, y: -7, spread: [6, 2.2, 5], tint: 0xffffff, size: [0.35, 0.5], path: [6, 0.35, -8], speed: 0.16 },
+  { n: 34, y: -16, spread: [4, 2.8, 4], tint: 0xffe089, size: [0.45, 0.7], path: [4.5, 0.25, -5], speed: 0.12 },
+  { n: 44, y: -31, spread: [6, 3, 6], tint: 0xc8dcff, size: [0.4, 0.6], path: [7, 0.2, -8], speed: 0.1 },
+];
+const FISH = [];
+const fishGeo = fishGeometry();
+const fishTotal = SCHOOLS.reduce((s, x) => s + x.n, 0);
+const phaseAttr = new Float32Array(fishTotal), speedAttr = new Float32Array(fishTotal);
+fishGeo.setAttribute('aPhase', new THREE.InstancedBufferAttribute(phaseAttr, 1));
+fishGeo.setAttribute('aSpeed', new THREE.InstancedBufferAttribute(speedAttr, 1));
+const fishMesh = new THREE.InstancedMesh(fishGeo, fishMat, fishTotal);
+fishMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); fishMesh.frustumCulled = false;
+scene.add(fishMesh);
+{
+  let i = 0; const r = seeded(31), c = new THREE.Color();
+  SCHOOLS.forEach((S, si) => {
+    for (let k = 0; k < S.n; k++, i++) {
+      const off = new THREE.Vector3((r() - 0.5) * 2 * S.spread[0], (r() - 0.5) * 2 * S.spread[1], (r() - 0.5) * 2 * S.spread[2]);
+      FISH.push({ s: si, off, orb: r() * 6.28, orbR: 0.4 + r() * 1.2, pos: new THREE.Vector3(), vel: new THREE.Vector3(), scale: mix(S.size[0], S.size[1], r()), scare: 0 });
+      phaseAttr[i] = r() * 6.28; speedAttr[i] = 0;
+      c.set(S.tint).lerp(new THREE.Color(0xffffff), r() * 0.3); fishMesh.setColorAt(i, c);
+    }
+  });
+}
+function schoolCentre(S, t, out) {
+  const [rad, ph, zc] = S.path, a = t * S.speed + ph * 10;
+  return out.set(-2 + Math.cos(a) * rad, S.y + Math.sin(a * 2) * 1.2, zc + Math.sin(a) * rad * 0.7);
+}
+
+/* ---------- manta: a flat, flapping silhouette that passes overhead ---------- */
+const manta = (() => {
+  const s = new THREE.Shape();
+  s.moveTo(0, 1.1);
+  s.bezierCurveTo(0.6, 1.05, 1.3, 0.6, 2.4, -0.15);
+  s.bezierCurveTo(1.6, -0.25, 0.9, -0.55, 0.35, -0.85);
+  s.lineTo(0.08, -0.9); s.lineTo(0.03, -2.6); s.lineTo(-0.03, -2.6); s.lineTo(-0.08, -0.9); s.lineTo(-0.35, -0.85);
+  s.bezierCurveTo(-0.9, -0.55, -1.6, -0.25, -2.4, -0.15);
+  s.bezierCurveTo(-1.3, 0.6, -0.6, 1.05, 0, 1.1);
+  const g = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 3, curveSegments: 24 });
+  g.translate(0, 0, -0.04); g.rotateX(-Math.PI / 2);
+  // dark on top, white underneath
+  const n = g.attributes.normal, cols = [];
+  for (let i = 0; i < n.count; i++) { const up = n.getY(i) > 0.2; cols.push(...(up ? [0.09, 0.12, 0.14] : [0.86, 0.9, 0.9])); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = U.time;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      float ax = abs(position.x);
+      transformed.y += sin(uTime * 1.3 - ax * .7) * .55 * pow(ax / 2.4, 1.5);`);
+  };
+  const mesh = new THREE.Mesh(g, m); mesh.scale.setScalar(1.7);
+  return mesh;
+})();
+scene.add(manta);
+
+/* ---------- jellyfish in the twilight zone ---------- */
+const JELLY = [];
+const jellyGroup = new THREE.Group(); scene.add(jellyGroup);
+(function buildJellies() {
+  const r = seeded(41);
+  const bellGeo = new THREE.SphereGeometry(1, 36, 14, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  for (let i = 0; i < 11; i++) {
+    const hue = r() < 0.5 ? new THREE.Color(0.55, 0.85, 1) : new THREE.Color(1, 0.55, 0.85);
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+      uniforms: { uTime: U.time, uPh: { value: r() * 6.28 }, uCol: { value: hue }, uO: { value: 0 } },
+      vertexShader: `uniform float uTime, uPh; varying vec3 vN; varying vec3 vV; varying float vY;
+        void main(){ vec3 p = position; float pulse = sin(uTime * 1.8 + uPh); p.xz *= 1. + .16 * pulse * (1. - p.y); p.y *= .75 - .12 * pulse; vY = position.y;
+          vec4 mv = modelViewMatrix * vec4(p, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+      fragmentShader: `uniform vec3 uCol; uniform float uO; varying vec3 vN; varying vec3 vV; varying float vY;
+        void main(){ float f = pow(1. - abs(dot(vN, vV)), 2.); float rim = smoothstep(.18, 0., vY) * .7; gl_FragColor = vec4(uCol * (f * 2. + .14 + rim) * uO, 1.); }`,
+    });
+    const bell = new THREE.Mesh(bellGeo, mat);
+    const s = (0.7 + r() * 1.0) * (touch ? 0.7 : 1); bell.scale.setScalar(s);
+    const tentGeo = new THREE.BufferGeometry(), TN = 7, TP = 16;
+    tentGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TN * (TP - 1) * 2 * 3), 3));
+    const tents = new THREE.LineSegments(tentGeo, new THREE.LineBasicMaterial({ color: hue, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    const g = new THREE.Group(); g.add(bell, tents);
+    g.position.set(-2 + r() * 14, -59 + (r() - 0.5) * 14, -3 - r() * 22);
+    jellyGroup.add(g);
+    JELLY.push({ g, bell, tents, s, TN, TP, ph: r() * 6.28, drift: r() * 6.28, mat });
+  }
+})();
+
+/* ---------- marine snow, plankton that glows near the pointer, and bubbles ---------- */
+function points(n, size, color, extra = '') {
+  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) { p[i * 3] = (rnd() - 0.5) * 40; p[i * 3 + 1] = (rnd() - 0.5) * 40; p[i * 3 + 2] = (rnd() - 0.5) * 40; seed[i] = rnd(); }
+  g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  const m = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    uniforms: { uTime: U.time, uCam: { value: new THREE.Vector3() }, uSize: { value: size }, uCol: { value: new THREE.Color(color) }, uO: { value: 1 }, uRayO: { value: new THREE.Vector3() }, uRayD: { value: new THREE.Vector3(0, 0, -1) }, uGlow: { value: 0 }, uPR: { value: 1 } },
+    vertexShader: `uniform float uTime, uSize, uGlow, uPR; uniform vec3 uCam, uRayO, uRayD; attribute float aSeed; varying float vA;
+      void main(){
+        vec3 p = position + vec3(sin(uTime * .3 + aSeed * 30.) * .4, -uTime * (.15 + aSeed * .25), cos(uTime * .25 + aSeed * 20.) * .4);
+        p = mod(p - uCam + 20., 40.) - 20. + uCam; // wrap round the camera
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        vec3 w = p - uRayO; float along = max(dot(w, uRayD), 0.); float d = length(w - uRayD * along);
+        float glow = uGlow * exp(-d * d * .35) * step(.5, along);
+        vA = (.35 + .65 * aSeed) * smoothstep(40., 6., -mv.z) + glow * 3.;
+        gl_PointSize = uSize * (.6 + aSeed) * (1. + glow * 2.) * uPR / -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `uniform vec3 uCol; uniform float uO; varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); gl_FragColor = vec4(uCol * a * vA * uO, 1.); }`,
+  });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; return pts;
+}
+const snow = points(touch ? 900 : 1600, 26, 0x9fc8d4); scene.add(snow);
+const plankton = points(touch ? 900 : 1500, 22, 0x6ff5ff); plankton.material.uniforms.uO.value = 0; scene.add(plankton);
+const BUB = 160, bubPos = new Float32Array(BUB * 3), bubSize = new Float32Array(BUB), bubs = [];
+const bubGeo = new THREE.BufferGeometry(); bubGeo.setAttribute('position', new THREE.BufferAttribute(bubPos, 3)); bubGeo.setAttribute('aSize', new THREE.BufferAttribute(bubSize, 1));
+const bubbles = new THREE.Points(bubGeo, new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, fog: false, uniforms: { uPR: { value: 1 } },
+  vertexShader: `attribute float aSize; uniform float uPR; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.); gl_PointSize = aSize * 300. * uPR / -mv.z; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `void main(){ vec2 q = gl_PointCoord - .5; float d = length(q); if (d > .5) discard; float ring = smoothstep(.36, .48, d) * smoothstep(.5, .46, d); float spec = smoothstep(.12, 0., length(q - vec2(-.15, -.17))); gl_FragColor = vec4(vec3(.9, 1., 1.), ring * .8 + spec * .9 + .05); }`,
+}));
+bubbles.frustumCulled = false; scene.add(bubbles);
+for (let i = 0; i < BUB; i++) bubs.push({ alive: false, p: new THREE.Vector3(), v: 0, s: 0, w: 0 });
+function breathe(origin) {
+  let n = 0;
+  for (const b of bubs) { if (b.alive) continue; b.alive = true; b.p.copy(origin).add(new THREE.Vector3((rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.3)); b.v = 0.6 + rnd() * 0.6; b.s = 0.012 + rnd() * 0.03; b.w = rnd() * 6.28; b.delay = n * 0.03; if (++n > 22) break; }
+}
+
+/* ---------- the anglerfish's lure, lighting the booking form ---------- */
+const lureMat = new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.15, 'rgba(170,250,255,.9)'); g.addColorStop(0.45, 'rgba(80,220,255,.25)'); g.addColorStop(1, 'rgba(0,120,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, opacity: 0 });
+const lure = new THREE.Sprite(lureMat); lure.scale.setScalar(0.7); scene.add(lure);
+const lureLight = new THREE.PointLight(0x8ff0ff, 0, 3, 2); scene.add(lureLight);
+const stalk = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 20 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: 0x0b1820, transparent: true, opacity: 0 }));
+scene.add(stalk);
+
+/* ================= the over-under composite for the hero ================= */
+const rtA = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+const rtB = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+const compMat = new THREE.ShaderMaterial({
+  uniforms: { tA: { value: rtA.texture }, tB: { value: rtB.texture }, uLine: { value: 0.5 }, uTime: U.time, uAspect: { value: 1 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`,
+  fragmentShader: `uniform sampler2D tA, tB; uniform float uLine, uTime, uAspect; varying vec2 vUv;
+    void main(){
+      float w = .006 * sin(vUv.x * 9. * uAspect + uTime * 1.6) + .004 * sin(vUv.x * 23. * uAspect - uTime * 2.3) + .002 * sin(vUv.x * 61. + uTime * 4.);
+      float line = uLine + w;
+      float d = vUv.y - line;
+      // just under the line the water bends the view a little, like the edge of a dome port
+      vec2 uvB = vUv + vec2(0., -.03 * exp(-max(-d, 0.) * 30.) * step(d, 0.));
+      vec3 a = texture2D(tA, vUv).rgb, b = texture2D(tB, uvB).rgb;
+      vec3 col = d > 0. ? a : b;
+      col += vec3(.85, .97, 1.) * (exp(-abs(d) * 420.) * .9 + exp(-abs(d) * 60.) * .12);   // meniscus
+      col *= 1. - .25 * exp(-max(-d, 0.) * 40.) * step(d, 0.);                          // shadowed band under it
+      gl_FragColor = vec4(col, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+});
+const compScene = new THREE.Scene(), compCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const compQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), compMat); compQuad.frustumCulled = false; compScene.add(compQuad);
+let composer, bloom;
+
+/* ================= scroll → depth ================= */
+const stops = [...document.querySelectorAll('.stop')];
+let anchors = [];
+function measure() {
+  anchors = stops.map((s, i) => {
+    const r = s.getBoundingClientRect(), top = r.top + scrollY;
+    return { y: i === 0 ? 0 : top + r.height * 0.5 - innerHeight * 0.5, m: +s.dataset.m };
+  });
+  anchors[anchors.length - 1].y = Math.min(anchors[anchors.length - 1].y, document.documentElement.scrollHeight - innerHeight);
+}
+function depthFromScroll(y) {
+  if (y <= anchors[0].y) return 0;
+  for (let i = 0; i < anchors.length - 1; i++) {
+    const a = anchors[i], b = anchors[i + 1];
+    if (y <= b.y) { const t = (y - a.y) / (b.y - a.y); return mix(a.m, b.m, ss(0, 1, t) * 0.6 + t * 0.4); }
+  }
+  return anchors[anchors.length - 1].m;
+}
+
+/* ================= gauge ================= */
+const gaugeEl = document.getElementById('gauge'), dm = document.getElementById('d-m'), dLight = document.getElementById('d-light'), dTemp = document.getElementById('d-temp'), dBar = document.getElementById('d-bar');
+const trackEl = document.getElementById('track'), trackDot = document.getElementById('track-dot');
+const trackPos = (m) => (m <= 45 ? (m / 45) * 0.62 : 0.62 + (Math.log10(m / 45) / Math.log10(1000 / 45)) * 0.38);
+STOPS.slice(1).forEach((m, i) => {
+  const b = document.createElement('button');
+  b.textContent = m >= 1000 ? '1,000 m' : `${m} m`; b.style.top = `${trackPos(m) * 100}%`;
+  b.addEventListener('click', () => go(stops[i + 1]));
+  trackEl.appendChild(b);
+});
+const trackBtns = [...trackEl.querySelectorAll('button')];
+
+/* ================= pointer ================= */
+const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), rayO = new THREE.Vector3(), rayD = new THREE.Vector3();
+let pointerOn = false, glowT = 0;
+addEventListener('pointermove', (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerOn = true; glowT = 1; }, { passive: true });
+addEventListener('pointerleave', () => { pointerOn = false; });
+canvas.addEventListener('pointerdown', (e) => {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerOn = true; glowT = 1;
+  if (depthM < 0.6) return;
+  ray.setFromCamera(ndc, camera); breathe(ray.ray.at(3.2, new THREE.Vector3()));
+});
+
+/* ================= loop ================= */
+let depthM = 0, depthTarget = 0, last = performance.now(), ftAvg = 16, ftN = 0;
+const water = new THREE.Color(), up = new THREE.Color(), down = new THREE.Color(), v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), sc3 = new THREE.Vector3(), tmp = new THREE.Vector3();
+const fpsEl = params.has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fps' }) : null;
+window.__long = [];
+try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+const nav = document.getElementById('nav'), booking = document.getElementById('booking');
+let lastGauge = '';
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  for (const c of [camera, camA]) { c.aspect = w / h; c.fov = w < h ? 64 : 50; c.updateProjectionMatrix(); }
+  rtA.setSize(w * dpr, h * dpr); rtB.setSize(w * dpr, h * dpr);
+  composer.setPixelRatio(dpr); composer.setSize(w, h);
+  compMat.uniforms.uAspect.value = w / h;
+  for (const p of [snow, plankton]) p.material.uniforms.uPR.value = h * dpr / 900;
+  bubbles.material.uniforms.uPR.value = h * dpr / 900;
+  measure();
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const t = now / 1000; U.time.value = t;
+  ftAvg = mix(ftAvg, dt * 1000, 0.05);
+  if (++ftN % 90 === 0) {
+    if (ftAvg > 22 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
+    else if (ftAvg < 13 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
+  }
+  if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}`;
+
+  depthTarget = depthFromScroll(scrollY);
+  depthM += (depthTarget - depthM) * (1 - Math.exp(-dt * 5));
+  const m = depthM, y = yOf(m), light = lightAt(m);
+  U.depth.value = m;
+  const portrait = innerWidth < innerHeight;
+
+  // camera: hangs off the reef wall, looking out and a little down; tilts up for the mantas
+  const look = -0.1 - 0.12 * ss(2, 12, m) + 0.62 * ss(24, 29, m) * (1 - ss(33, 38, m)) - 0.3 * ss(36, 42, m) * (1 - ss(46, 70, m));
+  const yaw = -0.22 + 0.18 * ss(36, 44, m) * (1 - ss(50, 80, m)) + (pointerOn && !touch ? ndc.x * -0.03 : 0);
+  camera.position.set(portrait ? 1.2 : 0.6, m < 0.5 ? -0.6 : y - 0.6, 7);
+  camera.rotation.set(look + (pointerOn && !touch ? ndc.y * 0.02 : 0), yaw, 0, 'YXZ');
+  camera.updateMatrixWorld();
+  camA.position.set(camera.position.x, 1.1, 7); camA.rotation.set(-0.13, yaw, 0, 'YXZ'); camA.updateMatrixWorld();
+
+  // water colour, fog and light for this depth
+  waterAt(Math.max(m, 0.5), water);
+  up.copy(water).multiplyScalar(1.7); down.copy(water).multiplyScalar(0.35);
+  domeMat.uniforms.uUp.value.copy(up); domeMat.uniforms.uDown.value.copy(down); domeMat.uniforms.uLight.value = light;
+  surfMat.uniforms.uUnder.value.copy(water); surfMat.uniforms.uLight.value = 0.6 + 0.4 * light;
+  scene.fog.color.copy(water); scene.fog.density = 0.022 + 0.022 * ss(0, 45, m) + 0.025 * ss(45, 200, m);
+  sun.intensity = 2.6 * light; sun.color.setRGB(1, mix(0.96, 1, ss(0, 30, m)), mix(0.88, 1.05, ss(0, 30, m)));
+  hemi.intensity = 0.25 + 0.9 * light; hemi.color.copy(up); hemi.groundColor.copy(down);
+  U.caus.value = Math.exp(-m / 14) * 1.1;
+  rayMat.uniforms.uO.value = Math.exp(-m / 16) * (1 - ss(0, 1.5, -m));
+  rays.children.forEach((r) => { r.rotation.z = -0.25 + Math.sin(t * 0.15 + r.userData.ph) * 0.05; });
+  dome.position.copy(camera.position);
+
+  // snow everywhere, plankton glowing round the pointer once it gets dark
+  ray.setFromCamera(pointerOn ? ndc : new THREE.Vector2(9, 9), camera); rayO.copy(ray.ray.origin); rayD.copy(ray.ray.direction);
+  glowT = Math.max(0, glowT - dt * 0.6);
+  for (const p of [snow, plankton]) { const u = p.material.uniforms; u.uCam.value.copy(camera.position); u.uRayO.value.copy(rayO); u.uRayD.value.copy(rayD); }
+  snow.material.uniforms.uO.value = 0.25 + 0.5 * ss(3, 30, m) * (1 - ss(120, 400, m) * 0.6);
+  plankton.material.uniforms.uO.value = ss(60, 160, m) * 0.9;
+  plankton.material.uniforms.uGlow.value = pointerOn ? 1 : glowT;
+
+  // buoy bobbing
+  if (buoy) { buoy.position.y = buoy.userData.base + Math.sin(t * 0.9) * 0.12; buoy.rotation.set(Math.sin(t * 0.7) * 0.06, 0.6, Math.sin(t * 0.8 + 1) * 0.07); }
+
+  // fish: each school follows a slow loop, each fish its own orbit within it, and all of them flee the pointer
+  if (m < 60) {
+    const centre = new THREE.Vector3();
+    FISH.forEach((f, i) => {
+      const S = SCHOOLS[f.s];
+      schoolCentre(S, t, centre);
+      f.orb += dt * 0.5;
+      tmp.set(centre.x + f.off.x + Math.cos(f.orb) * f.orbR, centre.y + f.off.y + Math.sin(f.orb * 1.3) * f.orbR * 0.4, centre.z + f.off.z + Math.sin(f.orb) * f.orbR);
+      if (f.pos.lengthSq() === 0) f.pos.copy(tmp);
+      v3.copy(tmp).sub(f.pos).multiplyScalar(1.2);
+      if (pointerOn) {
+        const w = f.pos.clone().sub(rayO), along = Math.max(0, w.dot(rayD)), close = w.sub(rayD.clone().multiplyScalar(along)), d = close.length();
+        if (d < 3.2 && along > 1) { v3.addScaledVector(close.normalize(), (3.2 - d) * 9); f.scare = 1; }
+      }
+      f.scare = Math.max(0, f.scare - dt * 0.8);
+      f.vel.lerp(v3, 1 - Math.exp(-dt * 3));
+      const sp = f.vel.length(), maxS = 2.2 + f.scare * 6;
+      if (sp > maxS) f.vel.multiplyScalar(maxS / sp);
+      f.pos.addScaledVector(f.vel, dt);
+      speedAttr[i] = mix(speedAttr[i], clamp(sp / 4), 0.1);
+      if (sp > 0.05) { m4.lookAt(v3.set(0, 0, 0), tmp.copy(f.vel).negate(), THREE.Object3D.DEFAULT_UP); q4.setFromRotationMatrix(m4); }
+      fishMesh.setMatrixAt(i, m4.compose(f.pos, q4, sc3.setScalar(f.scale)));
+    });
+    fishMesh.instanceMatrix.needsUpdate = true; fishGeo.attributes.aSpeed.needsUpdate = true;
+    fishMesh.visible = true;
+  } else fishMesh.visible = false;
+
+  // the manta circles above the 30 m stop
+  {
+    const a = t * 0.11;
+    manta.position.set(1.8 + Math.cos(a) * 2.2, -22.8 + Math.sin(a * 2) * 0.6, -9 + Math.sin(a) * 2);
+    manta.rotation.set(0.1, -a + Math.PI, -0.35 + Math.sin(a * 2) * 0.15, 'YXZ');
+    manta.visible = m > 23 && m < 37;
+  }
+
+  // the torch sweeps the hull
+  {
+    const on = ss(32, 39, m) * (1 - ss(60, 110, m));
+    torch.intensity = 520 * on;
+    const sweep = Math.sin(t * 0.35) * 6;
+    torch.target.position.set(2.5 + sweep * 0.8, -49, -18);
+    beam.position.copy(torch.position); beam.lookAt(torch.target.position);
+    beamMat.uniforms.uO.value = on;
+  }
+
+  // jellyfish
+  jellyGroup.visible = m > 55;
+  if (jellyGroup.visible) {
+    const o = ss(60, 140, m);
+    JELLY.forEach((j) => {
+      j.drift += dt * 0.05;
+      j.g.position.y += Math.sin(t * 1.8 + j.ph) * 0.004 + 0.002;
+      if (j.g.position.y > -50) j.g.position.y = -68;
+      j.g.position.x += Math.sin(j.drift) * 0.003;
+      j.mat.uniforms.uO.value = o;
+      j.tents.material.opacity = o * 0.75;
+      const pa = j.tents.geometry.attributes.position, arr = pa.array; let k = 0;
+      for (let a = 0; a < j.TN; a++) {
+        const ang = a / j.TN * 6.28, rr = j.s * 0.7;
+        let px = Math.cos(ang) * rr, py = -0.1, pz = Math.sin(ang) * rr;
+        for (let s = 1; s < j.TP; s++) {
+          const nx = Math.cos(ang) * rr * (1 - s / j.TP * 0.5) + Math.sin(t * 1.4 + s * 0.5 + a) * 0.12 * s / j.TP * 3;
+          const ny = -s * 0.32 * j.s, nz = Math.sin(ang) * rr * (1 - s / j.TP * 0.5) + Math.cos(t * 1.2 + s * 0.4 + a) * 0.1 * s / j.TP * 3;
+          arr[k++] = px; arr[k++] = py; arr[k++] = pz; arr[k++] = nx; arr[k++] = ny; arr[k++] = nz;
+          px = nx; py = ny; pz = nz;
+        }
+      }
+      pa.needsUpdate = true;
+    });
+  }
+
+  // bubbles rise, wobble and grow as the pressure drops
+  for (let i = 0; i < BUB; i++) {
+    const b = bubs[i];
+    if (b.alive) {
+      if (b.delay > 0) { b.delay -= dt; } else {
+        b.p.y += b.v * dt; b.v = Math.min(b.v + dt * 0.8, 3); b.w += dt * 6; b.p.x += Math.sin(b.w) * dt * 0.25;
+        const dep = Math.max(0.1, -b.p.y); b.s *= 1 + dt * 0.25 / (1 + dep * 0.1);
+        if (b.p.y > -0.05 || b.p.y > camera.position.y + 14) b.alive = false;
+      }
+    }
+    bubPos[i * 3] = b.p.x; bubPos[i * 3 + 1] = b.alive && b.delay <= 0 ? b.p.y : -9999; bubPos[i * 3 + 2] = b.p.z; bubSize[i] = b.s;
+  }
+  bubGeo.attributes.position.needsUpdate = true; bubGeo.attributes.aSize.needsUpdate = true;
+
+  // the lure, which sits just above the top-right corner of the booking card
+  {
+    const o = ss(400, 900, m);
+    const r = booking.getBoundingClientRect();
+    const narrowL = innerWidth < 860;
+    const lx = narrowL ? r.right - 40 : Math.min(innerWidth - 220, r.right + 110), ly = clamp(narrowL ? r.top - 40 : r.top + r.height * 0.28, 110, innerHeight - 120) + Math.sin(t * 1.1) * 14;
+    const sx = lx / innerWidth * 2 - 1, sy = -(ly / innerHeight) * 2 + 1;
+    v3.set(sx, sy, 0.5).unproject(camera).sub(camera.position).normalize();
+    lure.position.copy(camera.position).addScaledVector(v3, 6);
+    lureLight.position.copy(lure.position); lureLight.intensity = 3 * o;
+    lureMat.opacity = o * (0.85 + 0.15 * Math.sin(t * 3.1));
+    const p = stalk.geometry.attributes.position, root = v3.clone();
+    const base = camera.position.clone().addScaledVector(new THREE.Vector3(sx + 0.35, sy - 0.7, 0.5).unproject(camera).sub(camera.position).normalize(), 7);
+    for (let i = 0; i < 20; i++) { const k = i / 19; root.lerpVectors(base, lure.position, k); root.y += Math.sin(k * Math.PI) * 0.6; p.setXYZ(i, root.x, root.y, root.z); }
+    p.needsUpdate = true; stalk.material.opacity = o * 0.9;
+    booking.style.setProperty('--glow', o.toFixed(3));
+    booking.style.setProperty('--lx', `${lx - r.left}px`); booking.style.setProperty('--ly', `${ly - r.top}px`);
+  }
+
+  // gauge
+  const g = `${m < 10 ? m.toFixed(1) : Math.round(m).toLocaleString()}|${Math.round(light * 100)}`;
+  if (g !== lastGauge) {
+    lastGauge = g;
+    dm.textContent = m < 10 ? m.toFixed(1) : Math.round(m).toLocaleString();
+    dLight.textContent = `${Math.max(0, Math.round(light * 100))}%`;
+    dTemp.textContent = `${Math.round(m < 40 ? 26 - m * 0.12 : m < 200 ? 21 - (m - 40) * 0.06 : Math.max(4, 11.4 - (m - 200) * 0.009))} °C`;
+    dBar.textContent = `${(1 + m / 10).toFixed(1)} bar`;
+    trackDot.style.top = `${trackPos(m) * 100}%`;
+    const near = STOPS.slice(1).reduce((bi, s, i) => (Math.abs(trackPos(s) - trackPos(m)) < Math.abs(trackPos(STOPS[bi + 1]) - trackPos(m)) ? i : bi), 0);
+    trackBtns.forEach((b, i) => b.classList.toggle('on', i === near && m > 2));
+  }
+  gaugeEl.classList.toggle('off', m < 0.8);
+  const reef = m < 260; wall.visible = reef; if (rockGroup) rockGroup.visible = reef; ledge.visible = reef; wreck.visible = m > 20 && m < 200;
+  nav.classList.toggle('sky', m < 0.4);
+
+  // render: over-under while the surface is in view, plain underwater after that, with bloom once it is dark
+  const lineY = mix(0.47, -0.12, ss(0, 1.6, m));
+  if (lineY > -0.1) {
+    surface.visible = true; island.visible = true;
+    scene.fog.density = 0.0009; const fogCol = scene.fog.color.clone(); scene.fog.color.setRGB(0.72, 0.84, 0.88);
+    domeMat.uniforms.uAbove.value = 1; surfMat.uniforms.uCam.value.copy(camA.position); dome.position.copy(camA.position);
+    renderer.setRenderTarget(rtA); renderer.render(scene, camA);
+    scene.fog.color.copy(fogCol); scene.fog.density = 0.028;
+    domeMat.uniforms.uAbove.value = 0; surfMat.uniforms.uCam.value.copy(camera.position); dome.position.copy(camera.position); island.visible = false;
+    renderer.setRenderTarget(rtB); renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    compMat.uniforms.uLine.value = 1 - lineY;
+    renderer.render(compScene, compCam);
+  } else {
+    island.visible = false; surface.visible = m < 30; domeMat.uniforms.uAbove.value = 0; surfMat.uniforms.uCam.value.copy(camera.position);
+    if (m > 50) { bloom.strength = 0.55 * ss(50, 160, m); bloom.threshold = mix(0.15, 0.5, ss(300, 900, m)); composer.render(); }
+    else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
+  }
+}
+
+/* ================= page ================= */
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null;
+if (!reduced) {
+  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85 });
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((tt) => lenis.raf(tt * 1000)); gsap.ticker.lagSmoothing(0);
+  lenis.stop();
+}
+function go(target) { lenis ? lenis.scrollTo(target, { duration: 2.2, easing: (x) => 1 - Math.pow(1 - x, 4) }) : target.scrollIntoView({ behavior: 'smooth' }); }
+document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'), tg = id === '#top' ? document.body : document.querySelector(id); if (!tg) return; e.preventDefault(); go(id === '#top' ? 0 : tg); }));
+// cards surface out of the blue: blur and drift in, not a slide
+document.querySelectorAll('.stop:not(.hero) .card, .booking').forEach((c) => {
+  gsap.fromTo(c, { opacity: 0, y: 60, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', ease: 'none', scrollTrigger: { trigger: c, start: 'top 102%', end: 'top 84%', scrub: true } });
+  gsap.to(c, { opacity: 0, y: -50, filter: 'blur(10px)', ease: 'none', scrollTrigger: { trigger: c, start: 'bottom 22%', end: 'bottom -5%', scrub: true } });
+});
+gsap.to('.hero-sky, .hero-sea', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '#s0', start: 'top top', end: '45% top', scrub: true } });
+// booking
+const TRIPS = [['snorkel', 'House reef snorkel', '€45'], ['try', 'Try diving', '€95'], ['openwater', 'Open Water course', '€420'], ['manta', 'Manta Point', '€110'], ['wreck', 'Santa Brígida wreck', '€160']];
+const tripsEl = document.getElementById('trips');
+TRIPS.forEach(([id, name, price], i) => { const d = document.createElement('div'); d.className = 'trip'; d.innerHTML = `<input type="radio" name="trip" id="t-${id}" value="${id}" ${i ? '' : 'checked'}><label for="t-${id}">${name}<b>${price}</b></label>`; tripsEl.appendChild(d); });
+document.querySelectorAll('[data-trip]').forEach((b) => b.addEventListener('click', () => { document.getElementById(`t-${b.dataset.trip}`).checked = true; go(document.getElementById('book')); }));
+const dateEl = document.getElementById('date');
+dateEl.value = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10); dateEl.min = new Date().toISOString().slice(0, 10);
+document.getElementById('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = document.getElementById('name'), email = document.getElementById('email');
+  if (!name.value.trim()) { name.focus(); return; }
+  if (!email.value || !email.checkValidity()) { email.focus(); return; }
+  const trip = TRIPS.find((x) => x[0] === document.querySelector('[name=trip]:checked').value);
+  const when = new Date(dateEl.value + 'T12:00').toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const n = +document.getElementById('people').value;
+  document.getElementById('sent-text').textContent = `${trip[1]} on ${when}, for ${n === 1 ? 'one person' : n + ' people'}. We'll write to ${email.value} within a day.`;
+  booking.classList.add('done');
+});
+document.getElementById('again').addEventListener('click', () => booking.classList.remove('done'));
+
+/* ================= boot ================= */
+const loaderDepth = document.getElementById('loader-depth');
+let loadPct = 0;
+const bump = (v) => { loadPct = Math.max(loadPct, v); loaderDepth.textContent = `Equalising · ${Math.round(loadPct)}%`; };
+async function boot() {
+  if (!ok) { reveal(); return; }
+  composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.9, 0.6, 0.15); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
+  resize(); addEventListener('resize', resize);
+  bump(10);
+  const tasks = [buildRocks(), buildSurfaceTextures(), buildShell(), buildBuoy()].map((p) => p.then(() => bump(loadPct + 20)).catch(() => {}));
+  await Promise.race([Promise.all(tasks), new Promise((r) => setTimeout(r, 9000))]);
+  await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2000))]);
+  // compile everything behind the loader: every creature visible for one frame
+  for (const o of [jellyGroup, manta, fishMesh]) o.visible = true;
+  renderer.compile(scene, camera); renderer.compile(scene, camA);
+  bump(100);
+  measure();
+  last = performance.now();
+  frame(last); // schedules itself from here on
+  setTimeout(reveal, 400);
+}
+function reveal() {
+  gsap.to('#loader', { opacity: 0, duration: 1.1, ease: 'power2.inOut', onComplete: () => { document.getElementById('loader').style.display = 'none'; } });
+  document.body.classList.remove('loading'); lenis?.start();
+  gsap.from('.hero-sky > *', { y: 30, opacity: 0, duration: 1.4, stagger: 0.12, ease: 'expo.out', delay: 0.3 });
+  gsap.from('.hero-sea > *', { y: -20, opacity: 0, duration: 1.4, stagger: 0.12, ease: 'expo.out', delay: 0.6 });
+}
+boot();
+</script>
+</body>
+</html>
