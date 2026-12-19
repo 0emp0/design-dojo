@@ -717,7 +717,13 @@ async function boot() {
   if (!ok) { finishIntro(); return; }
   resize();
   sim = makeSim();
-  addEventListener('resize', () => { resize(); sim.size(); });
+  // Rebuilding the simulation clears the ink, so only do it when the shape really changes,
+  // not when a phone's address bar slides in or out.
+  let simW = innerWidth, simH = innerHeight;
+  addEventListener('resize', () => {
+    resize();
+    if (Math.abs(innerWidth - simW) > 2 || Math.abs(innerHeight - simH) / simH > 0.25) { sim.size(); simW = innerWidth; simH = innerHeight; }
+  });
   const pm = new THREE.PMREMGenerator(renderer);
   try {
     const hdr = await Promise.race([new RGBELoader().loadAsync('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr'), new Promise((_, r) => setTimeout(r, 7000))]);

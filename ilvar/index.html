@@ -47,7 +47,7 @@
   .loader svg { width: 132px; height: 132px; transform: rotate(-90deg); }
   .loader circle { fill: none; stroke-width: 1; }
   .loader .track { stroke: var(--line); stroke-dasharray: 0.6 5.68; }
-  .loader .fill { stroke: var(--ink); stroke-dasharray: 0.6 5.68; clip-path: inset(0 0 0 0); }
+  .loader .fill { stroke: var(--ink); stroke-dasharray: 0 377; }
   .loader-in { position: relative; display: grid; place-items: center; }
   .loader-word { position: absolute; font-family: var(--serif); font-size: 15px; letter-spacing: .5em; padding-left: .5em; }
   .loader-n { position: absolute; top: calc(100% + 22px); font-size: 11px; letter-spacing: .2em; color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -991,7 +991,7 @@ function buildWatch(kind) {
     const t = i / 900, a = t * 13 * TAU, r = 0.5 + t * 2.55;
     spiralPts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0));
   }
-  const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 1400, 0.03, 5, false), M.gold ? M.blued : M.blued);
+  const spring = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiralPts), 1400, 0.03, 5, false), M.blued);
   spring.position.set(P.balance.x, P.balance.y, -1.85);
   L.balance.add(spring);
 
@@ -1093,20 +1093,6 @@ function dialPrint(M) {
   return t;
 }
 
-function disposeWatch() {
-  if (!W) return;
-  const mats = new Set();
-  root.traverse((o) => {
-    if (o.isMesh) {
-      o.geometry.dispose();
-      mats.add(o.material);
-    }
-  });
-  mats.delete(HIT);
-  mats.forEach((m) => { if (m.normalMap && m.normalMap !== TEX.geneva && m.normalMap !== TEX.perlage) m.normalMap.dispose(); if (m.map) m.map.dispose(); m.dispose(); });
-  root.clear();
-  W = null;
-}
 
 /* ---------- parts copy ---------- */
 const PARTS = () => [
@@ -1566,7 +1552,7 @@ async function renderMacros() {
   const jobs = [
     () => { // a whole bridge: Geneva waves, polished bevels, jewels and screws
       const sc = new THREE.Scene();
-      sc.add(new THREE.Mesh(extrude(circleShape(30), 0.6, 0.05, 64), M.plate)).position.z = -0.9;
+      { const base = new THREE.Mesh(extrude(circleShape(30), 0.6, 0.05, 64), M.plate); base.position.z = -0.9; sc.add(base); }
       sc.add(bridgeAt([{ x: -6, y: 0, r: 5 }, { x: 6, y: 1.5, r: 3.6 }, { x: -1, y: -7, r: 2.6 }]));
       sc.add(jewel(M, -4, 1, 0.55, 1), jewel(M, 3.6, 1.2, 0.55, 1), macroScrew(-1, -7, 0.48, 1.1, 0.6), macroScrew(6.6, 1.9, 0.48, 1.0, 2.1));
       return shoot(sc, new THREE.Vector3(-9, -30, 23), new THREE.Vector3(0, -1.5, 0), 38.5, 0.8);
@@ -1579,7 +1565,7 @@ async function renderMacros() {
     },
     () => { // blued screws in a striped bridge
       const sc = new THREE.Scene();
-      sc.add(new THREE.Mesh(extrude(circleShape(30), 0.6, 0.05, 64), M.plate)).position.z = -0.9;
+      { const base = new THREE.Mesh(extrude(circleShape(30), 0.6, 0.05, 64), M.plate); base.position.z = -0.9; sc.add(base); }
       sc.add(bridgeAt([{ x: -7, y: 0, r: 3.6 }, { x: 7, y: 0.4, r: 3.6 }]));
       sc.add(macroScrew(-2.9, 0.3, 0.48, 1.2, 0.4), macroScrew(3.0, 0.4, 0.48, 1.2, 1.9), jewel(M, 0.2, 0.2, 0.55, 1));
       return shoot(sc, new THREE.Vector3(2, -17.5, 13.5), new THREE.Vector3(0, 0.3, 0.3), 22, 2.2);
@@ -1609,7 +1595,7 @@ document.getElementById('slot-month').textContent = slotDays[0].toLocaleDateStri
 let si = 0;
 for (const d of slotDays) for (const time of ['10:00', '14:30']) {
   const id = `slot-${si}`, c = document.createElement('div'); c.className = 'chip';
-  c.innerHTML = `<input type="radio" name="slot" id="${id}" value="${d.toISOString().slice(0, 10)} ${time}" ${si ? '' : 'checked'}><label for="${id}"><b>${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</b><span>${time}</span></label>`;
+  c.innerHTML = `<input type="radio" name="slot" id="${id}" value="${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${time}" ${si ? '' : 'checked'}><label for="${id}"><b>${d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' })}</b><span>${time}</span></label>`;
   slotsEl.appendChild(c); si++;
 }
 document.querySelectorAll('[name=finish]').forEach((r) => r.addEventListener('change', () => setLook(r.value === 'Rose gold' ? 'gold' : 'steel')));

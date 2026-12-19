@@ -102,7 +102,7 @@ Ilvar is a fictional workshop of two people, Élise and Jonas, who make 24 hand-
 - `.loader-in` is a relative grid containing:
   - An SVG, 132×132px, `viewBox="0 0 132 132"`, rotated -90deg, with two circles at `cx=66 cy=66 r=60 pathLength=377`, no fill and stroke-width 1.
     - `.track`: stroke `--line`, `stroke-dasharray: 0.6 5.68` (60 ticks).
-    - `.fill#loader-fill`: stroke `--ink`, the same dasharray, and `clip-path: inset(0 0 0 0)`. Because the CSS dasharray is the full tick pattern, the ring shows all 60 ticks in ink until the module script runs. The first `setLoad` update then empties it to `0 377` and refills it.
+    - `.fill#loader-fill`: stroke `--ink`, `stroke-dasharray: 0 377`, so the ring starts empty and `setLoad` fills it tick by tick.
   - `.loader-word` "ILVAR": absolutely positioned, serif 15px, letter-spacing .5em, padding-left .5em.
   - `.loader-n#loader-n` "00": absolutely positioned at `top: calc(100% + 22px)`, 11px, letter-spacing .2em, `--faint`, tabular numerals.
 
@@ -237,7 +237,7 @@ Ilvar is a fictional workshop of two people, Élise and Jonas, who make 24 hand-
     - "Sand" (`#c4ab88`)
   - "03 · Appointment", with `span#slot-month` on the right. `.slots#slots` is a 3-column grid with gap 8px. Its chip labels are full width, column flex, align start, gap 2px, radius 10px, padding 12px 14px, with `b` (serif 500, 22px, line-height 1.1) and `span` (12.5px, opacity .7).
     - JS builds the slots from the next 3 days after today (starting tomorrow) whose `getDay()` is 4, 5 or 6 (Thu, Fri, Sat). Each day gets two slots, "10:00" and "14:30", so there are 6 chips and the first is checked.
-    - Each chip's input is `name="slot"`, `id="slot-{n}"`, `value="{toISOString().slice(0,10)} {time}"`. Its label is `<b>{toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</b><span>{time}</span>`.
+    - Each chip's input is `name="slot"`, `id="slot-{n}"`, `value="{YYYY-MM-DD in local time} {time}"` (built from `getFullYear()`, `getMonth()+1` and `getDate()`, zero-padded, so a slot never shifts a day near midnight). Its label is `<b>{toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</b><span>{time}</span>`.
     - `#slot-month` shows the first slot's `toLocaleDateString(undefined, { month: 'long' })`.
   - `.step > .inline` (2 columns, gap 24px), with two `.field` blocks (column flex, gap 6px).
     - Labels are 11px, .2em spacing, uppercase, `rgba(27,24,21,.45)`.
@@ -597,8 +597,7 @@ for (const g of layers) {
     - slot: `BoxGeometry(1.78r, 0.2r, 0.02)` in `MeshBasicMaterial(0x05070f)` at z 0.425r, `rotation.z = rot`;
     - sink ring: `zCylinder(1.06r, 0.05, 64)` in `phys({ color: 0x9aa0a6, metalness: 1, roughness: 0.2 })`.
 - Shots, in order. Each shot has its own `Scene`. Part positions are local to that scene. Camera `from`/`to` points are world coordinates.
-  - Shots 1 and 3 use `sc.add(plateMesh).position.z = -0.9`. Because `add()` returns the scene, this moves the whole scene to z -0.9, including the key light added later. The plate stays at local z 0, its top face at about +0.35, so the anglage bridge (±0.69) stands only about 0.34 mm proud of it.
-  - Reproduce this as "plate at z 0, then `scene.position.z = -0.9`", because it changes the framing and depth of field.
+  - Shots 1 and 3 add a base plate mesh (`extrude(circleShape(30), 0.6, 0.05, 64)`, `M.plate`) with its own `position.z = -0.9`; the scene itself stays at the origin, so the anglage bridge (±0.69) stands clear of the plate's top face.
   1. Côtes de Genève:
      - a plate `extrude(circleShape(30), 0.6, 0.05, 64)` at local z 0, with the scene moved to z -0.9;
      - an anglage bridge over (-6,0,5), (6,1.5,3.6), (-1,-7,2.6);

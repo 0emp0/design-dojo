@@ -420,7 +420,7 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
 
 ### Shape presets
 
-- Clicking a shape button (only once ready) presses it, returns a fired pot to the wheel, and sets a morph target `preset(shape)`. Each frame, every R and H moves toward the target by `k = 1 - exp(-dt*8)` (`dt*2.6` for the intro morph from lump to cylinder). The morph ends when the summed absolute change falls below 0.0008.
+- Clicking a shape button (only once ready, and never while firing) presses it, returns a fired pot to the wheel, and sets a morph target `preset(shape)`. Each frame, every R and H moves toward the target by `k = 1 - exp(-dt*8)` (`dt*2.6` for the intro morph from lump to cylinder). The morph ends when the summed absolute change falls below 0.0008.
 
 ### Spin
 
@@ -428,7 +428,7 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
 
 ### Glaze and firing
 
-- Clicking a swatch selects that glaze and updates `aria-pressed`. Before firing, the tag's second line reads "<Name>, when fired" (it reads "Wet clay" on load even though Celadon is preselected). If the pot is already fired, rebuild the full-size glazed material with the new glaze at once, set the tag to "<Name> glaze" and re-render the "yours" shot in an idle callback.
+- Clicking a swatch selects that glaze and updates `aria-pressed`. While the pot is firing, swatch clicks are ignored (the glaze is already baked). Before firing, the tag's second line reads "<Name>, when fired" (it reads "Wet clay" on load even though Celadon is preselected). If the pot is already fired, rebuild the full-size glazed material with the new glaze at once, set the tag to "<Name> glaze" and re-render the "yours" shot in an idle callback.
 - **Fire** (click when not fired; when fired the same button reads "Back to the wheel" and calls `backToWheel`). Ignored while firing or before ready.
   - Set `firing`, timer `fireT = 0`, `spinTarget = 0.4`.
   - Set `pot.amp = 0.62` and rebuild: the glaze partly fills the rings, hidden by the glow.
@@ -448,7 +448,6 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
   bloom.strength = 0.55 * heat;
   tag text = `${(Math.round(heat * 1260 / 10) * 10).toLocaleString()} °C`;
   ```
-  The code also scales a placeholder `pool` object's intensity by `1 - heat*0.6`. That object starts at 0 and is not attached to any light, so it has no visible effect.
 - At `fireT >= T3`: zero the emissive, kiln light and glow; restore the base light intensities (4.2, 3.2, 0.35). Set fired. Enable the button with the label "Back to the wheel". Tag: remove `.hot`, add `.fired`, state "Fired", second line "<Name> glaze". Set `spinTarget = 0.3` and render the "yours" shot in an idle callback.
 - `backToWheel()`: clear fired and firing, `pot.amp = 1` and rebuild, restore the wet material, `spinTarget = 3.6`. Button innerHTML `Fire<span class="long"> it</span>`. Tag: remove `.fired`, state "On the wheel", second line "Wet clay".
 
@@ -467,7 +466,7 @@ When the intro sets `ready`, and on every window resize after that: project the 
 
 - `pointermove` on the stage stores the pointer NDC (for raycast and parallax) and marks the scene dirty; `pointerleave` moves it off-screen (`9, 9`) and resets parallax.
 - Each visible frame, raycast the pot meshes. The hovered index sets the canvas cursor to `pointer` and adds `.on` to that pot's label, revealing "Add to bag". Per pot, `hover` eases toward 0 or 1 with `k = 1 - exp(-dt*6)`; while `hover > 0.01` the pot turns `rotation.y += dt*1.3*hover` and lifts `y = 0.02*hover`.
-- On touch devices a `click` on the stage while a pot is hovered adds 2 rad to that pot's `spin`, which is consumed at `k = 1 - exp(-dt*3)` per frame.
+- On touch devices a `click` on the stage raycasts from the tap position itself (not the last hover) and adds 2 rad to the pot it hits, consumed at `k = 1 - exp(-dt*3)` per frame.
 
 ### Booking form
 
@@ -484,7 +483,7 @@ When the intro sets `ready`, and on every window resize after that: project the 
 
 ### Loader and intro
 
-- Progress: `setProg(p)` tweens one shared value to `p` over 0.6 s `power2.out`; on each update it sets `#loader-bar` to `scaleX(v/100)` and `#loader-n` to the rounded value. Calls: `setProg(18)` at script start; `setProg(62)` when the hero environment is ready (after the precompile); `setProg(84)` when the five shelf textures settle; `setProg(100)` when `Promise.race([Promise.all([heroEnv, document.fonts.ready]), 7000 ms timeout])` resolves. These are independent promise callbacks, so the order is not guaranteed. If the shelf textures (or, after a timeout, the environment) arrive after 100, the bar tweens back down to that value. Reproduce this as written.
+- Progress: `setProg(p)` ignores any `p` at or below the highest value already requested, so the bar only moves forwards. Otherwise it tweens one shared value to `p` over 0.6 s `power2.out`; on each update it sets `#loader-bar` to `scaleX(v/100)` and `#loader-n` to the rounded value. Calls: `setProg(18)` at script start; `setProg(62)` when the hero environment is ready (after the precompile); `setProg(84)` when the five shelf textures settle; `setProg(100)` when `Promise.race([Promise.all([heroEnv, document.fonts.ready]), 7000 ms timeout])` resolves. These are independent promise callbacks, so they can arrive in any order; late lower values are dropped.
 - At boot: set hero copy and eyebrow mask spans to `yPercent: 110`; `.bar, .tag, .hint, .scroll-cue` to `opacity: 0, y: 16`; the loader mark to `yPercent: 110`, then tween it to 0 (1.1 s, `expo.out`, delay 0.1 s). Start both render loops.
 - 650 ms after progress reaches 100, run the intro timeline:
   1. `.loader-inner` → `opacity: 0, y: -20`, 0.5 s `power2.in`.

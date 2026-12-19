@@ -103,7 +103,7 @@
   .book-btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px; border-radius: 999px; background: var(--foam); color: var(--navy); font-weight: 600; font-size: 14.5px; transition: transform .4s var(--ease), box-shadow .4s; }
   .book-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0, 20, 40, .35); }
   .book-btn svg { width: 14px; height: 14px; }
-  .hint { margin-top: 14px; font-size: 13.5px; color: var(--lure); }
+  .card > p.hint { margin: 14px 0 0; font-size: 13.5px; color: var(--lure); }
 
   /* the bottom */
   .final { min-height: 120svh; flex-direction: column; justify-content: center; align-items: flex-start; }
@@ -142,6 +142,7 @@
     .stats { display: none; }
     .depth { font-size: 34px; }
     .stop { align-items: flex-end; padding-bottom: 14vh; }
+    .stop.final { align-items: flex-start; }
     .hero-sky { top: 88px; bottom: auto; }
     .hero h1 { font-size: clamp(40px, 11.5vw, 64px); }
     .hero-sea { top: 44%; margin-top: 30px; right: var(--gutter); }
@@ -538,7 +539,7 @@ async function buildRocks() {
     for (let i = 0; i < 5; i++) { p.set(-26 + r() * 22, -52, -34 - r() * 36); q.setFromEuler(new THREE.Euler(r(), r() * 6.28, r())); s.setScalar((1.4 + r() * 2.6) * base); im2.setMatrixAt(i, m4.compose(p, q, s)); }
     rockGroup.add(im2);
   });
-  // borrow the rock textures for the wall and ledge so they match
+  // borrow the rock texture for the wall so they match
   const m0 = meshes[0].material;
   if (m0.map) { const t = m0.map.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 12); t.needsUpdate = true; wallMat.map = t; wallMat.color.set(0x9aa99c); wallMat.needsUpdate = true; }
 }
@@ -659,7 +660,7 @@ scene.add(fishMesh);
   SCHOOLS.forEach((S, si) => {
     for (let k = 0; k < S.n; k++, i++) {
       const off = new THREE.Vector3((r() - 0.5) * 2 * S.spread[0], (r() - 0.5) * 2 * S.spread[1], (r() - 0.5) * 2 * S.spread[2]);
-      FISH.push({ s: si, off, orb: r() * 6.28, orbR: 0.4 + r() * 1.2, pos: new THREE.Vector3(), vel: new THREE.Vector3(), scale: mix(S.size[0], S.size[1], r()), scare: 0 });
+      FISH.push({ s: si, off, orb: r() * 6.28, orbR: 0.4 + r() * 1.2, pos: new THREE.Vector3(), vel: new THREE.Vector3(), q: new THREE.Quaternion(), scale: mix(S.size[0], S.size[1], r()), scare: 0 });
       phaseAttr[i] = r() * 6.28; speedAttr[i] = 0;
       c.set(S.tint).lerp(new THREE.Color(0xffffff), r() * 0.3); fishMesh.setColorAt(i, c);
     }
@@ -833,8 +834,14 @@ const trackBtns = [...trackEl.querySelectorAll('button')];
 const ndc = new THREE.Vector2(9, 9), ray = new THREE.Raycaster(), rayO = new THREE.Vector3(), rayD = new THREE.Vector3();
 let pointerOn = false, glowT = 0;
 addEventListener('pointermove', (e) => { ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerOn = true; glowT = 1; }, { passive: true });
-addEventListener('pointerleave', () => { pointerOn = false; });
-canvas.addEventListener('pointerdown', (e) => {
+// the pointer leaving the page lets the plankton fade; a finger lifting does the same
+document.documentElement.addEventListener('mouseleave', () => { pointerOn = false; });
+addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') pointerOn = false; }, { passive: true });
+addEventListener('pointercancel', () => { pointerOn = false; }, { passive: true });
+// The canvas sits under the page, so clicks are heard on the window. Clicks on the cards, the form,
+// the gauge or the nav are left alone.
+addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || e.target.closest('a, button, input, select, textarea, label, .card, .booking, .gauge, .nav, footer')) return;
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerOn = true; glowT = 1;
   if (depthM < 0.6) return;
   ray.setFromCamera(ndc, camera); breathe(ray.ray.at(3.2, new THREE.Vector3()));
@@ -881,7 +888,7 @@ function frame(now) {
   // camera: hangs off the reef wall, looking out and a little down; tilts up for the mantas
   const look = -0.1 - 0.12 * ss(2, 12, m) + 0.62 * ss(24, 29, m) * (1 - ss(33, 38, m)) - 0.3 * ss(36, 42, m) * (1 - ss(46, 70, m));
   const yaw = -0.22 + 0.18 * ss(36, 44, m) * (1 - ss(50, 80, m)) + (pointerOn && !touch ? ndc.x * -0.03 : 0);
-  camera.position.set(portrait ? 1.2 : 0.6, m < 0.5 ? -0.6 : y - 0.6, 7);
+  camera.position.set(portrait ? 1.2 : 0.6, y - 0.6, 7);
   camera.rotation.set(look + (pointerOn && !touch ? ndc.y * 0.02 : 0), yaw, 0, 'YXZ');
   camera.updateMatrixWorld();
   camA.position.set(camera.position.x, 1.1, 7); camA.rotation.set(-0.13, yaw, 0, 'YXZ'); camA.updateMatrixWorld();
@@ -895,7 +902,7 @@ function frame(now) {
   sun.intensity = 2.6 * light; sun.color.setRGB(1, mix(0.96, 1, ss(0, 30, m)), mix(0.88, 1.05, ss(0, 30, m)));
   hemi.intensity = 0.25 + 0.9 * light; hemi.color.copy(up); hemi.groundColor.copy(down);
   U.caus.value = Math.exp(-m / 14) * 1.1;
-  rayMat.uniforms.uO.value = Math.exp(-m / 16) * (1 - ss(0, 1.5, -m));
+  rayMat.uniforms.uO.value = Math.exp(-m / 16);
   rays.children.forEach((r) => { r.rotation.z = -0.25 + Math.sin(t * 0.15 + r.userData.ph) * 0.05; });
   dome.position.copy(camera.position);
 
@@ -930,8 +937,8 @@ function frame(now) {
       if (sp > maxS) f.vel.multiplyScalar(maxS / sp);
       f.pos.addScaledVector(f.vel, dt);
       speedAttr[i] = mix(speedAttr[i], clamp(sp / 4), 0.1);
-      if (sp > 0.05) { m4.lookAt(v3.set(0, 0, 0), tmp.copy(f.vel).negate(), THREE.Object3D.DEFAULT_UP); q4.setFromRotationMatrix(m4); }
-      fishMesh.setMatrixAt(i, m4.compose(f.pos, q4, sc3.setScalar(f.scale)));
+      if (sp > 0.05) { m4.lookAt(v3.set(0, 0, 0), tmp.copy(f.vel).negate(), THREE.Object3D.DEFAULT_UP); f.q.setFromRotationMatrix(m4); }
+      fishMesh.setMatrixAt(i, m4.compose(f.pos, f.q, sc3.setScalar(f.scale)));
     });
     fishMesh.instanceMatrix.needsUpdate = true; fishGeo.attributes.aSpeed.needsUpdate = true;
     fishMesh.visible = true;
@@ -1059,7 +1066,10 @@ if (!reduced) {
   gsap.ticker.add((tt) => lenis.raf(tt * 1000)); gsap.ticker.lagSmoothing(0);
   lenis.stop();
 }
-function go(target) { lenis ? lenis.scrollTo(target, { duration: 2.2, easing: (x) => 1 - Math.pow(1 - x, 4) }) : target.scrollIntoView({ behavior: 'smooth' }); }
+function go(target) {
+  if (lenis) { lenis.scrollTo(target, { duration: 2.2, easing: (x) => 1 - Math.pow(1 - x, 4) }); return; }
+  if (typeof target === 'number') scrollTo({ top: target }); else target.scrollIntoView();
+}
 document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const id = a.getAttribute('href'), tg = id === '#top' ? document.body : document.querySelector(id); if (!tg) return; e.preventDefault(); go(id === '#top' ? 0 : tg); }));
 // cards surface out of the blue: blur and drift in, not a slide
 document.querySelectorAll('.stop:not(.hero) .card, .booking').forEach((c) => {

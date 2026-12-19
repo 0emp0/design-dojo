@@ -224,7 +224,7 @@ Helpers: `hexRgb(h)` returns `[r, g, b]` in 0–1 straight from the hex (no line
   - Simulation grid (velocity, divergence, curl, pressure): `r(128)`, which is 128 texels on the short side.
   - Dye: `r(innerWidth < 700 ? 384 : 640)`.
   - Display target: `(dyeW * 1.5 | 0) × (dyeH * 1.5 | 0)`.
-  - On window resize, dispose and recreate every target. This clears the ink.
+  - On window resize, always resize the renderer, but dispose and recreate the simulation targets (which clears the ink) only when the width changes by more than 2px or the height by more than 25% since the last rebuild. That keeps the ink when a phone's address bar slides in or out.
 - Splat: `p = vUv - point; p.x *= aspect; out = texture(uT).xyz + exp(-dot(p,p) / radius) * color` (alpha 1). The radius passed to the shader is `radius / 100 * (aspect > 1 ? 1 : 1 / aspect)`. Each call writes velocity (`color = (dx, dy, 0)`) and, if a colour is given, the dye too. The texel uniform is set to the velocity grid for both writes.
 - `step(dt)`, passes in this order:
   1. **Curl** of velocity: `L, R` read `.y` at `vL, vR`; `T, B` read `.x` at `vT, vB`; `curl = .5 * (R - L - T + B)`.

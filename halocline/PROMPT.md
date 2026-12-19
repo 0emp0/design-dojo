@@ -107,7 +107,7 @@ Halocline is a sample dive school and boat-trip business at Punta Sal harbour on
 - Frosted card (`.card`): `width: min(500px, 100%)`, padding `clamp(24px, 2.6vw, 38px)`, radius 18px, background `rgba(3, 28, 44, .28)`, border `1px solid rgba(238, 250, 255, .14)`, `backdrop-filter: blur(14px) saturate(130%)` with the `-webkit-` version too. Body paragraphs (`.card > p`): margin `0 0 22px`, `--foam-2`.
 - Facts list (`ul.facts`): flex, wrap, no bullets, margin `0 0 24px`, padding 0, `border-top: 1px solid var(--line)`. Each `li` is `flex: 1 1 33%` with padding `12px 14px 0 0`. The label `span` is block, 11px, letter-spacing .14em, uppercase, `--foam-3`; the value `strong` is 500, 15px.
 - Button (`.book-btn`): inline-flex, gap 10px, padding `12px 20px`, radius 999px, background `--foam`, colour `--navy`, 600, 14.5px, transition `transform .4s var(--ease), box-shadow .4s`. On hover it moves up 2px and gets `box-shadow: 0 10px 30px rgba(0, 20, 40, .35)`. It ends in a 14×14 down-arrow SVG (viewBox `0 0 14 14`, path `M7 1v12M2 8l5 5 5-5`, stroke `currentColor`, stroke-width 1.6, no fill).
-- Hint (`p.hint`): the rule `.hint { margin-top: 14px; font-size: 13.5px; color: var(--lure) }` exists, but every hint is a direct child of `.card`, so `.card > p` (more specific) wins on colour and margin. The rendered hint is 13.5px, `--foam-2`, margin `0 0 22px`. Keep both rules so the result is the same.
+- Hint (`p.hint`): `.card > p.hint { margin: 14px 0 0; font-size: 13.5px; color: var(--lure) }`. The selector must beat `.card > p`, so the hint renders cyan (`--lure`) with a 14px top margin.
 - Booking card (`.booking`): declares `--lx: 80%; --ly: 10%; --glow: 0;`, position relative, `width: min(560px, 100%)`, padding `clamp(26px, 3vw, 42px)`, radius 20px, `border: 1px solid rgba(159, 243, 255, calc(.08 + var(--glow) * .25))`, background `radial-gradient(420px 320px at var(--lx) var(--ly), rgba(120, 235, 255, calc(var(--glow) * .22)), transparent 70%), rgba(2, 10, 18, .55)`, `backdrop-filter: blur(10px)` (plus `-webkit-`). JavaScript drives the three custom properties so the card glows where the lure is (section 6.17).
 
 ## 4. Page structure, in DOM order
@@ -261,7 +261,7 @@ const portrait = innerWidth < innerHeight, y = yOf(m);
 const look = -0.1 - 0.12 * ss(2, 12, m) + 0.62 * ss(24, 29, m) * (1 - ss(33, 38, m))
            - 0.3 * ss(36, 42, m) * (1 - ss(46, 70, m));                 // pitch: down, up for the manta, down at the wreck
 const yaw = -0.22 + 0.18 * ss(36, 44, m) * (1 - ss(50, 80, m)) + (pointerOn && !touch ? ndc.x * -0.03 : 0);
-camera.position.set(portrait ? 1.2 : 0.6, m < 0.5 ? -0.6 : y - 0.6, 7);
+camera.position.set(portrait ? 1.2 : 0.6, y - 0.6, 7);                       // y = yOf(m), so no jump near the surface
 camera.rotation.set(look + (pointerOn && !touch ? ndc.y * 0.02 : 0), yaw, 0, 'YXZ');
 camA.position.set(camera.position.x, 1.1, 7); camA.rotation.set(-0.13, yaw, 0, 'YXZ');
 ```
@@ -400,7 +400,7 @@ float e = pow(abs(dot(vN, vV)), 3.);
 float flick = .7 + .3 * sin(vUv.x * 40. + uTime * .8) * sin(vUv.x * 17. - uTime * .5);
 gl_FragColor = vec4(uCol * uO * e * pow(vUv.y, 1.6) * flick * .09 * smoothstep(6., 18., vD), 1.);
 ```
-Each frame: `uO = Math.exp(-m / 16) * (1 - ss(0, 1.5, -m))`. The second factor is always 1 for m ≥ 0. Each ray's `rotation.z = -0.25 + sin(t*0.15 + ph)*0.05`.
+Each frame: `uO = Math.exp(-m / 16)`. Each ray's `rotation.z = -0.25 + sin(t*0.15 + ph)*0.05`.
 
 ### 6.12 Fish
 - Geometry, built in code: 18 segments × 12-vertex rings, running from tail z = -0.5 to head z = +0.5.
@@ -441,10 +441,10 @@ Each frame: `uO = Math.exp(-m / 16) * (1 - ss(0, 1.5, -m))`. The second factor i
   const sp = f.vel.length(), maxS = 2.2 + f.scare * 6; if (sp > maxS) f.vel.multiplyScalar(maxS / sp);
   f.pos.addScaledVector(f.vel, dt);
   speedAttr[i] = mix(speedAttr[i], clamp(sp / 4), 0.1);
-  if (sp > 0.05) { m4.lookAt(origin, -f.vel, UP); q4.setFromRotationMatrix(m4); }   // +z (head) along velocity
-  fishMesh.setMatrixAt(i, m4.compose(f.pos, q4, scale3(f.scale)));
+  if (sp > 0.05) { m4.lookAt(origin, -f.vel, UP); f.q.setFromRotationMatrix(m4); }  // +z (head) along velocity
+  fishMesh.setMatrixAt(i, m4.compose(f.pos, f.q, scale3(f.scale)));
   ```
-  `rayO` and `rayD` come from the pointer ray (section 7). `q4` is shared between fish, so a fish that is nearly still takes the previous fish's rotation; the original does this. Mark the instance matrix and `aSpeed` as needing an update.
+  `rayO` and `rayD` come from the pointer ray (section 7). Each fish keeps its own quaternion `f.q` (created in its `FISH` record), so a fish that is nearly still holds its last heading. Mark the instance matrix and `aSpeed` as needing an update.
 
 ### 6.13 Manta
 - Outline `Shape`: `moveTo(0, 1.1)`; `bezierCurveTo(0.6, 1.05, 1.3, 0.6, 2.4, -0.15)`; `bezierCurveTo(1.6, -0.25, 0.9, -0.55, 0.35, -0.85)`; `lineTo(0.08, -0.9)`; `lineTo(0.03, -2.6)`; `lineTo(-0.03, -2.6)`; `lineTo(-0.08, -0.9)`; `lineTo(-0.35, -0.85)`; `bezierCurveTo(-0.9, -0.55, -1.6, -0.25, -2.4, -0.15)`; `bezierCurveTo(-1.3, 0.6, -0.6, 1.05, 0, 1.1)`.
@@ -562,12 +562,12 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
 
 ## 7. Interactions
 
-- Pointer: a `pointermove` listener on `window` (passive) sets `ndc` from the client position, `pointerOn = true` and `glowT = 1`. A `pointerleave` listener on `window` sets `pointerOn = false`. `ndc` starts at `(9, 9)`. Each frame the raycaster is set from `camera` through `pointerOn ? ndc : (9, 9)`, and its origin and direction become `rayO` and `rayD`. `glowT` decays by `dt*0.6` per frame.
+- Pointer: a `pointermove` listener on `window` (passive) sets `ndc` from the client position, `pointerOn = true` and `glowT = 1`. `mouseleave` on `document.documentElement` sets `pointerOn = false`, as do `pointerup` for non-mouse pointers and `pointercancel` (both on `window`, passive), so the plankton glow fades when the pointer leaves or a finger lifts. `ndc` starts at `(9, 9)`. Each frame the raycaster is set from `camera` through `pointerOn ? ndc : (9, 9)`, and its origin and direction become `rayO` and `rayD`. `glowT` decays by `dt*0.6` per frame.
 - Fish flee: fish within 3.2 units of the ray, and more than 1 unit along it, are pushed straight away from it (section 6.12). The parallax on the camera from the pointer applies only when not `touch`.
 - Plankton glow: points near the ray grow to 3× size and brighten (section 6.15). Plankton only shows below 60 m.
-- Bubbles: a `pointerdown` listener on the canvas sets `ndc`, `pointerOn` and `glowT`. If `depthM ≥ 0.6`, it calls `breathe(ray.at(3.2))` from the camera through the pointer. See the note in section 12.
+- Bubbles: a `pointerdown` listener on `window` (the canvas sits under `main`, so it would never receive the press). It ignores anything but the primary button and presses whose target is inside `a, button, input, select, textarea, label, .card, .booking, .gauge, .nav, footer`. Otherwise it sets `ndc`, `pointerOn` and `glowT`, and if `depthM ≥ 0.6` calls `breathe(ray.at(3.2))` from the camera through the pointer.
 - Gauge track: one button per stop after the surface (`5 m`, `12 m`, `18 m`, `30 m`, `40 m`, `200 m`, `1,000 m`), placed at `top: trackPos(m)*100%`. A click calls `go()` on the matching section.
-- `go(target)`: with Lenis, `lenis.scrollTo(target, { duration: 2.2, easing: (x) => 1 - Math.pow(1 - x, 4) })`; without it, `target.scrollIntoView({ behavior: 'smooth' })`. Every `a[href^="#"]` link prevents the default and calls `go()`. `#top` calls `go(0)`.
+- `go(target)`: with Lenis, `lenis.scrollTo(target, { duration: 2.2, easing: (x) => 1 - Math.pow(1 - x, 4) })`; without it, `scrollTo({ top: target })` when `target` is a number and `target.scrollIntoView()` otherwise. Every `a[href^="#"]` link prevents the default and calls `go()`. `#top` calls `go(0)`.
 - Trip buttons: a click on `[data-trip]` checks the radio `#t-${id}` and calls `go(#book)`.
 - Form:
   - The date defaults to today + 7 days and its `min` is today, both as `toISOString().slice(0, 10)`.
@@ -602,7 +602,7 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
 - `max-width: 860px`:
   - Nav links other than the pill are hidden.
   - Gauge: `top: auto; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; transform: none`; `.gauge-wrap` height auto. The track and stats are hidden, and the depth number is 34px.
-  - `.stop`: `align-items: flex-end; padding-bottom: 14vh`, so cards sit low. The rule has the same specificity as `.hero` and `.final` but comes later, so it also applies to them. `.hero` gets a 14vh bottom padding, which has no visible effect. `.final` is a column, so `flex-end` pushes the booking card and footer to the right edge, which shows when the content area is wider than the 560px card.
+  - `.stop`: `align-items: flex-end; padding-bottom: 14vh`, so cards sit low. `.stop.final { align-items: flex-start }` follows it, so the booking card and footer stay left-aligned (`.final` is a column). `.hero` also gets the 14vh bottom padding, which has no visible effect.
   - Hero: `.hero-sky { top: 88px; bottom: auto }`, `h1` `clamp(40px, 11.5vw, 64px)`, `.hero-sea { top: 44%; margin-top: 30px; right: var(--gutter) }`, hero `p` 15px.
   - `.card` padding 22px. `.row` and `.trips` become one column.
   - JavaScript: the lure moves above the card's top-right corner.
@@ -633,7 +633,7 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
 
 - `aria-label` on the canvas (section 4) and `aria-label="Depth"` on the gauge. The loader has `aria-hidden="true"`. The sent message is `aria-live="polite"`. Form labels use `for`. All buttons are real `<button>`s. `:focus-visible` rings use `--lure`.
 - Reduced motion:
-  - Lenis is not created, so the page uses native scrolling and `go()` uses `scrollIntoView({ behavior: 'smooth' })`.
+  - Lenis is not created, so the page uses native scrolling and `go()` jumps with `scrollTo` / `scrollIntoView()`.
   - CSS stops the `.cue` and loader bubble animations.
   - The WebGL scene and the GSAP effects still run; the original does not gate them.
 - WebGL fallback (no renderer or no WebGL2):
@@ -643,10 +643,8 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
 
 ## 12. Notes on how the original behaves
 
-These are facts about the source. Reproduce them unless you are told otherwise.
-- The canvas has `z-index: 0` and `main` has `z-index: 2`, and the sections fill the page. A pointer press therefore lands on a section, not on the canvas, so the bubble listener (`pointerdown` on the canvas) does not fire in normal use, even though the copy promises bubbles on click.
-- `pointerleave` is registered on `window`, which does not normally receive it, so `pointerOn` generally stays true after the first pointer move.
-- Without Lenis (reduced motion), `go(0)` from the `#top` wordmark calls `scrollIntoView` on the number 0 and throws, after the default jump was already prevented.
+- The canvas has `z-index: 0` and `main` has `z-index: 2`, and the sections fill the page, so the canvas never receives pointer events. Every pointer listener that affects the water (bubbles, plankton, fish) is therefore on `window` or the document, as described in section 7.
+- Clicks on interactive elements and on the cards, booking card, gauge, nav and footer do not release bubbles.
 
 ## 13. Acceptance checklist
 
@@ -663,6 +661,7 @@ These are facts about the source. Reproduce them unless you are told otherwise.
 11. At 200 m and below, moving the pointer lights up cyan plankton along the pointer ray.
 12. At 1,000 m the gauge reads `1,000 m` (in an English locale, since it uses `toLocaleString()`), `0%`, `4 °C`, `101.0 bar`. A blue-white lure on a dark stalk bobs to the right of the booking card (above its top-right corner below 860px). The card's border brightens, and a radial glow centred on the lure's screen position lights the side of the card nearest it.
 13. Clicking a track label (desktop) or a trip button scrolls there over 2.2 s with a quartic ease-out. A trip button preselects that trip in the form.
+13b. Below 0.6 m, clicking open water (not a card, button, the gauge or the nav) releases a small cluster of bubbles that wobble, speed up and grow as they rise.
 14. Submitting with a valid name and email replaces the form with "Request ready" and a sentence naming the trip, the date as weekday + day + month, the number of people and the email.
 15. At 860px and below the gauge shows only the depth number, in the bottom-right; cards sit low; the trips and fields stack. On touch devices the hints read "Touch the water to scare the fish.", "Tap the water to breathe out." and "Drag through the water to light up the plankton."
 16. `?fps` shows the green FPS/ms/DPR read-out. With WebGL2 unavailable, a static blue gradient replaces the scene and all content stays readable.

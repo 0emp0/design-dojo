@@ -684,8 +684,8 @@ function glazedMaterial(key, pot, ao, seed, small) {
 
 /* ================= environment ================= */
 const loaderBar = document.getElementById('loader-bar'), loaderN = document.getElementById('loader-n');
-let progress = { v: 0 };
-const setProg = (p) => gsap.to(progress, { v: p, duration: 0.6, ease: 'power2.out', onUpdate: () => { loaderBar.style.transform = `scaleX(${progress.v / 100})`; loaderN.textContent = Math.round(progress.v); } });
+let progress = { v: 0 }, progTarget = 0;
+const setProg = (p) => { if (p <= progTarget) return; progTarget = p; gsap.to(progress, { v: p, duration: 0.6, ease: 'power2.out', onUpdate: () => { loaderBar.style.transform = `scaleX(${progress.v / 100})`; loaderN.textContent = Math.round(progress.v); } }); };
 setProg(18);
 async function loadEnv(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -727,7 +727,6 @@ const glowTex = (() => {
 })();
 const kilnGlow = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
 kilnGlow.position.set(0, 1, -8.8); scene.add(kilnGlow);
-const pool = { intensity: 0 };
 
 const key = new THREE.DirectionalLight(0xffe2c4, 4.2);
 key.position.set(-4.2, 5.4, 3.2); key.castShadow = true;
@@ -897,6 +896,7 @@ for (const [k, g] of Object.entries(GLAZES)) {
 }
 let firedMat = null;
 function setGlaze(k) {
+  if (firing) return; // the glaze is already baked for this firing
   glaze = k;
   swatchesEl.querySelectorAll('.swatch').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.glaze === k)));
   if (!fired) tagGlaze.textContent = `${GLAZES[k].name}, when fired`;
@@ -925,7 +925,7 @@ function backToWheel() {
 }
 // blackbody-ish ramp: dull red to orange to near white
 const heatColor = (h, out) => out.setRGB(clamp(h * 1.5, 0, 1), clamp(h * 1.5 - 0.5, 0, 1) * 0.34, clamp(h * 2 - 1.5, 0, 1) * 0.06);
-const baseLights = { key: key.intensity, rim: rim.intensity, kick: kick.intensity, pool: pool.intensity };
+const baseLights = { key: key.intensity, rim: rim.intensity, kick: kick.intensity };
 function fireStep(dt) {
   fireT += dt;
   const T1 = reduced ? 0.3 : 1.4, T2 = reduced ? 0.6 : 2.4, T3 = reduced ? 1 : 4.4;
@@ -934,14 +934,14 @@ function fireStep(dt) {
   const m = potMesh.material, flick = 1 + 0.06 * Math.sin(fireT * 31) * Math.sin(fireT * 7.3);
   heatColor(heat * flick, m.emissive); m.emissiveIntensity = 1.15 * heat;
   const dim = 1 - heat * 0.82;
-  key.intensity = baseLights.key * dim; rim.intensity = baseLights.rim * dim; kick.intensity = baseLights.kick * dim; pool.intensity = baseLights.pool * (1 - heat * 0.6);
+  key.intensity = baseLights.key * dim; rim.intensity = baseLights.rim * dim; kick.intensity = baseLights.kick * dim;
   kilnLight.intensity = 14 * heat * flick; kilnGlow.material.opacity = heat * 0.32 * flick;
   bloom.strength = 0.55 * heat;
   const temp = Math.round(heat * 1260 / 10) * 10;
   tagGlaze.textContent = `${temp.toLocaleString()} °C`;
   if (fireT >= T3) {
     m.emissive.set(0); m.emissiveIntensity = 0; kilnLight.intensity = 0; kilnGlow.material.opacity = 0;
-    Object.assign(key, { intensity: baseLights.key }); rim.intensity = baseLights.rim; kick.intensity = baseLights.kick; pool.intensity = baseLights.pool;
+    Object.assign(key, { intensity: baseLights.key }); rim.intensity = baseLights.rim; kick.intensity = baseLights.kick;
     firing = false; fired = true; fireT = -1;
     fireBtn.disabled = false; fireLabel.textContent = 'Back to the wheel';
     tagEl.classList.remove('hot'); tagEl.classList.add('fired'); tagState.textContent = 'Fired'; tagGlaze.textContent = `${GLAZES[glaze].name} glaze`;
@@ -953,7 +953,7 @@ function fireStep(dt) {
 /* shape presets */
 let morphTo = null;
 document.querySelectorAll('[data-shape]').forEach((b) => b.addEventListener('click', () => {
-  if (!ready) return;
+  if (!ready || firing) return;
   shape = b.dataset.shape;
   document.querySelectorAll('[data-shape]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   if (fired) backToWheel();
@@ -1089,7 +1089,15 @@ shelfStage.addEventListener('pointermove', (e) => {
   parTX = sMouse.x; parTY = sMouse.y; shelfDirty = true;
 });
 shelfStage.addEventListener('pointerleave', () => { sMouse.set(9, 9); parTX = parTY = 0; shelfDirty = true; });
-shelfStage.addEventListener('click', () => { if (touch && hovered >= 0) shelfPots[hovered].spin += 2; });
+shelfStage.addEventListener('click', (e) => {
+  if (!touch) return;
+  const r = shelfCanvas.getBoundingClientRect();
+  sMouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  sRay.setFromCamera(sMouse, sc);
+  const hit = sRay.intersectObjects(shelfPots.map((p) => p.m), false)[0];
+  if (hit) shelfPots.find((p) => p.m === hit.object).spin += 2;
+  shelfDirty = true;
+});
 const v3 = new THREE.Vector3();
 function shelfFrame(dt) {
   if (!shelfVisible) return;
