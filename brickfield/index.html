@@ -1,0 +1,2070 @@
+<!doctype html>
+<html lang="en-GB" class="lock">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brickfield &amp; Sons · Builders in Hertfordshire</title>
+<meta name="description" content="Family builders in Hertfordshire since 1961. Watch a four-bedroom house go up, brick by brick, in 26 weeks for a fixed price. A sample business by Emp0.">
+<meta name="theme-color" content="#eee7d8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #eee7d8; --paper-2: #e5dcc9; --paper-3: #d8cdb6;
+    --ink: #1d1a15; --ink-2: #4f483e; --ink-3: #85796a; --rule: rgba(29, 26, 21, .14);
+    --brick: #a3402a; --brick-2: #c25a3b; --lime: #dcff4a; --night: #161411;
+    --panel: clamp(420px, 38vw, 620px); --stage-h: 100vh;
+    --sans: 'Archivo', ui-sans-serif, system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --ease: cubic-bezier(.2, .7, .1, 1);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  body.loading, html.lock, html.lock body { overflow: hidden; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--brick); outline-offset: 3px; }
+  .mono { font-family: var(--mono); }
+
+  /* ---------- the stage: the house, on the right ---------- */
+  #stage { position: fixed; top: 0; right: 0; width: calc(100% - var(--panel)); height: var(--stage-h); z-index: 1; overflow: hidden; background: #b9c4cc; }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  #notes { position: absolute; inset: 0; pointer-events: none; }
+  #notes svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #notes line, #notes path { stroke: #fff; stroke-width: 1.25; fill: none; vector-effect: non-scaling-stroke; }
+  #notes circle { fill: #fff; }
+  .note { position: absolute; left: 0; top: 0; font: 500 11.5px/1.25 var(--mono); color: #fff; background: rgba(22, 20, 17, .86); padding: 6px 9px; border-radius: 6px; white-space: nowrap; will-change: transform, opacity; }
+  .note.dim { background: none; padding: 0 4px; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); font-weight: 600; font-size: 12.5px; }
+  .note small { display: block; color: rgba(255, 255, 255, .62); font-size: 10.5px; margin-top: 2px; }
+
+  .visit { position: absolute; top: 18px; right: 20px; z-index: 3; display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); transition: transform .4s var(--ease); }
+  .visit:hover { transform: translateY(-2px); }
+  .visit i { width: 7px; height: 7px; border-radius: 50%; background: var(--brick); }
+
+  /* the site board along the bottom: week, programme, money */
+  .hud { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 26px; align-items: center; padding: 14px 20px 15px; background: rgba(22, 20, 17, .9); color: #f1ece2; border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); }
+  .hud .lbl { display: block; font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(241, 236, 226, .5); margin-bottom: 6px; }
+  .h-wk b { font: 600 34px/0.9 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .h-wk .of { font: 500 13px var(--mono); color: rgba(241, 236, 226, .45); margin-left: 2px; }
+  .h-row { display: flex; justify-content: space-between; gap: 12px; font: 500 11.5px/1 var(--mono); color: rgba(241, 236, 226, .72); margin-bottom: 9px; white-space: nowrap; }
+  .h-row #h-trade { color: var(--lime); overflow: hidden; text-overflow: ellipsis; }
+  .prog { position: relative; height: 32px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .segs { position: absolute; left: 0; right: 0; top: 0; height: 14px; display: flex; }
+  .segs span { position: relative; font: 500 10px/1 var(--mono); letter-spacing: .04em; color: rgba(241, 236, 226, .38); white-space: nowrap; overflow: hidden; text-overflow: clip; padding-left: 6px; border-left: 1px solid rgba(241, 236, 226, .18); transition: color .3s; }
+  .segs span.on { color: #fff; }
+  .segs span.tight { color: transparent !important; }
+  .track { position: absolute; left: 0; right: 0; bottom: 4px; height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(241, 236, 226, .14) 0 1px, transparent 1px calc(100% / 26)), rgba(241, 236, 226, .08); }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 4px; background: linear-gradient(90deg, rgba(220, 255, 74, .35), rgba(220, 255, 74, .8)); }
+  .head { position: absolute; top: -9px; width: 3px; height: 26px; margin-left: -1.5px; border: 0; padding: 0; background: var(--lime); border-radius: 2px; cursor: grab; box-shadow: 0 0 0 4px rgba(220, 255, 74, .14); }
+  .head:active { cursor: grabbing; }
+  .h-money { text-align: right; min-width: 150px; }
+  .h-money b { font: 600 22px/1 var(--mono); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .h-money .of { display: block; margin-top: 5px; font: 500 11px var(--mono); color: rgba(241, 236, 226, .55); }
+
+  /* ---------- the diary: everything you read, on the left ---------- */
+  main { position: relative; z-index: 2; width: var(--panel); min-height: 100vh; background-color: var(--paper);
+    background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgba(29, 26, 21, .05) 31px 32px);
+    border-right: 1px solid var(--rule); }
+  main::before { content: ''; position: absolute; top: 0; bottom: 0; left: 46px; width: 1px; background: rgba(163, 64, 42, .32); pointer-events: none; }
+  .top { position: sticky; top: 0; z-index: 5; height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 70px; background: var(--paper); border-bottom: 1px solid var(--rule); }
+  .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 720 14px/1 var(--sans); font-variation-settings: 'wdth' 125; letter-spacing: .07em; text-transform: uppercase; }
+  .brand svg { width: 25px; height: 16px; fill: var(--brick); flex: none; }
+  .top nav { display: flex; gap: 20px; }
+  .top nav a { font-size: 14px; color: var(--ink-2); text-decoration: none; }
+  .top nav a:hover { color: var(--ink); }
+  .top nav a.m { display: none; }
+
+  .entry { position: relative; min-height: calc(var(--len, 120) * 1vh); padding: 0 34px 0 70px; }
+  .entry .in { position: sticky; top: 70px; padding: 54px 0 56px; }
+  .stamp { display: flex; flex-wrap: wrap; gap: 6px 14px; font: 500 11.5px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .stamp b { font-weight: 600; color: var(--brick); }
+  .entry h2 { margin: 14px 0 16px; font: 640 clamp(30px, 2.55vw, 42px)/1.02 var(--sans); font-variation-settings: 'wdth' 114; letter-spacing: -.022em; text-wrap: balance; }
+  .entry p { margin: 0 0 14px; max-width: 46ch; color: var(--ink-2); font-size: 16.5px; text-wrap: pretty; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 24px 0 0; border-top: 1px solid var(--rule); max-width: 520px; }
+  .facts div { padding: 12px 12px 0 0; }
+  .facts dt { font: 500 10px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .facts dd { margin: 5px 0 0; font: 600 17px/1.2 var(--sans); font-variation-settings: 'wdth' 100; font-variant-numeric: tabular-nums; }
+
+  .hero .in { position: relative; top: auto; padding: clamp(56px, 12vh, 128px) 0 48px; }
+  .hero .stamp { margin-bottom: 22px; }
+  .hero h1 { margin: 0; font: 680 clamp(44px, 4.3vw, 74px)/.95 var(--sans); font-variation-settings: 'wdth' 118; letter-spacing: -.03em; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: var(--brick); }
+  .hero p { margin-top: 26px; font-size: 17.5px; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin: 34px 0 0; max-width: 540px; border-top: 1.5px solid var(--ink); }
+  .stats div { padding: 14px 14px 0 0; }
+  .stats b { display: block; font: 650 clamp(19px, 1.75vw, 26px)/1 var(--sans); font-variation-settings: 'wdth' 112; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .stats span { display: block; margin-top: 7px; font-size: 13px; line-height: 1.35; color: var(--ink-3); }
+  .cue { display: inline-flex; align-items: center; gap: 12px; margin-top: 46px; font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .cue i { position: relative; width: 26px; height: 40px; border: 1.5px solid var(--ink-2); border-radius: 13px; }
+  .cue i::after { content: ''; position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: var(--brick); animation: cue 1.8s var(--ease) infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(14px); opacity: 0; } }
+
+  /* pickers: brick, tile, frame colour */
+  .pick { margin-top: 26px; max-width: 520px; }
+  .pick-h { display: flex; justify-content: space-between; gap: 10px; font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .pick-h output { color: var(--ink); }
+  .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 11px; }
+  .sw { appearance: none; display: block; width: 100%; border: 1px solid var(--rule); background: rgba(255, 255, 255, .28); padding: 7px 7px 10px; border-radius: 10px; text-align: left; cursor: pointer; transition: border-color .3s, background .3s, transform .4s var(--ease); }
+  .sw:hover { border-color: rgba(29, 26, 21, .35); transform: translateY(-2px); }
+  .sw canvas, .sw .chip { display: block; width: 100%; height: 46px; border-radius: 5px; }
+  .sw b { display: block; margin-top: 9px; padding: 0 2px; font-size: 13.5px; font-weight: 620; line-height: 1.2; }
+  .sw span { display: block; padding: 0 2px; margin-top: 3px; font: 400 11.5px var(--mono); color: var(--ink-3); }
+  .sw[aria-pressed="true"] { border-color: var(--ink); background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px var(--ink); }
+
+  /* the price, and booking */
+  .sheet { position: relative; padding: 90px 34px 40px 70px; border-top: 1.5px solid var(--ink); background: var(--paper); }
+  .sheet .eyebrow { font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--brick); }
+  .sheet h2 { margin: 14px 0 16px; font: 650 clamp(32px, 2.9vw, 48px)/1 var(--sans); font-variation-settings: 'wdth' 116; letter-spacing: -.025em; text-wrap: balance; }
+  .sheet > p { max-width: 46ch; color: var(--ink-2); font-size: 16.5px; }
+  .ledger { width: 100%; max-width: 540px; margin-top: 28px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .ledger th { padding: 0 0 10px; text-align: left; font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1.5px solid var(--ink); }
+  .ledger th:last-child, .ledger td:last-child { text-align: right; }
+  .ledger td { padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: 15px; vertical-align: top; }
+  .ledger td.w { width: 64px; font: 500 12px/1.9 var(--mono); color: var(--ink-3); }
+  .ledger td.pc { width: 54px; font: 500 12px/1.9 var(--mono); color: var(--ink-3); }
+  .ledger tr.opt td { color: var(--ink-2); font-size: 14px; }
+  .ledger tfoot td { border-bottom: 0; border-top: 1.5px solid var(--ink); padding-top: 13px; font-weight: 700; font-size: 17px; }
+  .promise { margin-top: 28px; max-width: 540px; padding: 18px 20px; border: 1px dashed rgba(163, 64, 42, .55); border-radius: 12px; color: var(--ink-2); font-size: 15px; }
+  .promise b { color: var(--ink); }
+
+  .seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { display: block; padding: 12px 12px 11px; border: 1px solid var(--rule); border-radius: 10px; cursor: pointer; background: rgba(255, 255, 255, .28); transition: border-color .25s, background .25s; }
+  .seg label b { display: block; font-size: 16px; font-weight: 640; }
+  .seg label span { display: block; margin-top: 2px; font: 400 11.5px var(--mono); color: var(--ink-3); }
+  .seg input:checked + label { border-color: var(--ink); background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 1px var(--ink); }
+  .seg input:focus-visible + label { outline: 2px solid var(--brick); outline-offset: 2px; }
+  .guide { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 540px; margin-top: 18px; border-top: 1px solid var(--rule); }
+  .guide div { padding: 12px 12px 0 0; }
+  .guide dt { font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .guide dd { margin: 5px 0 0; font: 650 22px/1.1 var(--sans); font-variation-settings: 'wdth' 108; font-variant-numeric: tabular-nums; }
+  form.book { max-width: 540px; margin-top: 34px; }
+  .flabel { display: block; margin: 20px 0 8px; font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: block; }
+  .field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid rgba(29, 26, 21, .22); border-radius: 10px; background: rgba(255, 255, 255, .5); font: 400 16px var(--sans); color: var(--ink); }
+  .field input:focus { outline: none; border-color: var(--ink); background: #fff; }
+  .field span { display: block; margin-bottom: 6px; font-size: 13px; color: var(--ink-2); }
+  .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .submit { display: inline-flex; align-items: center; gap: 10px; margin-top: 24px; height: 52px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 15px; cursor: pointer; transition: transform .4s var(--ease), background .3s; }
+  .submit:hover { transform: translateY(-2px); background: var(--brick); }
+  .sent { display: none; max-width: 540px; margin-top: 30px; padding: 22px; border-radius: 12px; background: var(--ink); color: var(--paper); }
+  .sent h3 { margin: 0 0 8px; font: 650 22px/1.1 var(--sans); font-variation-settings: 'wdth' 110; }
+  .sent p { margin: 0; color: rgba(238, 231, 216, .78); font-size: 15px; }
+  .sent small { display: block; margin-top: 12px; color: rgba(238, 231, 216, .5); font-size: 12.5px; }
+  form.book.done { display: none; }
+  form.book.done + .sent { display: block; }
+
+  footer { padding: 70px 34px 40px 70px; background: var(--ink); color: rgba(238, 231, 216, .72); font-size: 14px; }
+  footer .brand { color: var(--paper); }
+  footer p { max-width: 46ch; }
+  footer .fine { margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(238, 231, 216, .15); font: 400 12px/1.6 var(--mono); color: rgba(238, 231, 216, .45); }
+
+  /* ---------- loader ---------- */
+  .loader { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--paper); transition: opacity .9s var(--ease), visibility .9s; }
+  .loader.out { opacity: 0; visibility: hidden; }
+  .loader .box { display: grid; justify-items: center; gap: 22px; }
+  .loader svg { width: 132px; height: 66px; }
+  .loader rect { fill: var(--paper-3); transition: fill .35s; }
+  .loader rect.on { fill: var(--brick); }
+  .loader .t { font: 500 11.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .loader .t b { color: var(--ink); font-weight: 600; }
+
+  .fps { position: fixed; left: 8px; bottom: 8px; z-index: 60; padding: 4px 8px; border-radius: 6px; background: rgba(0, 0, 0, .7); color: #7dff8a; font: 500 11px var(--mono); }
+  html.fallback #gl, html.fallback .hud .prog { display: none; }
+  html.fallback #stage { background: linear-gradient(#bcd0dc, #e9dfcf 62%, #8b9a6b 62%, #6d7b52); }
+
+  /* ---------- phones and narrow tablets: the house on top, the diary below ---------- */
+  @media (max-width: 899px) {
+    :root { --stage-h: 52svh; }
+    #stage { left: 0; width: 100%; z-index: 3; box-shadow: 0 1px 0 rgba(29, 26, 21, .2); }
+    main { width: 100%; padding-top: var(--stage-h); border-right: 0; z-index: auto; }
+    .top { z-index: 6; }
+    main::before { left: 22px; }
+    .top { position: fixed; top: 0; left: 0; right: 0; height: 58px; padding: 0 14px 0 16px; background: linear-gradient(rgba(22, 20, 17, .45), transparent); border: 0; }
+    .top .brand { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .35); font-size: 12.5px; }
+    .top .brand svg { fill: #fff; }
+    .top nav a:not(.m) { display: none; }
+    .top nav a.m, .top nav a.m:not(:hover) { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: var(--paper); color: var(--ink); font-weight: 600; font-size: 13px; }
+    .visit { display: none; }
+    .entry { min-height: calc(var(--len, 120) * .8vh); padding: 0 18px 0 40px; }
+    .entry .in { position: sticky; top: var(--stage-h); padding: 22px 0 30px; }
+    .entry h2 { margin: 10px 0 10px; }
+    .entry .pick ~ .facts { display: none; }
+    .pick { margin-top: 16px; }
+    .sw canvas, .sw .chip { height: 34px; }
+    .entry h2 { font-size: 30px; }
+    .entry p { font-size: 16px; }
+    .hero .in { position: relative; top: auto; padding: 30px 0 30px; }
+    .hero h1 { font-size: clamp(38px, 10.5vw, 52px); }
+    .stats b { font-size: 21px; }
+    .hud { left: 10px; right: 10px; bottom: 10px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; padding: 10px 12px 11px; border-radius: 12px; }
+    .h-wk b { font-size: 26px; }
+    .h-wk .lbl, .h-money .lbl, .segs, #h-trade { display: none; }
+    .h-row { margin-bottom: 6px; font-size: 10.5px; }
+    .prog { height: 18px; }
+    .head { top: -3px; height: 15px; }
+    .h-money { min-width: 0; }
+    .h-money b { font-size: 16px; }
+    .h-money .of { font-size: 10px; margin-top: 3px; }
+    .note { font-size: 10.5px; padding: 5px 7px; }
+    .sheet { padding: 64px 18px 34px 40px; }
+    footer { padding: 54px 18px 34px 40px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 899px) and (max-height: 780px) {
+    :root { --stage-h: 45svh; }
+    .entry .in { padding: 14px 0 16px; }
+    .stamp span:nth-child(n+3) { display: none; }
+    .entry h2 { font-size: 26px; margin: 6px 0 8px; }
+    .entry p { font-size: 15px; line-height: 1.5; margin-bottom: 8px; }
+    .pick { margin-top: 10px; }
+    .swatches { gap: 8px; margin-top: 8px; }
+    .sw { padding: 6px 6px 8px; }
+    .sw canvas, .sw .chip { height: 28px; }
+    .sw b { font-size: 12.5px; margin-top: 6px; }
+    .sw span { font-size: 10.5px; }
+    .hud { padding: 8px 10px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cue i::after { animation: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+</head>
+<body class="loading">
+
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="box">
+    <svg viewBox="0 0 132 66" id="loader-wall"></svg>
+    <div class="t">Brickfield &amp; Sons · <b id="loader-n">0</b>%</div>
+  </div>
+</div>
+
+<div id="stage">
+  <canvas id="gl" aria-label="A building plot in Hertfordshire. As you scroll, a brick house is built on it, week by week, from setting out to handing over the keys."></canvas>
+  <div id="notes" aria-hidden="true"><svg id="notes-svg"></svg></div>
+  <a class="visit" href="#start"><i></i>Book a site visit</a>
+  <div class="hud" id="hud">
+    <div class="h-wk"><span class="lbl">Week</span><b id="h-wk">00</b><span class="of">/26</span></div>
+    <div class="h-mid">
+      <div class="h-row"><span id="h-date">Mon 5 Jan 2026</span><span id="h-trade">Site set-up</span></div>
+      <div class="prog" id="prog" role="slider" aria-label="Build programme, week" aria-valuemin="0" aria-valuemax="26" aria-valuenow="0" tabindex="0">
+        <div class="segs" id="segs"></div>
+        <div class="track"><div class="fill" id="fill"></div></div>
+        <span class="head" id="head"></span>
+      </div>
+    </div>
+    <div class="h-money"><span class="lbl">Paid so far</span><b id="h-paid">£0</b><span class="of">of <span id="h-price">£0</span> fixed</span></div>
+  </div>
+</div>
+
+<main id="top">
+  <header class="top">
+    <a class="brand" href="#top" aria-label="Brickfield and Sons, back to the top">
+      <svg viewBox="0 0 25 16" aria-hidden="true"><rect x="0" y="0" width="11.5" height="4.6" rx=".7"/><rect x="13.5" y="0" width="11.5" height="4.6" rx=".7"/><rect x="6.75" y="5.7" width="11.5" height="4.6" rx=".7"/><rect x="0" y="11.4" width="11.5" height="4.6" rx=".7"/><rect x="13.5" y="11.4" width="11.5" height="4.6" rx=".7"/></svg>
+      Brickfield &amp; Sons
+    </a>
+    <nav><a href="#build">The build</a><a href="#price">Prices</a><a class="m" href="#start">Book a visit</a></nav>
+  </header>
+
+  <section class="entry hero" data-w0="0" data-w1="0.5" style="--len: 100">
+    <div class="in">
+      <div class="stamp"><span><b>Week 00</b></span><span>Plot 1, Orchard Lane, Hertford</span></div>
+      <h1>From an empty field to your front door, in <em>26&nbsp;weeks.</em></h1>
+      <p>We're Brickfield &amp; Sons, family builders in Hertfordshire since 1961. This is a four-bedroom house we finished this summer. Scroll, and we'll build it again for you, one week at a time.</p>
+      <div class="stats">
+        <div><b>26 weeks</b><span>from the first peg to the keys</span></div>
+        <div><b id="stat-price">£348,600</b><span>fixed price, paid in seven stages</span></div>
+        <div><b>Week 26</b><span>the week we said we'd finish</span></div>
+      </div>
+      <div class="cue"><i></i>Scroll to start the build</div>
+    </div>
+  </section>
+
+  <section class="entry" id="build" data-w0="0.5" data-w1="1.8" style="--len: 110">
+    <div class="in">
+      <div class="stamp"><span><b>Week 01</b></span><span data-date="1"></span><span>Site manager</span></div>
+      <h2>Setting out</h2>
+      <p>Before anyone digs, Mark pegs out the house with profile boards and string lines, then checks every corner against the drawings twice.</p>
+      <dl class="facts"><div><dt>Footprint</dt><dd>9.00 × 7.20 m</dd></div><div><dt>Floor area</dt><dd>130 m²</dd></div><div><dt>Diagonals</dt><dd>within 3 mm</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="1.8" data-w1="3.7" style="--len: 150">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 02–03</b></span><span data-date="2"></span><span>Groundworkers</span></div>
+      <h2>Trenches and footings</h2>
+      <p>The topsoil comes off and the trenches go in, 600 mm wide and a metre deep into firm clay. Building control inspects them the same afternoon, and the concrete arrives the next morning.</p>
+      <dl class="facts"><div><dt>Trench</dt><dd>31 m long</dd></div><div><dt>Concrete</dt><dd><span data-live="footing">0.0</span> m³</dd></div><div><dt>Inspection</dt><dd>passed, day 11</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="3.7" data-w1="6.0" style="--len: 150">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 04–05</b></span><span data-date="4"></span><span>Bricklayers, groundworkers</span></div>
+      <h2>Up to damp course, then the slab</h2>
+      <p>Two leaves of blockwork bring the walls up out of the ground. Inside them go hardcore, a damp-proof membrane, 100 mm of insulation and a concrete floor slab.</p>
+      <dl class="facts"><div><dt>Slab</dt><dd>55 m²</dd></div><div><dt>Concrete</dt><dd><span data-live="slab">0.0</span> m³</dd></div><div><dt>Stage payment</dt><dd>2 of 7</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="6.0" data-w1="10.5" style="--len: 260">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 06–10</b></span><span data-date="6"></span><span>Bricklayers, scaffolders</span></div>
+      <h2>The ground floor walls</h2>
+      <p>Two bricklayers and a labourer lay about a thousand bricks a day. The corners go up first, then each course is run between them on a line. The block inner leaf stays a course ahead.</p>
+      <div class="pick" data-pick="brick">
+        <div class="pick-h"><span>Choose the brick</span><output id="out-brick"></output></div>
+        <div class="swatches" id="sw-brick"></div>
+      </div>
+      <dl class="facts"><div><dt>Bricks laid</dt><dd data-live="bricks">0</dd></div><div><dt>Of</dt><dd data-total="bricks">0</dd></div><div><dt>Mortar</dt><dd>1 : 5, by hand</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="10.5" data-w1="11.6" style="--len: 100">
+    <div class="in">
+      <div class="stamp"><span><b>Week 11</b></span><span data-date="11"></span><span>Carpenters</span></div>
+      <h2>The first floor</h2>
+      <p>Engineered joists at 400 mm centres span from the front wall to the back. Once they're boarded, the bricklayers have a floor to work from, and the house has its second storey.</p>
+      <dl class="facts"><div><dt>Joists</dt><dd>21</dd></div><div><dt>Centres</dt><dd>400 mm</dd></div><div><dt>Stage payment</dt><dd>3 of 7</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="11.6" data-w1="17.4" style="--len: 260">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 12–17</b></span><span data-date="12"></span><span>Bricklayers, scaffolders</span></div>
+      <h2>Upstairs walls and the gables</h2>
+      <p>The scaffold goes up one lift at a time, just ahead of the brickwork. Over every window, a row of bricks stood on end hides a steel lintel. At the top, the two gable ends are cut to the 40° roof pitch.</p>
+      <dl class="facts"><div><dt>Bricks laid</dt><dd data-live="bricks">0</dd></div><div><dt>Scaffold lifts</dt><dd>4</dd></div><div><dt>To the ridge</dt><dd>8.70 m</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="17.4" data-w1="21.4" style="--len: 240">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 18–21</b></span><span data-date="18"></span><span>Carpenters, roofers</span></div>
+      <h2>The roof</h2>
+      <p>Fifteen trusses arrive on one lorry and are lifted onto the wall plates. Then come the membrane and battens, and the clay tiles, laid from the eaves up. By the end of week 21 the house is watertight.</p>
+      <div class="pick" data-pick="tile">
+        <div class="pick-h"><span>Choose the tile</span><output id="out-tile"></output></div>
+        <div class="swatches" id="sw-tile"></div>
+      </div>
+      <dl class="facts"><div><dt>Tiles laid</dt><dd data-live="tiles">0</dd></div><div><dt>Of</dt><dd data-total="tiles">0</dd></div><div><dt>Pitch</dt><dd>40°</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="21.4" data-w1="22.6" style="--len: 110">
+    <div class="in">
+      <div class="stamp"><span><b>Week 22</b></span><span data-date="22"></span><span>Window fitters</span></div>
+      <h2>Windows and the front door</h2>
+      <p>The windows and doors go in. Inside, where you can't see from here, the electricians, plumbers and plasterers start their weeks of work.</p>
+      <div class="pick" data-pick="frame">
+        <div class="pick-h"><span>Choose the frames</span><output id="out-frame"></output></div>
+        <div class="swatches" id="sw-frame"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="22.6" data-w1="24.6" style="--len: 150">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 23–24</b></span><span data-date="23"></span><span>Scaffolders, landscapers</span></div>
+      <h2>Scaffold down, garden in</h2>
+      <p>The scaffold comes down, top lift first. The drive is laid in block paving, and the lawn is turfed one roll at a time. The site fence is the last thing to go.</p>
+      <dl class="facts"><div><dt>Drive</dt><dd>34 m²</dd></div><div><dt>Turf</dt><dd>190 m²</dd></div><div><dt>Stage payment</dt><dd>6 of 7</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="entry" data-w0="24.6" data-w1="26" style="--len: 150">
+    <div class="in">
+      <div class="stamp"><span><b>Weeks 25–26</b></span><span data-date="25"></span><span>Decorators, then you</span></div>
+      <h2>Lights on, keys over</h2>
+      <p>We snag the house twice, the second time with you. On Friday 3 July 2026, the end of week 26, we handed over the keys, a folder of certificates and a ten-year structural warranty.</p>
+      <dl class="facts"><div><dt>Started</dt><dd>5 Jan 2026</dd></div><div><dt>Keys</dt><dd>3 Jul 2026</dd></div><div><dt>Days late</dt><dd>0</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="sheet" id="price">
+    <div class="eyebrow">The price</div>
+    <h2>One fixed price, paid in seven stages</h2>
+    <p>You pay when a stage is finished and you've seen it, never in advance of the work. The total only changes if you change the house, and every change is priced in writing before we start it.</p>
+    <table class="ledger" id="ledger">
+      <thead><tr><th>Stage</th><th>Week</th><th>Share</th><th>Amount</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="3">Fixed price</td><td id="ledger-total"></td></tr></tfoot>
+    </table>
+    <div class="promise"><b>If we finish late, you don't pay for it.</b> Our contract takes £250 off the last payment for every working day past the agreed handover date.</div>
+  </section>
+
+  <section class="sheet" id="start">
+    <div class="eyebrow">Start yours</div>
+    <h2>Tell us about your plot, and we'll come and see it</h2>
+    <p>Bring your drawings if you have them. If not, we work with two local architects who can draw the house with you.</p>
+    <div class="flabel">How many bedrooms?</div>
+    <div class="seg" id="beds">
+      <input type="radio" name="beds" id="b3" value="3"><label for="b3"><b>Three</b><span>about 105 m²</span></label>
+      <input type="radio" name="beds" id="b4" value="4" checked><label for="b4"><b>Four</b><span>about 130 m²</span></label>
+      <input type="radio" name="beds" id="b5" value="5"><label for="b5"><b>Five</b><span>about 165 m²</span></label>
+    </div>
+    <dl class="guide"><div><dt>A first guide</dt><dd id="g-price">£320k – £370k</dd></div><div><dt>Build time</dt><dd id="g-weeks">26 weeks</dd></div></dl>
+    <form class="book" id="book" novalidate>
+      <div class="flabel">Book a site visit</div>
+      <div class="days" id="days"></div>
+      <div class="row2" style="margin-top:16px">
+        <label class="field"><span>Your name</span><input name="name" autocomplete="name" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <div class="row2" style="margin-top:10px">
+        <label class="field"><span>Phone (optional)</span><input name="phone" type="tel" autocomplete="tel"></label>
+        <label class="field"><span>Plot postcode</span><input name="postcode" autocomplete="postal-code"></label>
+      </div>
+      <button class="submit" type="submit">Ask for the visit <span aria-hidden="true">→</span></button>
+    </form>
+    <div class="sent" aria-live="polite"><h3>Visit requested</h3><p id="sent-p"></p><small>This is a sample site, so nothing was sent anywhere.</small></div>
+  </section>
+
+  <footer>
+    <a class="brand" href="#top"><svg viewBox="0 0 25 16" aria-hidden="true"><rect x="0" y="0" width="11.5" height="4.6" rx=".7"/><rect x="13.5" y="0" width="11.5" height="4.6" rx=".7"/><rect x="6.75" y="5.7" width="11.5" height="4.6" rx=".7"/><rect x="0" y="11.4" width="11.5" height="4.6" rx=".7"/><rect x="13.5" y="11.4" width="11.5" height="4.6" rx=".7"/></svg>Brickfield &amp; Sons</a>
+    <p>Builders in Hertford since 1961. New houses, extensions and the occasional garden wall.</p>
+    <div class="fine">Brickfield &amp; Sons is a sample business, made up by Emp0 to show what a builder's website can do. The people, the house, the prices and the dates are invented.<br>Textures and sky: Poly Haven (CC0). Cement bags, ladder and spade: Poly Haven (CC0).</div>
+  </footer>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+
+/* ================= basics ================= */
+const params = new URLSearchParams(location.search);
+const forcedW = params.has('w') ? +params.get('w') : null;
+const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrowQ = matchMedia('(max-width: 899px)');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a, b, t) => a + (b - a) * t;
+const lin = (a, b, x) => clamp((x - a) / (b - a));
+const ss = (a, b, x) => { const t = lin(a, b, x); return t * t * (3 - 2 * t); };
+let seed = 20260105;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const $ = (id) => document.getElementById(id);
+const PALETTES = {"brick_4":["#965d3f","#8c5b38","#8f6246","#9b593d","#a6793e","#976149","#7e4c2e","#885841","#945b49","#8e5842","#6d4923","#8b613f","#965d44","#9c624a","#8d5945","#955d43","#81553f","#9a634c","#925d4c","#9c604b","#875843","#895f43","#84503c","#894d37","#966049","#9b5c41","#845639","#795338","#98593e","#9a6953","#8d503c","#80442b","#714c32","#9b6640","#9b684b","#975b43","#885a41","#8d5734","#87593a","#8a4a2d"],"grey_roof_tiles":["#605e5b","#5f5b52","#5b5a56","#605e58","#4e4d4a","#575752","#4f4e48","#67655b","#59584c","#4b4945","#63625c","#676358","#737363","#66635b","#5c5b57","#6c695e","#6f6b61","#605e53","#5d5950","#666158","#656159","#595854","#5d5a53","#63615e","#625f5d","#56514a","#646055","#645f53","#5e5b57","#565453","#68685c","#6b655d","#55514c","#6a6655","#68665d","#6c6657","#5c5a52","#6d695d","#605d55","#66635b"],"brick_wall_02":["#45413b","#825e48","#5a473b","#765d4b","#765743","#5d4e41","#735d4e","#8d654b","#88624a","#786455","#936e4f","#635445","#625448","#705849","#5c4d41","#8f6642","#7d5c3f","#75634c","#6c5545","#53514b","#665546","#58483b","#604f42","#52463b","#4c453f","#795642","#685d50","#4d463d","#71624d","#655344","#53463c","#785c46","#796655","#55463c","#7b6c5a","#66554b","#6f5441","#7a5a3c","#71614c","#615144"],"red_brick_03":["#603f37","#67483f","#644139","#634036","#644239","#69453b","#3d3431","#56392f","#4a3531","#61453e","#522e22","#483d39","#5e433d","#492a1d","#603c33","#4c3c37","#653828","#46322c","#594234","#5c423d","#66473c","#5c3c35","#533c32","#61463d","#614a40","#5c3e38","#57423d","#5c423c","#5f483e","#4e3831","#62423b","#5d3d36","#4c413f","#58382f","#5d3d36","#553f32","#53342a","#644139","#3f2b26","#66433a"],"red_brick":["#985a41","#9f5e40","#9e6042","#995a40","#a15f41","#815941","#995b40","#9d5b3e","#9c6348","#945d44","#9d644a","#94654a","#915a43","#a06044","#925c47","#9b6448","#966245","#845a40","#a15b3b","#975f46","#996144","#a3613f","#995c41","#9a6548","#a25e40","#a8633e","#9f5c3e","#955e44","#996045","#97583d","#935a3f","#975e42","#976346","#93563b","#91513a","#8d5a43","#96583f","#905c46","#985b40","#986147"],"clay_roof_tiles_02":["#c16831","#9a5e3b","#8c5032","#9f4e27","#815235","#975230","#af5e2c","#b6683d","#9b5934","#855236","#c46832","#b45c25","#aa4e25","#b66735","#bf6730","#944d25","#874e31","#b25f36","#8c5437","#824f33","#a75024","#8d4d2e","#ae653d","#824d33","#ad6032","#bf662d","#925836","#b75929","#82482d","#884a2b","#be6029","#9b532f","#a25b32","#a4562a","#87502e","#8b5637","#aa552c","#ab5e32","#b95223","#b3683e"],"roof_tiles":["#9f8368","#a98e70","#9b8365","#ab8a69","#a98766","#bba082","#ae8f6f","#9a8970","#a1896b","#b5997c","#907b62","#b49a7b","#b49472","#ab8f6e","#ca9d73","#b08e6d","#b3845d","#bf9774","#ae9272","#967d61","#806f5b","#a18466","#79644f","#be9974","#b28861","#b79c7d","#ce996d","#9e8064","#b0997c","#be9973","#bd9d7c","#bf9972","#87725a","#c49568","#ab8868","#8f7c63","#9c8367","#ab9171","#ac8c6c","#c7a27c"]};
+
+const PH = 'https://dl.polyhaven.org/file/ph-assets';
+const TEX = (id, kind) => `${PH}/Textures/jpg/1k/${id}/${id}_${kind}_1k.jpg`;
+const HDRI = (id, res) => `${PH}/HDRIs/hdr/${res}/${id}_${res}.hdr`;
+
+/* ================= the job: dates, stages, money ================= */
+const START = new Date(2026, 0, 5); // Monday 5 January 2026
+const weekDate = (w) => new Date(START.getFullYear(), START.getMonth(), START.getDate() + Math.floor(clamp(w, 0, 25.999)) * 7);
+const fmtDay = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+const STAGES = [
+  { name: 'Groundworks', w0: 0, w1: 6.0 },
+  { name: 'Brickwork', w0: 6.0, w1: 17.4 },
+  { name: 'Roof', w0: 17.4, w1: 21.4 },
+  { name: 'Windows', w0: 21.4, w1: 22.6 },
+  { name: 'Outside', w0: 22.6, w1: 24.6 },
+  { name: 'Keys', w0: 24.6, w1: 26 },
+];
+const TRADES = [
+  [0, 'Site set-up'], [0.5, 'Site manager, setting out'], [1.8, 'Groundworkers'], [3.6, 'Bricklayers, groundworkers'],
+  [6.0, 'Bricklayers, scaffolders'], [10.5, 'Carpenters'], [11.6, 'Bricklayers, scaffolders'], [17.4, 'Carpenters'],
+  [18.6, 'Roofers'], [21.4, 'Window fitters, electricians'], [22.6, 'Scaffolders, landscapers'], [24.6, 'Decorators, snagging'], [25.9, 'Handover'],
+];
+const BASE_PRICE = 348600;
+const PAYMENTS = [
+  { w: 0, label: 'Deposit, on signing', pct: 10 },
+  { w: 5.9, label: 'Slab poured', pct: 15 },
+  { w: 11.6, label: 'First floor on', pct: 15 },
+  { w: 17.4, label: 'Walls up to the wall plate', pct: 15 },
+  { w: 21.4, label: 'Roof on, watertight', pct: 15 },
+  { w: 24.6, label: 'Scaffold down, outside finished', pct: 15 },
+  { w: 26, label: 'Keys', pct: 15 },
+];
+const OPTIONS = {
+  brick: [
+    { name: 'Red multi', price: 0, pal: 'brick_4', mortar: '#b7ae9f', flash: 0.35 },
+    { name: 'Reclaimed multi', price: 2400, pal: 'brick_wall_02', mortar: '#d6cbb2', flash: 0.45 },
+    { name: 'Smoked brown', price: 3100, pal: 'red_brick_03', mortar: '#8c877f', flash: 0.25 },
+  ],
+  tile: [
+    { name: 'Orange clay', price: 0, pal: 'clay_roof_tiles_02' },
+    { name: 'Brindle clay', price: 1200, pal: 'roof_tiles' },
+    { name: 'Weathered grey', price: 1800, pal: 'grey_roof_tiles' },
+  ],
+  frame: [
+    { name: 'Chalk white', price: 0, color: '#ebe7dd' },
+    { name: 'Anthracite', price: 1900, color: '#34383b' },
+    { name: 'Sage green', price: 2300, color: '#8d9a83' },
+  ],
+};
+const choice = { brick: 0, tile: 0, frame: 0 };
+const priceNow = () => BASE_PRICE + OPTIONS.brick[choice.brick].price + OPTIONS.tile[choice.tile].price + OPTIONS.frame[choice.frame].price;
+const gbp = (n) => '£' + Math.round(n).toLocaleString('en-GB');
+
+/* ================= renderer ================= */
+const canvas = $('gl'), stage = $('stage');
+let renderer = null;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  if (!renderer.capabilities.isWebGL2) throw new Error('webgl2');
+} catch (e) { renderer = null; }
+
+const loaderWall = $('loader-wall'), loaderN = $('loader-n');
+{ // the loader is three courses of bricks that fill as things load
+  let s = '';
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const x = (r % 2 ? -11 : 0) + i * 22; if (x < -5 || x > 120) continue; s += `<rect x="${Math.max(0, x)}" y="${r * 22}" width="${x < 0 ? 9 : 20}" height="18" rx="1.5"/>`; }
+  loaderWall.innerHTML = s;
+}
+const loaderBricks = [...loaderWall.querySelectorAll('rect')];
+let loadShown = 0;
+function setLoad(p) {
+  p = Math.max(loadShown, clamp(p)); loadShown = p;
+  loaderN.textContent = Math.round(p * 100);
+  const k = Math.round(p * loaderBricks.length);
+  loaderBricks.forEach((r, i) => r.classList.toggle('on', i < k));
+}
+
+
+/* ================= page bits that work without WebGL ================= */
+let lenis = null, anchors = [], weekNow = 0;
+function setupPage() {
+  // dates on the diary stamps
+  document.querySelectorAll('[data-date]').forEach((el) => { el.textContent = weekDate(+el.dataset.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); });
+  // programme segments
+  $('segs').innerHTML = STAGES.map((s) => `<span style="width:${((s.w1 - s.w0) / 26) * 100}%">${s.name}</span>`).join('');
+  buildSwatches(); renderLedger(); setupEstimator(); setupForm();
+  const fitSegs = () => [...$('segs').children].forEach((s) => s.classList.toggle('tight', s.scrollWidth > s.clientWidth + 1)); fitSegs(); addEventListener('resize', fitSegs); document.fonts?.ready.then(fitSegs);
+  if (!reduce && window.Lenis) {
+    lenis = new window.Lenis({ duration: 1.15, easing: (x) => 1 - Math.pow(1 - x, 3.2), smoothWheel: true });
+    if (document.body.classList.contains('loading')) lenis.stop();
+    const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); }; requestAnimationFrame(raf);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href').slice(1), el = id === 'top' ? 0 : document.getElementById(id);
+    if (el === null) return; e.preventDefault(); go(el);
+  }));
+  setupScrub();
+  measure(); addEventListener('resize', measure); document.fonts?.ready.then(measure);
+}
+function go(target, opts = {}) {
+  if (lenis) { lenis.scrollTo(target, { duration: 1.6, easing: (x) => 1 - Math.pow(1 - x, 4), ...opts }); return; }
+  if (typeof target === 'number') scrollTo({ top: target }); else target.scrollIntoView();
+}
+
+// scroll position <-> week. Each diary entry owns a stretch of weeks.
+function measure() {
+  const narrow = narrowQ.matches, H = innerHeight;
+  const ref = narrow ? $('stage').offsetHeight + H * 0.04 : H * 0.12;
+  const es = [...document.querySelectorAll('.entry')];
+  anchors = es.map((e) => ({ y: e.getBoundingClientRect().top + scrollY - ref, w: +e.dataset.w0 }));
+  const last = es[es.length - 1];
+  anchors.push({ y: last.getBoundingClientRect().top + scrollY + last.offsetHeight - H * (narrow ? 0.75 : 0.85), w: +last.dataset.w1 });
+  anchors[0].y = 0;
+  for (let i = 1; i < anchors.length; i++) anchors[i].y = Math.max(anchors[i].y, anchors[i - 1].y + 1);
+}
+function weekAt(y) {
+  const A = anchors; if (!A.length) return 0;
+  if (y <= A[0].y) return A[0].w;
+  for (let i = 1; i < A.length; i++) if (y <= A[i].y) return mix(A[i - 1].w, A[i].w, (y - A[i - 1].y) / (A[i].y - A[i - 1].y));
+  return A[A.length - 1].w;
+}
+function scrollFor(w) {
+  const A = anchors;
+  for (let i = 1; i < A.length; i++) if (w <= A[i].w) return mix(A[i - 1].y, A[i].y, (w - A[i - 1].w) / Math.max(1e-6, A[i].w - A[i - 1].w));
+  return A[A.length - 1].y;
+}
+function setupScrub() {
+  const prog = $('prog'); let drag = false;
+  const toW = (e) => { const r = prog.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width) * 26; };
+  const jump = (w, immediate) => { const y = scrollFor(w); if (lenis) lenis.scrollTo(y, immediate ? { immediate: true } : { duration: 1.4 }); else scrollTo({ top: y }); };
+  prog.addEventListener('pointerdown', (e) => { drag = true; prog.setPointerCapture(e.pointerId); jump(toW(e), false); });
+  prog.addEventListener('pointermove', (e) => { if (drag && e.buttons) jump(toW(e), true); });
+  prog.addEventListener('pointerup', () => { drag = false; });
+  prog.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    e.preventDefault(); jump(clamp(Math.round(weekNow) + d, 0, 26), false);
+  });
+}
+
+let hudCache = {};
+function setText(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
+function updateHud(w, force) {
+  const wk = Math.min(26, Math.floor(w + 1e-4));
+  setText('h-wk', String(wk).padStart(2, '0'));
+  setText('h-date', fmtDay(weekDate(w)));
+  let trade = TRADES[0][1]; for (const [t, n] of TRADES) if (w >= t - 1e-4) trade = n;
+  setText('h-trade', trade);
+  const price = priceNow();
+  let paid = 0; for (const p of PAYMENTS) if (w >= p.w - 1e-4) paid += p.pct;
+  setText('h-paid', gbp(price * paid / 100)); setText('h-price', gbp(price));
+  const f = (w / 26) * 100;
+  if (force || hudCache.f !== f.toFixed(2)) {
+    hudCache.f = f.toFixed(2);
+    $('fill').style.width = f + '%'; $('head').style.left = f + '%';
+    $('prog').setAttribute('aria-valuenow', wk);
+    const segs = $('segs').children; STAGES.forEach((s, i) => segs[i].classList.toggle('on', w >= s.w0 && w < s.w1 + (i === STAGES.length - 1 ? 1 : 0)));
+  }
+}
+
+/* swatches drawn from the real colours sampled off the brick and tile textures */
+function swatchCanvas(cols, kind) {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 92; const x = c.getContext('2d');
+  let s = 3;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  if (kind === 'brick') {
+    x.fillStyle = OPTIONS.brick.find((o) => PALETTES[o.pal] === cols).mortar; x.fillRect(0, 0, 240, 92);
+    for (let row = 0; row < 6; row++) for (let i = -1; i < 6; i++) { x.fillStyle = cols[Math.floor(r() * cols.length)]; x.fillRect(i * 46 + (row % 2) * 23 + 2, row * 15.5 + 2, 42, 12.5); }
+  } else {
+    x.fillStyle = '#2b2622'; x.fillRect(0, 0, 240, 92);
+    for (let row = 0; row < 9; row++) for (let i = -1; i < 10; i++) { x.fillStyle = cols[Math.floor(r() * cols.length)]; x.fillRect(i * 26 + (row % 2) * 13 + 1, row * 11 - 4, 24, 14); }
+  }
+  return c;
+}
+function buildSwatches() {
+  for (const kind of ['brick', 'tile', 'frame']) {
+    const box = $('sw-' + kind);
+    box.innerHTML = '';
+    OPTIONS[kind].forEach((o, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.setAttribute('aria-pressed', i === choice[kind] ? 'true' : 'false');
+      if (kind === 'frame') { const ch = document.createElement('span'); ch.className = 'chip'; ch.style.background = `linear-gradient(90deg, ${o.color} 0 14%, #22282c 14% 47%, ${o.color} 47% 53%, #22282c 53% 86%, ${o.color} 86%)`; ch.style.boxShadow = `inset 0 0 0 5px ${o.color}`; b.append(ch); }
+      else b.append(swatchCanvas(PALETTES[o.pal], kind));
+      b.insertAdjacentHTML('beforeend', `<b>${o.name}</b><span>${o.price ? '+' + gbp(o.price) : 'included'}</span>`);
+      b.addEventListener('click', () => choose(kind, i));
+      box.append(b);
+    });
+    $('out-' + kind).textContent = OPTIONS[kind][choice[kind]].name;
+  }
+}
+function choose(kind, i) {
+  choice[kind] = i;
+  [...$('sw-' + kind).children].forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+  $('out-' + kind).textContent = OPTIONS[kind][i].name;
+  renderLedger(); updateHud(weekNow, true);
+  $('stat-price').textContent = gbp(priceNow());
+  applyOption?.(kind);
+}
+function renderLedger() {
+  const price = priceNow();
+  const rows = PAYMENTS.map((p) => `<tr><td>${p.label}</td><td class="w">Wk ${String(Math.floor(p.w)).padStart(2, '0')}</td><td class="pc">${p.pct}%</td><td>${gbp(price * p.pct / 100)}</td></tr>`);
+  const opts = ['brick', 'tile', 'frame'].map((k) => OPTIONS[k][choice[k]]).filter((o) => o.price);
+  if (opts.length) rows.push(`<tr class="opt"><td colspan="3">Included above: ${opts.map((o) => `${o.name} (+${gbp(o.price)})`).join(', ')}</td><td></td></tr>`);
+  $('ledger').querySelector('tbody').innerHTML = rows.join('');
+  $('ledger-total').textContent = gbp(price);
+}
+function setupEstimator() {
+  const G = { 3: [105, 'from £290k', '24 weeks', [270000, 315000]], 4: [130, '', '26 weeks', [320000, 370000]], 5: [165, '', '30 weeks', [405000, 470000]] };
+  const upd = () => {
+    const b = document.querySelector('input[name="beds"]:checked').value, g = G[b];
+    $('g-price').textContent = `£${Math.round(g[3][0] / 1000)}k – £${Math.round(g[3][1] / 1000)}k`;
+    $('g-weeks').textContent = g[2];
+  };
+  document.querySelectorAll('input[name="beds"]').forEach((i) => i.addEventListener('change', upd)); upd();
+}
+function setupForm() {
+  const days = []; for (let d = 1; days.length < 3; d++) { const t = new Date(); t.setDate(t.getDate() + d); if (t.getDay() > 0 && t.getDay() < 6) days.push(t); }
+  $('days').innerHTML = `<div class="seg" style="grid-column:1/-1;margin:0">${days.map((d, i) => `<input type="radio" name="day" id="d${i}" value="${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}" ${i ? '' : 'checked'}><label for="d${i}"><b>${d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</b><span>9–11 am</span></label>`).join('')}</div>`;
+  const form = $('book');
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(form), name = (f.get('name') || '').trim(), email = (f.get('email') || '').trim();
+    if (!name) { form.name.focus(); return; }
+    if (!/^\S+@\S+\.\S+$/.test(email)) { form.email.focus(); return; }
+    const [y, m, d] = f.get('day').split('-').map(Number);
+    const day = new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    const beds = document.querySelector('input[name="beds"]:checked').value;
+    const pc = (f.get('postcode') || '').trim();
+    $('sent-p').textContent = `Thanks, ${name.split(' ')[0]}. Mark would come out on ${day} in the morning to look at ${pc ? 'the plot at ' + pc.toUpperCase() : 'your plot'} and talk through a ${beds}-bedroom house. He'd confirm by email at ${email}.`;
+    form.classList.add('done');
+  });
+}
+
+/* ================= the 3D site ================= */
+let applyOption = null;
+
+async function boot() {
+  setupPage();
+  setLoad(0.04);
+  const fpsEl = params.has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fps' }) : null;
+  window.__long = [];
+  try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  const dprMax = Math.min(devicePixelRatio || 1, touch ? 2 : 1.75);
+  let dpr = Math.min(dprMax, touch ? 1.5 : 1.5);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 2000);
+  let W = 1, H = 1, dirty = true, dirtyShadow = true, lastW = -1, lastCam = '', duskReady = false, kick = 0;
+  const WEEK = { value: forcedW ?? 0 };
+
+  /* ---------- loading ---------- */
+  const manager = new THREE.LoadingManager();
+  const essential = { n: 0, done: 0 };
+  const texLoader = new THREE.TextureLoader();
+  const loadTex = (url, { srgb = false, essential: ess = false } = {}) => {
+    if (ess) essential.n++;
+    const t = texLoader.load(url, () => { kick = 3; if (ess) { essential.done++; setLoad(0.1 + 0.6 * essential.done / essential.n); } }, undefined, () => { if (ess) essential.done++; });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const texDone = () => new Promise((res) => { const iv = setInterval(() => { if (essential.done >= essential.n) { clearInterval(iv); res(); } }, 50); });
+
+  const tx = {
+    grass: loadTex(TEX('leafy_grass', 'diff'), { srgb: true, essential: true }),
+    grassN: loadTex(TEX('leafy_grass', 'nor_gl'), { essential: true }),
+    mud: loadTex(TEX('brown_mud_dry', 'diff'), { srgb: true, essential: true }),
+    mudN: loadTex(TEX('brown_mud_dry', 'nor_gl'), { essential: true }),
+    soil: loadTex(TEX('excavated_soil_wall', 'diff'), { srgb: true, essential: true }),
+    soilN: loadTex(TEX('excavated_soil_wall', 'nor_gl'), { essential: true }),
+    conc: loadTex(TEX('brushed_concrete', 'diff'), { srgb: true, essential: true }),
+    grit: loadTex(TEX('concrete_floor_02', 'nor_gl'), { essential: true }),
+  };
+  const later = () => {
+    const L = { wood: loadTex(TEX('hinoki_planks', 'diff'), { srgb: true }), pave: loadTex(TEX('brick_pavement_02', 'diff'), { srgb: true }), paveN: loadTex(TEX('brick_pavement_02', 'nor_gl')), ply: loadTex(TEX('plywood', 'diff'), { srgb: true }), gravel: loadTex(TEX('gravel', 'diff'), { srgb: true }) };
+    const iv = setInterval(() => { let left = 0; for (const t of Object.values(L)) { if (t.image && !t.userData.up) { t.userData.up = true; try { renderer.initTexture(t); } catch (e) {} } if (!t.userData.up) left++; } if (!left) clearInterval(iv); }, 120);
+    return L;
+  };
+  // the textures used from week 4 on load straight after the first screen; until then they're blank
+  const blank = new THREE.DataTexture(new Uint8Array([200, 190, 170, 255]), 1, 1); blank.needsUpdate = true; blank.colorSpace = THREE.SRGBColorSpace;
+  const blankN = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); blankN.needsUpdate = true;
+  for (const k of ['wood', 'pave', 'ply', 'gravel']) tx[k] = blank;
+  tx.paveN = blankN;
+
+  const hdrLoader = new RGBELoader();
+  const dayP = hdrLoader.loadAsync(HDRI('kloppenheim_06_puresky', '2k'), (e) => { if (e.total) setLoad(0.05 + 0.3 * e.loaded / e.total); });
+  dayP.catch(() => {});
+
+  /* ---------- shared GLSL ---------- */
+  const NOISE = /* glsl */`
+    float h13(vec3 p){ p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+    float vn3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(h13(i), h13(i + vec3(1,0,0)), f.x), mix(h13(i + vec3(0,1,0)), h13(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(h13(i + vec3(0,0,1)), h13(i + vec3(1,0,1)), f.x), mix(h13(i + vec3(0,1,1)), h13(i + vec3(1,1,1)), f.x), f.y), f.z); }
+    float fb3(vec3 p){ return 0.5 * vn3(p) + 0.25 * vn3(p * 2.03) + 0.125 * vn3(p * 4.01) + 0.0625 * vn3(p * 8.1); }
+    float h12(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+    float vn2(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(h12(i), h12(i + vec2(1,0)), f.x), mix(h12(i + vec2(0,1)), h12(i + vec2(1,1)), f.x), f.y); }
+    float fb2(vec2 p){ return 0.5 * vn2(p) + 0.25 * vn2(p * 2.03) + 0.125 * vn2(p * 4.01) + 0.0625 * vn2(p * 8.1); }
+    float sdBox(vec2 p, vec2 b){ vec2 d = abs(p) - b; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
+  `;
+
+  /* ---------- geometry of the house ---------- */
+  const BW = 0.215, BH = 0.065, BD = 0.1025, J = 0.01, PITCH = BW + J, COURSE = BH + J;
+  const HX = 4.5, HZ = 3.6, Y0 = 0.15, CAV = 0.1;
+  const LEAF_O = { ins: 0, th: BD }, LEAF_I = { ins: BD + CAV, th: 0.1 };
+  const ALPHA = THREE.MathUtils.degToRad(40), TA = Math.tan(ALPHA), CA = Math.cos(ALPHA), SA = Math.sin(ALPHA);
+  const PLATE = 5.65; // top of the wall plate
+  const yUnder = (az) => PLATE + (3.35 - az) * TA; // underside of the rafters at |z|
+  const yTile = (az) => PLATE + 0.236 + (3.35 - az) * TA; // top of the tiles at |z|
+  const EAVE_Z = 3.9, VERGE_X = HX + 0.25;
+  const SIDES = ['F', 'R', 'B', 'L'];
+  const isFB = (s) => s === 'F' || s === 'B';
+  const ROT = { F: 0, R: Math.PI / 2, B: Math.PI, L: -Math.PI / 2 };
+  const NORM = { F: new THREE.Vector3(0, 0, 1), R: new THREE.Vector3(1, 0, 0), B: new THREE.Vector3(0, 0, -1), L: new THREE.Vector3(-1, 0, 0) };
+  // openings: along-axis world range (x for front/back, z for the sides), brick courses [c0, c1)
+  const OPEN = [
+    { side: 'F', a0: -3.6, a1: -1.8, c0: 12, c1: 28, kind: 'win' },
+    { side: 'F', a0: -0.45, a1: 0.45, c0: 0, c1: 28, kind: 'door' },
+    { side: 'F', a0: 1.8, a1: 3.6, c0: 12, c1: 28, kind: 'win' },
+    { side: 'F', a0: -3.6, a1: -1.8, c0: 48, c1: 64, kind: 'win' },
+    { side: 'F', a0: -0.5625, a1: 0.5625, c0: 52, c1: 64, kind: 'win' },
+    { side: 'F', a0: 1.8, a1: 3.6, c0: 48, c1: 64, kind: 'win' },
+    { side: 'R', a0: -0.9, a1: 0.9, c0: 12, c1: 28, kind: 'win' },
+    { side: 'R', a0: -0.675, a1: 0.675, c0: 48, c1: 64, kind: 'win' },
+    { side: 'B', a0: -3.15, a1: -0.9, c0: 0, c1: 28, kind: 'patio' },
+    { side: 'B', a0: 1.575, a1: 3.15, c0: 12, c1: 28, kind: 'win' },
+    { side: 'B', a0: -3.15, a1: -1.575, c0: 48, c1: 64, kind: 'win' },
+    { side: 'B', a0: -0.3375, a1: 0.3375, c0: 52, c1: 64, kind: 'win' },
+    { side: 'B', a0: 1.575, a1: 3.15, c0: 48, c1: 64, kind: 'win' },
+    { side: 'L', a0: -0.9, a1: 0.9, c0: 12, c1: 28, kind: 'win' },
+    { side: 'L', a0: -0.45, a1: 0.45, c0: 52, c1: 64, kind: 'win' },
+  ];
+  const courseTime = (c) => c < 36 ? 6.0 + (c / 36) * 4.4 : c < 72 ? 11.6 + ((c - 36) / 36) * 4.4 : 16.0 + ((c - 72) / 38) * 1.35;
+  const courseDur = (c) => c < 72 ? 4.4 / 36 : 1.35 / 38;
+  const brickTime = (c, along, half) => courseTime(c) + (Math.min(along + half, half - along) / half) * Math.min(0.26, 2.2 * courseDur(c));
+
+  /* ---------- the build shader: every instance appears at aT and leaves at aOut ---------- */
+  const DROP = [0, 0.32, 0];
+  const PV = THREE.ShaderChunk.project_vertex.replace('mvPosition = instanceMatrix * mvPosition;', 'mvPosition = instanceMatrix * mvPosition; mvPosition.xyz += bOff;');
+  const WV = THREE.ShaderChunk.worldpos_vertex.replace('worldPosition = instanceMatrix * worldPosition;', 'worldPosition = instanceMatrix * worldPosition; worldPosition.xyz += bOff;');
+  const BHEAD = `attribute float aT; attribute float aOut; attribute vec3 aDrop; attribute float aDur; uniform float uWeek;`;
+  const BBODY = `
+    float bDur = abs(aDur), oDur = aDur < 0.0 ? 0.05 : 0.16;
+    float kIn = clamp((uWeek - aT) / bDur, 0.0, 1.0);
+    float kOut = clamp((uWeek - aOut) / oDur, 0.0, 1.0);
+    float bVis = step(aT, uWeek) * (1.0 - step(aOut + oDur, uWeek));
+    float eIn = 1.0 - (1.0 - kIn) * (1.0 - kIn) * (1.0 - kIn);
+    vec3 bOff = aDrop * (1.0 - eIn) + vec3(0.0, (aDur < 0.0 ? 0.0 : 2.6) * kOut * kOut, 0.0);
+    transformed *= bVis * (aDur < 0.0 ? 1.0 - kOut : 1.0);`;
+  function buildify(mat, key, extra) {
+    const patch = (s, full) => {
+      s.uniforms.uWeek = WEEK;
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BHEAD)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + BBODY)
+        .replace('#include <project_vertex>', PV).replace('#include <worldpos_vertex>', WV);
+      if (full && extra) extra(s);
+    };
+    mat.onBeforeCompile = (s) => patch(s, true);
+    mat.customProgramCacheKey = () => 'build-' + key;
+    const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    depth.onBeforeCompile = (s) => patch(s, false);
+    depth.customProgramCacheKey = () => 'build-depth';
+    mat.userData.depth = depth;
+    return mat;
+  }
+  class Batch {
+    constructor(geo, mat) { this.geo = geo; this.mat = mat; this.items = []; }
+    add(m, t, out = 999, drop = DROP, dur = 0.1, color = null) { this.items.push({ m, t, out, drop, dur, color }); return this.items.length - 1; }
+    build({ shadow = true } = {}) {
+      const n = this.items.length, g = this.geo.clone();
+      const mesh = new THREE.InstancedMesh(g, this.mat, Math.max(1, n));
+      mesh.count = n;
+      const aT = new Float32Array(n), aOut = new Float32Array(n), aDrop = new Float32Array(n * 3), aDur = new Float32Array(n);
+      this.items.forEach((it, i) => { mesh.setMatrixAt(i, it.m); aT[i] = it.t; aOut[i] = it.out; aDrop.set(it.drop, i * 3); aDur[i] = it.dur; if (it.color) mesh.setColorAt(i, it.color); });
+      g.setAttribute('aT', new THREE.InstancedBufferAttribute(aT, 1));
+      g.setAttribute('aOut', new THREE.InstancedBufferAttribute(aOut, 1));
+      g.setAttribute('aDrop', new THREE.InstancedBufferAttribute(aDrop, 3));
+      g.setAttribute('aDur', new THREE.InstancedBufferAttribute(aDur, 1));
+      mesh.frustumCulled = false; mesh.castShadow = shadow; mesh.receiveShadow = true;
+      mesh.customDepthMaterial = this.mat.userData.depth;
+      this.mesh = mesh; this.aT = aT;
+      return mesh;
+    }
+  }
+  const tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), UP = new THREE.Vector3(0, 1, 0), XAX = new THREE.Vector3(1, 0, 0);
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const M4 = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1, order = 'YXZ') => new THREE.Matrix4().compose(V(x, y, z), tmpQ.setFromEuler(tmpE.set(rx, ry, rz, order)), V(sx, sy, sz));
+  // a unit box stretched between two points: length a→b, w across (horizontal-ish), h the other way
+  function beam(a, b, w, h, up = UP) {
+    const d = b.clone().sub(a), L = d.length(), x = d.normalize();
+    let z = new THREE.Vector3().crossVectors(x, up); if (z.lengthSq() < 1e-6) z.set(0, 0, 1); z.normalize();
+    const y = new THREE.Vector3().crossVectors(z, x);
+    return new THREE.Matrix4().makeBasis(x.multiplyScalar(L), y.multiplyScalar(h), z.multiplyScalar(w)).setPosition(a.clone().add(b).multiplyScalar(0.5));
+  }
+  function tube(a, b) { // unit cylinder along y, stretched between a and b
+    const d = b.clone().sub(a), L = d.length();
+    return new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(UP, d.normalize()), V(1, L, 1));
+  }
+  // a box on a wall: along the wall, up, and into it from the outer face
+  function onWall(side, along, y, inset, sx, sy, sz) {
+    const f = (isFB(side) ? HZ : HX) - inset, sg = side === 'F' || side === 'R' ? 1 : -1;
+    const p = isFB(side) ? V(along, y, sg * f) : V(sg * f, y, along);
+    return M4(p.x, p.y, p.z, 0, ROT[side], 0, sx, sy, sz);
+  }
+
+  // geometries
+  function brickGeo(w, h, d, bevel, recess) {
+    const s = new THREE.Shape(); const hw = w / 2 - bevel, hh = h / 2 - bevel;
+    s.moveTo(-hw, -hh); s.lineTo(hw, -hh); s.lineTo(hw, hh); s.lineTo(-hw, hh); s.lineTo(-hw, -hh);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 1 });
+    g.translate(0, 0, -(d - 2 * bevel) / 2);
+    const mortar = new THREE.BoxGeometry(w + J, h + J, d - recess).toNonIndexed(); mortar.translate(0, 0, -recess / 2);
+    const gi = g.index ? g.toNonIndexed() : g;
+    const a = new Float32Array(gi.attributes.position.count).fill(0), b = new Float32Array(mortar.attributes.position.count).fill(1);
+    gi.setAttribute('aMortar', new THREE.BufferAttribute(a, 1)); mortar.setAttribute('aMortar', new THREE.BufferAttribute(b, 1));
+    return mergeGeos([gi, mortar]);
+  }
+  function mergeGeos(list) {
+    const names = ['position', 'normal', 'uv', 'aMortar'], out = new THREE.BufferGeometry();
+    for (const n of names) {
+      const size = list[0].attributes[n].itemSize, total = list.reduce((s, g) => s + g.attributes[n].count, 0), arr = new Float32Array(total * size);
+      let o = 0; for (const g of list) { arr.set(g.attributes[n].array, o); o += g.attributes[n].array.length; }
+      out.setAttribute(n, new THREE.BufferAttribute(arr, size));
+    }
+    return out;
+  }
+  const unitBox = (() => { const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed(); g.setAttribute('aMortar', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; })();
+  const unitTube = new THREE.CylinderGeometry(1, 1, 1, 10, 1, false);
+  const brickG = brickGeo(BW, BH, BD, 0.0035, 0.009);
+  const blockG = brickGeo(0.44, 0.215, 0.1, 0.004, 0.008);
+  const tileG = (() => { const g = new THREE.BoxGeometry(0.165, 0.012, 0.265).toNonIndexed(); g.setAttribute('aMortar', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; })();
+
+  /* ---------- materials ---------- */
+  // bricks, blocks, stone and anything else solid: instance colour, noise, a little fire-flash at brick ends
+  function solidMat({ key, rough = 0.85, normalMap = null, nScale = 0.5, nRepeat = 4, flash = 0, speck = 0, grain = 0.4, mortar = '#b7ae9f', metal = 0, lap = 0 }) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: metal });
+    if (normalMap) { m.normalMap = normalMap.clone(); m.normalMap.repeat.set(nRepeat, nRepeat); m.normalScale.set(nScale, nScale); }
+    const U = { uMortar: { value: new THREE.Color(mortar) }, uFlash: { value: flash }, uSpeck: { value: speck }, uGrain: { value: grain }, uRough: { value: rough }, uLap: { value: lap } };
+    m.userData.U = U;
+    return buildify(m, key, (s) => {
+      Object.assign(s.uniforms, U);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aMortar; varying float vMortar; varying vec3 vLocal; varying float vSeed;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMortar = aMortar; vLocal = position; vSeed = float(gl_InstanceID);')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_NORMALMAP\nvNormalMapUv += vec2(fract(float(gl_InstanceID) * 0.6180339), fract(float(gl_InstanceID) * 0.3819660));\n#endif');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uMortar; uniform float uFlash, uSpeck, uGrain, uRough, uLap; varying float vMortar; varying vec3 vLocal; varying float vSeed;\n' + NOISE)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          vec3 lp = vLocal; float sd = vSeed;
+          float n1 = fb3(lp * vec3(26.0, 38.0, 38.0) + sd * 1.71);
+          vec3 bc = diffuseColor.rgb * (1.0 - uGrain * 0.5 + uGrain * n1);
+          float ends = smoothstep(0.065, 0.108, abs(lp.x));
+          bc *= 1.0 - uFlash * ends * (0.35 + 0.65 * fract(sd * 0.731));
+          float sp = smoothstep(0.74, 0.9, vn3(lp * 230.0 + sd * 3.1));
+          bc *= 1.0 - uSpeck * sp;
+          bc *= 1.0 - uLap * (0.55 * smoothstep(0.07, 0.034, lp.z) + 0.25 * smoothstep(0.11, 0.1325, lp.z));
+          vec3 mc = uMortar * (0.86 + 0.28 * vn3(lp * 380.0 + sd));
+          diffuseColor.rgb = mix(bc, mc, vMortar);`)
+        .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+          roughnessFactor = mix(clamp(uRough - 0.08 * fract(vSeed * 0.37), 0.04, 1.0), 0.97, vMortar);`);
+    });
+  }
+  const brickMat = solidMat({ key: 'brick', normalMap: tx.grit, nRepeat: 5, nScale: 0.55, flash: 0.35, speck: 0.32, grain: 0.42 });
+  const blockMat = solidMat({ key: 'block', normalMap: tx.grit, nRepeat: 3, nScale: 0.35, grain: 0.22, mortar: '#a8a39a', rough: 0.92 });
+  const stoneMat = solidMat({ key: 'stone', normalMap: tx.grit, nRepeat: 2, nScale: 0.3, grain: 0.18, rough: 0.8 });
+  const paintMat = solidMat({ key: 'paint', grain: 0.04, rough: 0.5 });
+  const tileMat = solidMat({ key: 'tile', normalMap: tx.grit, nRepeat: 2, nScale: 0.45, grain: 0.24, speck: 0.12, rough: 0.72, lap: 1 });
+  const metalMat = solidMat({ key: 'metal', grain: 0.12, rough: 0.42, metal: 0.85 });
+  const plasticMat = solidMat({ key: 'plastic', grain: 0.05, rough: 0.38 });
+  // timber: wood grain mapped in metres along each piece
+  function woodMat(key, map, scale = 1.2) {
+    const m = new THREE.MeshStandardMaterial({ color: 0xffffff, map, roughness: 0.78 });
+    return buildify(m, key, (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>
+        #ifdef USE_MAP
+        { vec3 isc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+          vec3 an = abs(normal);
+          vec2 sc2 = an.y > 0.5 ? isc.xz : (an.z > 0.5 ? isc.xy : isc.zy);
+          vMapUv = uv * sc2 / ${scale.toFixed(2)} + vec2(fract(float(gl_InstanceID) * 0.618), fract(float(gl_InstanceID) * 0.311)); }
+        #endif`);
+    });
+  }
+  const woodMatI = woodMat('wood', tx.wood);
+  const plyMat = woodMat('ply', tx.ply, 2.4);
+  // galvanised scaffold tube
+  const tubeMat = buildify(new THREE.MeshStandardMaterial({ color: 0xa3a9ad, metalness: 0.75, roughness: 0.45 }), 'tube');
+  const blackTubeMat = buildify(new THREE.MeshStandardMaterial({ color: 0x1c1d1e, metalness: 0.1, roughness: 0.4 }), 'tube-b');
+  // glass that lights up from inside at dusk
+  const DUSK = { value: 0 };
+  const glassMat = new THREE.MeshStandardMaterial({ color: 0x0b1115, roughness: 0.04, metalness: 0.1, envMapIntensity: 1.6 });
+  buildify(glassMat, 'glass', (s) => {
+    s.uniforms.uDusk = DUSK;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; varying float vLitT; varying vec2 vGUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLitT = aLit; vGUv = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWeek, uDusk; varying float vLitT; varying vec2 vGUv;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float lit = smoothstep(vLitT, vLitT + 0.06, uWeek) * uDusk;
+        vec3 warm = vec3(1.0, 0.62, 0.3) * (0.55 + 0.6 * (1.0 - vGUv.y)) * (0.8 + 0.4 * fract(vLitT * 17.0));
+        totalEmissiveRadiance += warm * lit * 2.6;`);
+  });
+
+  /* ---------- build the house, brick by brick ---------- */
+  const bricks = new Batch(brickG, brickMat), blocks = new Batch(blockG, blockMat), stone = new Batch(unitBox, stoneMat);
+  const brickR = []; // a random number per brick, so a new brick choice keeps each brick's place in the mix
+  const halfOf = (s) => isFB(s) ? HX : HZ;
+  const subtract = (ints, a, b) => { const out = []; for (const [p, q] of ints) { if (b <= p || a >= q) { out.push([p, q]); continue; } if (a > p) out.push([p, a]); if (b < q) out.push([b, q]); } return out; };
+  function layCourse(side, leaf, c, unit, pitch, yC, timeOf, skips) {
+    const half = halfOf(side) - leaf.ins, wins = (c % 2 === 0) === isFB(side);
+    const a = wins ? -half : -half + leaf.th + J, b = -a;
+    let ints = [[a, b]];
+    for (const [s0, s1] of skips) ints = subtract(ints, s0, s1);
+    const out = [];
+    for (let p = a; p < b - 0.02; p += pitch) {
+      const q = Math.min(p + unit, b);
+      for (const [i0, i1] of ints) {
+        const p0 = Math.max(p, i0), p1 = Math.min(q, i1);
+        if (p1 - p0 > 0.035) out.push([p0, p1]);
+      }
+    }
+    return out.map(([p0, p1]) => ({ along: (p0 + p1) / 2, len: p1 - p0, t: timeOf((p0 + p1) / 2, halfOf(side)) }));
+  }
+  const sillsDone = new Set();
+  for (const side of SIDES) {
+    const mine = OPEN.filter((o) => o.side === side);
+    // outer leaf: facing brick, ground floor to eaves, then the gables on the sides
+    for (let c = 0; c < 112; c++) {
+      const yTop = Y0 + (c + 1) * COURSE;
+      if (c >= 72 && isFB(side)) break;
+      const skips = [];
+      if (c >= 72) { const hw = 3.35 - (yTop - PLATE) / TA + 0.02; if (hw < 0.12) break; skips.push([-9, -hw], [hw, 9]); }
+      for (const o of mine) {
+        if (c >= o.c0 && c < o.c1 + 3) skips.push([o.a0, o.a1]);
+        if (o.kind === 'win' && c === o.c0 - 1) skips.push([o.a0 - 0.1125, o.a1 + 0.1125]);
+      }
+      for (const p of layCourse(side, LEAF_O, c, BW, PITCH, 0, (al, h) => brickTime(c, al, h), skips)) {
+        brickR.push(rnd());
+        bricks.add(onWall(side, p.along, Y0 + c * COURSE + COURSE / 2, BD / 2, p.len / BW, 1, 1), p.t);
+      }
+    }
+    // soldier courses over the openings, and stone sills under the windows
+    for (const o of mine) {
+      const n = Math.floor((o.a1 - o.a0 + J) / (BH + J)), step = (o.a1 - o.a0) / n;
+      for (let k = 0; k < n; k++) {
+        const al = o.a0 + step * (k + 0.5), m = onWall(side, al, Y0 + o.c1 * COURSE + 0.1125, BD / 2, 1, 1, 1);
+        m.multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2));
+        brickR.push(rnd()); bricks.add(m, brickTime(o.c1 + 1, al, halfOf(side)) + k * 0.002);
+      }
+      if (o.kind === 'win') stone.add(onWall(side, (o.a0 + o.a1) / 2, Y0 + (o.c0 - 1) * COURSE + 0.036, BD / 2 - 0.03, o.a1 - o.a0 + 0.22, 0.07, BD + 0.06), brickTime(o.c0 - 1, o.a0, halfOf(side)), 999, DROP, 0.1, new THREE.Color('#d9d3c6'));
+    }
+    // inner leaf: lightweight block, a course ahead of the brick
+    for (let b = 0; b < 40; b++) {
+      const yTop = Y0 + (b + 1) * 0.225, c = b * 3;
+      const skips = [];
+      if (yTop > 5.56) { if (isFB(side)) break; const hw = 3.35 - (yTop - PLATE) / TA - 0.1; if (hw < 0.2) break; skips.push([-9, -hw], [hw, 9]); }
+      for (const o of mine) { const lo = o.kind === 'win' ? o.c0 - 1 : 0; if (c < o.c1 + 3 && c + 3 > lo) skips.push([o.a0, o.a1]); }
+      for (const p of layCourse(side, LEAF_I, b, 0.44, 0.45, 0, (al, h) => brickTime(Math.min(c, 108), al, h) - 0.16, skips)) {
+        blocks.add(onWall(side, p.along, Y0 + b * 0.225 + 0.1125, LEAF_I.ins + 0.05, p.len / 0.44, 1, 1), p.t, 999, DROP, 0.1, new THREE.Color().setHSL(0.09, 0.04, 0.47 + rnd() * 0.06));
+      }
+    }
+    // below ground: two leaves of dense block on the footings
+    for (const leaf of [LEAF_O, { ins: LEAF_I.ins, th: 0.1 }]) for (let b = 0; b < 2; b++) {
+      for (const p of layCourse(side, leaf, b, 0.44, 0.45, 0, () => 0, [])) {
+        const s = perimOf(side, p.along);
+        blocks.add(onWall(side, p.along, -0.3 + b * 0.225 + 0.1125, leaf.ins + 0.05, p.len / 0.44, 1, 1), 3.65 + s * 0.55 + b * 0.18 + (leaf === LEAF_O ? 0 : 0.06), 999, DROP, 0.1, new THREE.Color().setHSL(0.08, 0.03, 0.27 + rnd() * 0.05));
+      }
+    }
+  }
+  function perimOf(side, along) { // 0..1 around the trench, clockwise from the front-left corner
+    const W = 8.7, D = 6.9, P = 2 * (W + D);
+    if (side === 'F') return (along + 4.35) / P;
+    if (side === 'R') return (W + 3.45 - along) / P;
+    if (side === 'B') return (W + D + 4.35 - along) / P;
+    return (2 * W + D + along + 3.45) / P;
+  }
+  const chim = new Batch(brickG, brickMat), brickR2 = [];
+  const potG = (() => { const g = new THREE.CylinderGeometry(0.1, 0.125, 0.46, 14, 1, true).toNonIndexed(); g.setAttribute('aMortar', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1)); return g; })();
+  const pots = new Batch(potG, solidMat({ key: 'pot', grain: 0.25, rough: 0.7 }));
+  const brickMesh = bricks.build(), blockMesh = blocks.build(); window.__count = { bricks: bricks.items.length, blocks: blocks.items.length };
+  const brickTimes = Float32Array.from(bricks.aT).sort();
+  scene.add(brickMesh, blockMesh);
+
+  /* ---------- timber, steel, trims ---------- */
+  const wood = new Batch(unitBox, woodMatI), ply = new Batch(unitBox, plyMat), tubes = new Batch(unitTube, tubeMat), pipes = new Batch(unitTube, blackTubeMat);
+  const paint = new Batch(unitBox, paintMat), metal = new Batch(unitBox, metalMat), plastic = new Batch(unitBox, plasticMat);
+  const WHITE = new THREE.Color('#eeebe4');
+  // first floor joists and boards
+  for (let i = 0; i < 21; i++) {
+    const x = -4.0 + i * 0.4;
+    wood.add(M4(x, 2.85 - 0.11 - 0.011, 0, 0, 0, 0, 0.047, 0.22, 2 * (HZ - LEAF_I.ins - 0.05)), 10.55 + i * 0.022, 999, [0, 1.4, 0], 0.14);
+  }
+  for (let r = 0; r < 11; r++) for (let k = 0; k < 4; k++) {
+    const z = -3.3 + r * 0.6 + 0.3, x0 = -4.2 + (r % 2 ? 1.2 : 0) + k * 2.4;
+    const x1 = Math.min(x0 + 2.4, 4.2), xa = Math.max(x0, -4.2); if (x1 - xa < 0.3) continue;
+    ply.add(M4((xa + x1) / 2, 2.85 - 0.011 + 0.011, z, 0, 0, 0, x1 - xa - 0.004, 0.022, 0.596), 11.0 + r * 0.04 + k * 0.008, 999, [0, 0.4, 0], 0.08);
+  }
+  // wall plates, trusses
+  for (const sg of [1, -1]) wood.add(M4(0, PLATE - 0.0235, sg * (HZ - LEAF_I.ins - 0.05), 0, 0, 0, 2 * HX - 0.4, 0.047, 0.1), 17.42, 999, [0, 0.6, 0], 0.08);
+  const trussX = []; for (let i = 0; i < 15; i++) trussX.push(-4.2 + i * 0.6);
+  const rafterPt = (az, sg, off = 0) => V(0, yUnder(az) + off, sg * az);
+  trussX.forEach((x, i) => {
+    const t = 17.5 + i * 0.05, drop = [0, 2.4, 0], parts = [];
+    for (const sg of [1, -1]) {
+      const a = rafterPt(EAVE_Z, sg, 0.075 / CA), b = rafterPt(0, sg, 0.075 / CA);
+      parts.push([a, b, 0.15]);
+    }
+    parts.push([V(0, PLATE + 0.05, -3.45), V(0, PLATE + 0.05, 3.45), 0.1]);
+    for (const sg of [1, -1]) {
+      const tp = V(0, PLATE + 0.08, sg * 1.15);
+      parts.push([tp, rafterPt(2.25, sg, 0.02), 0.075], [tp, rafterPt(0.55, sg, 0.02), 0.075]);
+    }
+    for (const [a, b, d] of parts) { a.x = x; b.x = x; wood.add(beam(a, b, d, 0.047, XAX), t, 999, drop, 0.18); }
+    for (const sg of [1, -1]) metal.add(M4(x + 0.025, PLATE + 0.08, sg * 1.15, 0, 0, 0, 0.004, 0.16, 0.2), t, 999, drop, 0.18, new THREE.Color('#9aa0a4'));
+  });
+  // fascia, soffit, barge boards
+  for (const sg of [1, -1]) {
+    paint.add(M4(0, yTile(EAVE_Z) - 0.12, sg * (EAVE_Z + 0.012), 0, 0, 0, 2 * VERGE_X + 0.05, 0.2, 0.024), 18.4, 999, [0, 0.3, 0], 0.1, WHITE);
+    paint.add(M4(0, yTile(EAVE_Z) - 0.215, sg * (HZ + (EAVE_Z - HZ) / 2), 0, 0, 0, 2 * HX + 0.4, 0.014, EAVE_Z - HZ), 18.42, 999, [0, 0.3, 0], 0.1, WHITE);
+    for (const sx of [1, -1]) paint.add(beam(V(sx * (VERGE_X + 0.012), yTile(EAVE_Z) - 0.09, sg * (EAVE_Z + 0.02)), V(sx * (VERGE_X + 0.012), yTile(0) - 0.07, 0), 0.2, 0.024, XAX), 18.45, 999, [0, 0.3, 0], 0.1, WHITE);
+  }
+  // battens
+  const ROWS = Math.floor((EAVE_Z / CA - 0.265) / 0.1) + 1;
+  for (const sg of [1, -1]) for (let r = 0; r < ROWS; r += 1) {
+    const s = r * 0.1 + 0.2, az = EAVE_Z - s * CA;
+    if (az < 0.08) continue;
+    wood.add(M4(0, yUnder(az) + 0.196 + 0.013, sg * az, sg * ALPHA, 0, 0, 2 * VERGE_X - 0.05, 0.025, 0.05, 'XYZ'), 18.75 + (r / ROWS) * 0.28, 999, [0, 0.25, 0], 0.06);
+  }
+
+  /* ---------- the roof tiles ---------- */
+  const tiles = new Batch(tileG, tileMat), tileR = [];
+  const CH = { x0: 3.3, x1: 4.2, z0: -0.3375, z1: 0.3375 };
+  const TILT = 0.11;
+  for (const sg of [1, -1]) for (let r = 0; r < ROWS; r++) {
+    const sc = r * 0.1 + 0.1325, az = EAVE_Z - sc * CA, y = yTile(EAVE_Z) + sc * SA - 0.008;
+    const off = (r % 2) * 0.0835;
+    for (let x = -VERGE_X + off + 0.0825; x < VERGE_X - 0.03; x += 0.167) {
+      const jit = (rnd() - 0.5);
+      if (x > CH.x0 - 0.09 && x < CH.x1 + 0.09 && az < CH.z1 + 0.12) continue;
+      const m = new THREE.Matrix4().compose(V(x + jit * 0.004, y, sg * az), new THREE.Quaternion().setFromEuler(new THREE.Euler(ALPHA - TILT + jit * 0.02, sg > 0 ? 0 : Math.PI, jit * 0.012, 'YXZ')), V(1, 1, 1));
+      tileR.push(rnd());
+      tiles.add(m, 19.05 + (r / ROWS) * 1.85 + ((x + VERGE_X) / (2 * VERGE_X)) * 0.045, 999, [0, 0.22, 0], 0.07);
+    }
+  }
+  const tileMesh = tiles.build(); window.__count.tiles = tiles.items.length;
+  // the chimney stack: brick, a concrete cap and two clay pots, with lead flashing where it meets the tiles
+  const chimTop = yTile(0) + 1.15;
+  {
+    const W2 = CH.x1 - CH.x0, D2 = CH.z1 - CH.z0;
+    for (let c = 0, y = 7.4; y < chimTop - 0.1; c++, y += COURSE) {
+      const t = 17.05 + c * 0.012, faces = [
+        { axis: 'x', fixed: CH.z1 - BD / 2, rot: 0, a: CH.x0, b: CH.x1 }, { axis: 'x', fixed: CH.z0 + BD / 2, rot: Math.PI, a: CH.x0, b: CH.x1 },
+        { axis: 'z', fixed: CH.x1 - BD / 2, rot: Math.PI / 2, a: CH.z0, b: CH.z1 }, { axis: 'z', fixed: CH.x0 + BD / 2, rot: -Math.PI / 2, a: CH.z0, b: CH.z1 },
+      ];
+      for (const F of faces) {
+        const wins = (c % 2 === 0) === (F.axis === 'x'), a = wins ? F.a : F.a + BD + J, b = wins ? F.b : F.b - BD - J;
+        for (let p = a; p < b - 0.03; p += PITCH) {
+          const q = Math.min(p + BW, b), m = (p + q) / 2;
+          const pos = F.axis === 'x' ? V(m, y + COURSE / 2, F.fixed) : V(F.fixed, y + COURSE / 2, m);
+          brickR2.push(rnd()); chim.add(M4(pos.x, pos.y, pos.z, 0, F.rot, 0, (q - p) / BW, 1, 1), t);
+        }
+      }
+    }
+    stone.add(M4((CH.x0 + CH.x1) / 2, chimTop + 0.04, 0, 0, 0, 0, W2 + 0.12, 0.08, D2 + 0.12), 17.48, 999, DROP, 0.1, new THREE.Color('#c9c3b6'));
+    for (const sg of [1, -1]) stone.add(M4((CH.x0 + CH.x1) / 2, yTile(Math.abs(CH.z1 * sg)) + 0.01, sg * (CH.z1 + 0.06), sg * ALPHA, 0, 0, W2 + 0.16, 0.012, 0.18, 'XYZ'), 20.9, 999, DROP, 0.08, new THREE.Color('#7d8388'));
+    for (const dx of [-0.2, 0.2]) pots.add(M4((CH.x0 + CH.x1) / 2 + dx, chimTop + 0.3, 0, 0, 0, 0, 1, 1, 1), 17.52, 999, [0, 0.4, 0], 0.08, new THREE.Color('#a4583a'));
+  }
+  const tileTimes = Float32Array.from(tiles.aT).sort();
+  scene.add(tileMesh);
+  // ridge
+  const ridgeG = new THREE.CylinderGeometry(0.13, 0.13, 0.45, 14, 1, true, Math.PI, Math.PI);
+  const ridgeMat = solidMat({ key: 'ridge', normalMap: tx.grit, nScale: 0.4, grain: 0.3, rough: 0.7 });
+  const ridgeB = new Batch(ridgeG.toNonIndexed(), ridgeMat); ridgeB.geo.setAttribute('aMortar', new THREE.BufferAttribute(new Float32Array(ridgeB.geo.attributes.position.count), 1));
+  for (let i = 0; i < 22; i++) { const x = -VERGE_X + 0.225 + i * 0.445; if (x > VERGE_X) break; ridgeB.add(M4(x, yTile(0) - 0.035, 0, 0, 0, -Math.PI / 2, 1.08, 1, 1.08, 'XYZ'), 21.05 + i * 0.012, 999, [0, 0.25, 0], 0.08); }
+  const ridgeMesh = ridgeB.build(); scene.add(ridgeMesh);
+  // membrane, rolled out from the eaves up
+  const MEM = { value: 0 };
+  const memMat = new THREE.MeshStandardMaterial({ color: 0x7f909c, roughness: 0.55, side: THREE.DoubleSide });
+  memMat.onBeforeCompile = (s) => {
+    s.uniforms.uMem = MEM;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vMUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMUv = uv;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uMem; varying vec2 vMUv;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nif (vMUv.y > uMem) discard;\nfloat pl = smoothstep(0.012, 0.0, abs(fract(vMUv.y * 10.0) - 0.5) - 0.47);\ndiffuseColor.rgb *= 1.0 - 0.18 * pl;');
+  };
+  const SL = EAVE_Z / CA;
+  for (const sg of [1, -1]) {
+    const g = new THREE.PlaneGeometry(2 * VERGE_X - 0.05, SL, 1, 1);
+    const m = new THREE.Mesh(g, memMat);
+    const mid = SL / 2, az = EAVE_Z - mid * CA;
+    m.position.set(0, yUnder(az) + 0.199, sg * az);
+    m.rotation.set(-Math.PI / 2 + sg * ALPHA, sg > 0 ? 0 : Math.PI, 0, 'YXZ');
+    if (sg < 0) m.rotation.set(-Math.PI / 2 + ALPHA, Math.PI, 0, 'YXZ');
+    m.receiveShadow = true; m.castShadow = true;
+    scene.add(m);
+  }
+
+  /* ---------- scaffold ---------- */
+  const LIFTS = [1.5, 2.85, 4.2, 5.55];
+  const liftT = LIFTS.map((h) => courseTime(Math.round((h - Y0) / COURSE)) - 0.35);
+  liftT[1] = 10.25; liftT[3] = 15.8;
+  const outT = (y) => 22.65 + (1 - y / 7) * 0.65;
+  const R_TUBE = 0.0242;
+  const tubeM = (a, b) => { const m = tube(a, b); m.scale(V(R_TUBE, 1, R_TUBE)); return m; };
+  const SCAF_IN = 0.32, SCAF_OUT = 1.32;
+  const RUNS = [
+    { ax: 'x', sg: 1, ext: HX + SCAF_OUT, extO: HX + SCAF_OUT, base: HZ }, { ax: 'x', sg: -1, ext: HX + SCAF_OUT, extO: HX + SCAF_OUT, base: HZ },
+    { ax: 'z', sg: 1, ext: HZ + SCAF_IN, extO: HZ + SCAF_OUT, base: HX }, { ax: 'z', sg: -1, ext: HZ + SCAF_IN, extO: HZ + SCAF_OUT, base: HX },
+  ];
+  const P3 = (R, along, d, y) => R.ax === 'x' ? V(along, y, R.sg * (R.base + d)) : V(R.sg * (R.base + d), y, along);
+  const stds = [];
+  const addStd = (p) => {
+    if (stds.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.2)) return; stds.push(p);
+    let yb = 0.03;
+    LIFTS.forEach((h, k) => { const top = h + 1.05; tubes.add(tubeM(V(p.x, yb, p.z), V(p.x, top, p.z)), liftT[k], outT(top), [0, 0.5, 0], 0.12); yb = top; });
+    wood.add(M4(p.x, 0.02, p.z, 0, 0, 0, 0.225, 0.038, 0.5), liftT[0] - 0.02, outT(0), [0, 0.3, 0], 0.08);
+  };
+  for (const R of RUNS) {
+    const n = Math.ceil(2 * R.ext / 2.1), al = [];
+    for (let k = 0; k <= n; k++) al.push(-R.ext + k * 2 * R.ext / n);
+    for (const a of al) { addStd(P3(R, a, SCAF_IN, 0)); addStd(P3(R, a, SCAF_OUT, 0)); }
+    LIFTS.forEach((h, k) => {
+      tubes.add(tubeM(P3(R, -R.ext, SCAF_IN, h - 0.06), P3(R, R.ext, SCAF_IN, h - 0.06)), liftT[k] + 0.03, outT(h), [0, 0.4, 0], 0.1);
+      for (const y of [h - 0.06, h + 0.5, h + 0.98]) tubes.add(tubeM(P3(R, -R.extO, SCAF_OUT, y), P3(R, R.extO, SCAF_OUT, y)), liftT[k] + 0.03, outT(y), [0, 0.4, 0], 0.1);
+      for (const a of al) tubes.add(tubeM(P3(R, a, SCAF_IN - 0.1, h - 0.02), P3(R, a, SCAF_OUT + 0.1, h - 0.02)), liftT[k] + 0.06, outT(h), [0, 0.4, 0], 0.1);
+    });
+  }
+  // transoms, boards and toe boards on each lift
+  LIFTS.forEach((h, k) => {
+    const t = liftT[k] + 0.06;
+    const sidesB = [
+      { ax: 'x', fixed: HZ, sg: 1, len: 2 * (HX + SCAF_OUT) }, { ax: 'x', fixed: HZ, sg: -1, len: 2 * (HX + SCAF_OUT) },
+      { ax: 'z', fixed: HX, sg: 1, len: 2 * (HZ + SCAF_IN) }, { ax: 'z', fixed: HX, sg: -1, len: 2 * (HZ + SCAF_IN) },
+    ];
+    for (const S of sidesB) for (let b = 0; b < 4; b++) {
+      const off = S.fixed + SCAF_IN + 0.13 + b * 0.235;
+      let p = -S.len / 2 + (b % 2) * 0.7;
+      const segs = [[-S.len / 2, p]];
+      while (p < S.len / 2) { segs.push([p, Math.min(p + 3.0, S.len / 2)]); p += 3.0; }
+      for (const [a0, a1] of segs) {
+        if (a1 - a0 < 0.3) continue;
+        const c = (a0 + a1) / 2, L = a1 - a0 - 0.02;
+        const m = S.ax === 'x' ? M4(c, h + 0.019, S.sg * off, 0, 0, 0, L, 0.038, 0.225) : M4(S.sg * off, h + 0.019 + 0.001, c, 0, 0, 0, 0.225, 0.038, L);
+        wood.add(m, t + 0.02 + b * 0.01, outT(h), [0, 0.3, 0], 0.08);
+      }
+    }
+    for (const S of sidesB) {
+      const off = S.fixed + SCAF_OUT - 0.04;
+      const m = S.ax === 'x' ? M4(0, h + 0.09, S.sg * off, 0, 0, 0, S.len, 0.15, 0.032) : M4(S.sg * off, h + 0.09, 0, 0, 0, 0, 0.032, 0.15, S.len);
+      wood.add(m, t + 0.06, outT(h), [0, 0.3, 0], 0.08);
+    }
+  });
+  // façade bracing on the long sides
+  for (const sg of [1, -1]) for (let k = 0; k < 3; k++) {
+    const x0 = -HX - SCAF_OUT + k * 3.6, z = sg * (HZ + SCAF_OUT + 0.05);
+    tubes.add(tubeM(V(x0, 0.1, z), V(x0 + 3.4, LIFTS[1], z)), liftT[1], outT(3), [0, 0.4, 0], 0.1);
+    tubes.add(tubeM(V(x0 + 3.4, LIFTS[1], z), V(x0, LIFTS[3], z)), liftT[3], outT(5), [0, 0.4, 0], 0.1);
+  }
+
+  /* ---------- windows and doors ---------- */
+  const frames = new Batch(unitBox, paintMat), glassB = new Batch(unitBox, glassMat), doorB = new Batch(unitBox, paintMat), brass = new Batch(unitBox, metalMat);
+  const lits = [], DOOR = new THREE.Color('#2f4a3f');
+  const FW = 0.07, FD = 0.075, FI = 0.09 + FD / 2;
+  let winIdx = 0;
+  for (const o of OPEN) {
+    const y0 = Y0 + o.c0 * COURSE, y1 = Y0 + o.c1 * COURSE, W = o.a1 - o.a0, H = y1 - y0, cx = (o.a0 + o.a1) / 2, cy = (y0 + y1) / 2;
+    const t = 21.55 + winIdx * 0.055 + (o.kind === 'door' ? 0.6 : 0), drop = NORM[o.side].clone().multiplyScalar(0.9).toArray();
+    winIdx++;
+    const fr = (al, y, sx, sy) => frames.add(onWall(o.side, al, y, FI, sx, sy, FD), t, 999, drop, 0.12, WHITE);
+    fr(o.a0 + FW / 2, cy, FW, H); fr(o.a1 - FW / 2, cy, FW, H); fr(cx, y1 - FW / 2, W, FW);
+    if (o.kind !== 'door') fr(cx, y0 + FW / 2, W, FW);
+    const lit = 24.95 + rnd() * 0.75, dark = rnd() < 0.18;
+    if (o.kind === 'door') {
+      const dw = W - 2 * FW, dh = H - FW;
+      doorB.add(onWall(o.side, cx, y0 + dh / 2, FI + 0.01, dw - 0.006, dh - 0.004, 0.048), t, 999, drop, 0.12, DOOR);
+      for (const [px, py, pw, ph] of [[-0.18, 0.55, 0.26, 0.55], [0.18, 0.55, 0.26, 0.55], [-0.18, -0.45, 0.26, 0.85], [0.18, -0.45, 0.26, 0.85]]) {
+        doorB.add(onWall(o.side, cx + px * (dw / 0.76), y0 + dh / 2 + py * (dh / 2.0) * 0.98, FI - 0.018, pw * (dw / 0.76), ph * 0.86, 0.012), t, 999, drop, 0.12, DOOR);
+      }
+      brass.add(onWall(o.side, cx + dw * 0.36, y0 + 1.02, FI - 0.04, 0.03, 0.16, 0.03), t, 999, drop, 0.12, new THREE.Color('#b8924a'));
+      brass.add(onWall(o.side, cx, y0 + 1.12, FI - 0.03, 0.26, 0.05, 0.012), t, 999, drop, 0.12, new THREE.Color('#b8924a'));
+      brass.add(onWall(o.side, cx, y0 + 1.55, FI - 0.035, 0.06, 0.1, 0.02), t, 999, drop, 0.12, new THREE.Color('#b8924a'));
+      continue;
+    }
+    const cols = W >= 1.5 ? 3 : W >= 0.9 ? 2 : 1, transom = o.kind === 'win' && H >= 1.1;
+    const iw = W - 2 * FW, ih = H - 2 * FW, cw = iw / cols;
+    for (let k = 1; k < cols; k++) fr(o.a0 + FW + cw * k, cy, FW * 0.85, ih);
+    const ty = y1 - FW - 0.36;
+    if (transom) fr(cx, ty, iw, FW * 0.85);
+    const rowsY = transom ? [[y0 + FW, ty - FW * 0.42], [ty + FW * 0.42, y1 - FW]] : [[y0 + FW, y1 - FW]];
+    for (let k = 0; k < cols; k++) for (const [ya, yb] of rowsY) {
+      const gi = glassB.add(onWall(o.side, o.a0 + FW + cw * (k + 0.5), (ya + yb) / 2, FI, cw - 0.03, yb - ya - 0.02, 0.008), t, 999, drop, 0.12);
+      lits[gi] = dark ? 99 : lit;
+    }
+  }
+  // porch canopy over the front door
+  {
+    const t = 22.3, drop = [0, 0, 0.8];
+    paint.add(M4(0, 2.62, HZ + 0.36, -0.42, 0, 0, 1.7, 0.05, 0.78, 'XYZ'), t, 999, drop, 0.12, new THREE.Color('#5d4a3e'));
+    for (const sx of [-0.74, 0.74]) paint.add(beam(V(sx, 2.1, HZ + 0.02), V(sx, 2.5, HZ + 0.62), 0.06, 0.06), t, 999, drop, 0.12, WHITE);
+    paint.add(M4(0, 2.47, HZ + 0.73, 0, 0, 0, 1.74, 0.12, 0.03), t, 999, drop, 0.12, WHITE);
+  }
+  // gutters and downpipes
+  for (const sg of [1, -1]) {
+    const gy = yTile(EAVE_Z) - 0.08, gz = sg * (EAVE_Z + 0.08);
+    const gm = tube(V(-VERGE_X - 0.03, gy, gz), V(VERGE_X + 0.03, gy, gz)); gm.scale(V(0.06, 1, 0.06));
+    pipes.add(gm, 21.38, 999, [0, 0.3, 0], 0.08);
+    for (const sx of [-1, 1]) {
+      const x = sx * (HX - 0.3), pm = tube(V(x, 0.08, sg * (HZ + 0.06)), V(x, gy - 0.05, sg * (HZ + 0.06))); pm.scale(V(0.034, 1, 0.034));
+      pipes.add(pm, 21.42, 999, [0, 0.3, 0], 0.08);
+      const bm = tube(V(x, gy - 0.05, sg * (HZ + 0.06)), V(x, gy, gz)); bm.scale(V(0.034, 1, 0.034));
+      pipes.add(bm, 21.42, 999, [0, 0.3, 0], 0.08);
+    }
+  }
+
+  /* ---------- the site: fence, board, profile boards, pallets ---------- */
+  const PLOT = { x0: -11, x1: 11, z0: -8.5, z1: 13.4 }, GATE = [1.0, 4.9];
+  const meshB = new Batch(new THREE.PlaneGeometry(1, 1), null);
+  const fencePanels = [];
+  {
+    const runs = [[PLOT.x0, PLOT.z1, GATE[0], PLOT.z1], [GATE[1], PLOT.z1, PLOT.x1, PLOT.z1], [PLOT.x1, PLOT.z1, PLOT.x1, PLOT.z0], [PLOT.x1, PLOT.z0, PLOT.x0, PLOT.z0], [PLOT.x0, PLOT.z0, PLOT.x0, PLOT.z1]];
+    let k = 0;
+    for (const [ax, az, bx, bz] of runs) {
+      const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 3.45);
+      for (let i = 0; i < n; i++) {
+        const t0 = i / n, t1 = (i + 1) / n;
+        const p0 = V(mix(ax, bx, t0), 0, mix(az, bz, t0)), p1 = V(mix(ax, bx, t1), 0, mix(az, bz, t1));
+        fencePanels.push({ p0, p1, out: 24.25 + (k++ % 40) * 0.012 });
+      }
+    }
+  }
+  for (const f of fencePanels) {
+    const { p0, p1, out } = f, dir = p1.clone().sub(p0), L = dir.length(); dir.normalize();
+    const a = p0.clone().addScaledVector(dir, 0.03), b = p1.clone().addScaledVector(dir, -0.03);
+    for (const [u, v] of [[a.clone().setY(0.12), a.clone().setY(2.0)], [b.clone().setY(0.12), b.clone().setY(2.0)], [a.clone().setY(1.98), b.clone().setY(1.98)], [a.clone().setY(0.14), b.clone().setY(0.14)]]) {
+      const m = tube(u, v); m.scale(V(0.019, 1, 0.019)); tubes.add(m, -1, out, [0, 0.6, 0], 0.1);
+    }
+    const mid = p0.clone().add(p1).multiplyScalar(0.5), ang = Math.atan2(-dir.z, dir.x);
+    meshB.add(M4(mid.x, 1.06, mid.z, 0, ang, 0, L - 0.08, 1.84, 1), -1, out, [0, 0.6, 0], 0.1);
+    plastic.add(M4(p0.x, 0.07, p0.z, 0, ang, 0, 0.62, 0.14, 0.2), -1, out + 0.02, [0, 0.4, 0], 0.1, new THREE.Color('#2c2b29'));
+  }
+  const wireMat = new THREE.MeshStandardMaterial({ color: 0x9aa2a7, metalness: 0.6, roughness: 0.5, side: THREE.DoubleSide, transparent: true, depthWrite: false });
+  buildify(wireMat, 'wire', (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vWUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvWUv = uv * vec2(length(instanceMatrix[0].xyz) / 0.05, length(instanceMatrix[1].xyz) / 0.1);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vWUv;')
+      .replace('#include <alphamap_fragment>', `#include <alphamap_fragment>
+        vec2 g = abs(fract(vWUv) - 0.5); vec2 fw = fwidth(vWUv);
+        vec2 l = 1.0 - smoothstep(0.5 - fw * 1.2 - 0.06, 0.5 - 0.06 + fw * 0.2, g);
+        float wire = 1.0 - l.x * l.y;
+        float far = clamp(max(fw.x, fw.y) * 1.6, 0.0, 1.0);
+        diffuseColor.a *= mix(wire, 0.3, far);`);
+  });
+  meshB.mat = wireMat;
+  const wireMesh = meshB.build({ shadow: false });
+  wireMesh.renderOrder = 2;
+  scene.add(wireMesh);
+
+  // profile boards and pegs at each corner, string lines between them
+  const PB = 1.6;
+  const strings = [];
+  {
+    const cs = [[-1, 1], [1, 1], [1, -1], [-1, -1]];
+    cs.forEach(([sx, sz], i) => {
+      const cx = sx * (HX + PB), cz = sz * (HZ + PB), t = 0.62 + i * 0.09;
+      // one board parallel to x (holds the line of the side wall), one parallel to z
+      for (const [ax, w] of [['x', 1.3], ['z', 1.3]]) {
+        const bx = ax === 'x' ? sx * HX : cx, bz = ax === 'x' ? cz : sz * HZ;
+        const along = ax === 'x' ? V(1, 0, 0) : V(0, 0, 1);
+        wood.add(M4(bx, 0.62, bz, 0, ax === 'x' ? 0 : Math.PI / 2, 0, w, 0.15, 0.025), t + 0.05, 6.2, [0, 0.3, 0], 0.08);
+        for (const e of [-0.55, 0.55]) wood.add(M4(bx + along.x * e, 0.36, bz + along.z * e, 0, 0, 0, 0.05, 0.72, 0.05), t, 6.2, [0, 0.5, 0], 0.08);
+      }
+    });
+    const line = (a, b, t0) => strings.push({ a, b, t0 });
+    line(V(-HX - PB, 0.7, HZ), V(HX + PB, 0.7, HZ), 0.95); line(V(HX, 0.7, HZ + PB), V(HX, 0.7, -HZ - PB), 1.05);
+    line(V(HX + PB, 0.7, -HZ), V(-HX - PB, 0.7, -HZ), 1.15); line(V(-HX, 0.7, -HZ - PB), V(-HX, 0.7, HZ + PB), 1.25);
+  }
+  const lineMat = new LineMaterial({ color: 0xdcff4a, linewidth: 1.6, worldUnits: false, transparent: true, depthWrite: false });
+  const stringObjs = strings.map((s) => { const g = new LineGeometry(); g.setPositions([0, 0, 0, 0, 0, 0]); const l = new Line2(g, lineMat); l.frustumCulled = false; scene.add(l); return l; });
+
+  // the site board, facing the lane
+  const boardTex = new THREE.CanvasTexture(document.createElement('canvas')); boardTex.colorSpace = THREE.SRGBColorSpace;
+  function drawBoard() {
+    const c = boardTex.image; c.width = 1200; c.height = 600; const x = c.getContext('2d');
+    x.fillStyle = '#1f2a24'; x.fillRect(0, 0, 1200, 600);
+    x.fillStyle = '#a3402a'; x.fillRect(0, 0, 1200, 26); x.fillRect(0, 574, 1200, 26);
+    x.fillStyle = '#eee7d8';
+    const br = (bx, by, w, h) => { x.fillStyle = '#c25a3b'; x.fillRect(bx, by, w, h); };
+    br(80, 92, 56, 22); br(142, 92, 56, 22); br(111, 120, 56, 22); br(80, 148, 56, 22); br(142, 148, 56, 22);
+    x.fillStyle = '#eee7d8';
+    x.font = '800 74px Archivo, sans-serif'; x.textBaseline = 'alphabetic';
+    x.fillText('BRICKFIELD & SONS', 230, 160);
+    x.font = '500 30px "JetBrains Mono", monospace'; x.fillStyle = 'rgba(238,231,216,.65)';
+    x.fillText('BUILDERS IN HERTFORD SINCE 1961', 232, 208);
+    x.fillStyle = '#eee7d8'; x.font = '600 52px Archivo, sans-serif';
+    x.fillText('A new four-bedroom home', 80, 330);
+    x.font = '400 40px Archivo, sans-serif'; x.fillStyle = 'rgba(238,231,216,.8)';
+    x.fillText('Plot 1, Orchard Lane · Ready July 2026', 80, 392);
+    x.fillStyle = '#dcff4a'; x.fillRect(80, 450, 6, 70);
+    x.fillStyle = '#eee7d8'; x.font = '500 32px "JetBrains Mono", monospace';
+    x.fillText('Considerate builders on site', 108, 498);
+    boardTex.needsUpdate = true;
+  }
+  drawBoard(); document.fonts?.ready.then(drawBoard);
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.6 }));
+  board.position.set(7.4, 1.55, PLOT.z1 + 0.12); board.castShadow = true;
+  const boardBack = new THREE.Mesh(new THREE.BoxGeometry(2.44, 1.24, 0.03), new THREE.MeshStandardMaterial({ color: 0x23302a, roughness: 0.7 }));
+  boardBack.position.set(7.4, 1.55, PLOT.z1 + 0.09); boardBack.castShadow = true;
+  scene.add(board, boardBack);
+  for (const x of [6.4, 8.4]) wood.add(M4(x, 1.05, PLOT.z1 + 0.05, 0, 0, 0, 0.09, 2.1, 0.09), -1, 24.4, [0, 0.4, 0], 0.08);
+
+  // brick packs, delivered and used up as the walls rise
+  const packs = new Batch(brickG, brickMat), packR = [];
+  const PACKS = [
+    { x: 6.9, z: 6.2, del: 5.6, a: 6.0, b: 8.2 }, { x: 8.1, z: 6.2, del: 5.6, a: 8.2, b: 10.4 }, { x: 9.3, z: 6.2, del: 5.6, a: 10.4, b: 11.6 },
+    { x: 6.9, z: 7.5, del: 11.3, a: 11.6, b: 13.6 }, { x: 8.1, z: 7.5, del: 11.3, a: 13.6, b: 15.6 }, { x: 9.3, z: 7.5, del: 11.3, a: 15.6, b: 17.4 },
+  ];
+  for (const P of PACKS) {
+    const n = 5 * 4 * 9; let k = 0;
+    for (let ly = 8; ly >= 0; ly--) for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) {
+      const m = M4(P.x - 0.47 + i * 0.235, 0.16 + ly * 0.07 + 0.035, P.z - 0.34 + j * 0.112 + 0.06, 0, 0, 0, 1, 0.98, 0.98);
+      packR.push(rnd());
+      packs.add(m, P.del, mix(P.a, P.b, (k++) / n), [0, 1.6, 0], -0.12);
+    }
+    for (const dz of [-0.4, 0, 0.4]) wood.add(M4(P.x, 0.05, P.z + dz, 0, 0, 0, 1.2, 0.1, 0.1), P.del - 0.02, P.b + 0.3, [0, 1.6, 0], 0.12);
+    wood.add(M4(P.x, 0.115, P.z, 0, 0, 0, 1.2, 0.03, 0.9), P.del - 0.02, P.b + 0.3, [0, 1.6, 0], 0.12);
+  }
+  const packMesh = packs.build(); scene.add(packMesh);
+  for (const dz of [-0.42, 0, 0.42]) wood.add(M4(-6.36, 0.05, 4.93 + dz, 0, 0, 0, 1.15, 0.1, 0.1), 3.4, 22.2, [0, 1.2, 0], 0.12);
+  wood.add(M4(-6.36, 0.115, 4.93, 0, 0, 0, 1.15, 0.03, 1.0), 3.4, 22.2, [0, 1.2, 0], 0.12);
+
+  // finish the batches
+  for (const b of [wood, ply, tubes, pipes, paint, metal, plastic, stone, frames, doorB, brass, pots]) scene.add(b.build());
+  const chimMesh = chim.build(); scene.add(chimMesh);
+  window.__count.wood = wood.items.length; window.__count.tubes = tubes.items.length; window.__built = performance.now() | 0;
+  const glassMesh = glassB.build();
+  glassMesh.geometry.setAttribute('aLit', new THREE.InstancedBufferAttribute(Float32Array.from(glassB.items.map((_, i) => lits[i] ?? 99)), 1));
+  glassMesh.castShadow = false;
+  scene.add(glassMesh);
+
+  /* ---------- the ground: field, topsoil strip, trenches, turf, drive, lane ---------- */
+  const G = { uStrip: { value: 0 }, uDig: { value: 0 }, uBack: { value: 0 }, uTurf: { value: 0 }, uPave: { value: 0 }, uGravel: { value: 0 }, uWalls: { value: 0 },
+    uHaze: { value: new THREE.Color() }, uHazeK: { value: 1 / 340 },
+    tGrass: { value: tx.grass }, tGrassN: { value: tx.grassN }, tMud: { value: tx.mud }, tMudN: { value: tx.mudN }, tPave: { value: tx.pave }, tPaveN: { value: tx.paveN }, tConc: { value: tx.conc }, tGravel: { value: tx.gravel } };
+  const PERIM = /* glsl */`
+    float perim(vec2 p) {
+      const vec2 C = vec2(4.35, 3.45); const float W = 8.7, D = 6.9, P = 31.2;
+      float dF = abs(p.y - C.y), dB = abs(p.y + C.y), dR = abs(p.x - C.x), dL = abs(p.x + C.x);
+      float m = min(min(dF, dB), min(dR, dL));
+      float s = m == dF ? p.x + C.x : m == dR ? W + C.y - p.y : m == dB ? W + D + C.x - p.x : 2.0 * W + D + p.y + C.y;
+      return s / P;
+    }`;
+  const groundMat = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  groundMat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, G);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGW = (modelMatrix * vec4(position, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vGW;
+      uniform float uStrip, uDig, uBack, uTurf, uPave, uGravel, uWalls, uHazeK; uniform vec3 uHaze;
+      uniform sampler2D tGrass, tGrassN, tMud, tMudN, tPave, tPaveN, tConc, tGravel;
+      ${NOISE}
+      ${PERIM}`)
+      .replace('#include <map_fragment>', /* glsl */`
+      vec2 P = vGW.xz; vec2 T = vec2(P.x, -P.y);
+      // field grass, two scales so it doesn't tile
+      vec3 gA = texture2D(tGrass, T * 0.42).rgb, gB = texture2D(tGrass, T * 0.093 + 0.37).rgb;
+      float macro = fb2(P * 0.045);
+      vec3 grass = mix(gA, gB, 0.4) * (0.78 + 0.42 * macro);
+      grass = mix(grass, grass * vec3(1.12, 1.02, 0.74), smoothstep(0.35, 0.75, fb2(P * 0.018 + 5.0)));
+      // the plot, and the site track in from the lane, stripped to soil
+      float edgeN = (fb2(P * 0.5) - 0.5) * 1.6;
+      float dPlot = min(sdBox(P - vec2(0.0, 0.8), vec2(7.8, 6.6)), sdBox(P - vec2(2.95, 10.6), vec2(1.75, 4.0))) + edgeN;
+      float mud = 1.0 - smoothstep(-0.25, 0.25, dPlot + (1.0 - uStrip) * 15.0);
+      vec3 mudC = texture2D(tMud, T * 0.33).rgb * (0.8 + 0.4 * fb2(P * 0.27 + 9.0));
+      float rut = smoothstep(0.16, 0.02, abs(abs(P.x - 2.95) - 0.85)) * step(5.0, P.y) * step(P.y, 14.6);
+      mudC *= 1.0 - 0.28 * rut * uStrip;
+      vec3 col = mix(grass, mudC, mud);
+      float gMud = mud, gPave = 0.0, gFlat = 0.0;
+      // the house footprint, a gravel margin, the drive and the path
+      float dHouse = sdBox(P, vec2(4.5, 3.6));
+      bool drive = P.x > 1.2 && P.x < 4.6 && P.y > 4.15 && P.y < 13.85;
+      bool path = P.x > -0.7 && P.x < 1.2 && P.y > 4.15 && P.y < 5.45;
+      bool margin = dHouse < 0.55 && dHouse > -0.01;
+      // turf, a roll at a time
+      if (mud > 0.5 && !drive && !path && dHouse > 0.55) {
+        float i = floor((P.y + 9.0) / 0.6);
+        float k = clamp((uTurf * 2.4 - i * 0.04) * 1.6, 0.0, 1.0);
+        if (P.x < -11.0 + 22.0 * k) {
+          vec3 turf = mix(gA, texture2D(tGrass, T * 0.21 + 0.6).rgb, 0.35) * vec3(0.92, 1.07, 0.84) * (0.9 + 0.2 * h12(vec2(i, 3.0)));
+          float seam = smoothstep(0.035, 0.0, abs(fract((P.y + 9.0) / 0.6) - 0.5) - 0.465);
+          turf *= 1.0 - 0.32 * seam;
+          col = turf; gMud = 0.0;
+        }
+      }
+      if (margin && uGravel > 0.0 && fb2(P * 3.0) < uGravel * 1.4) { col = texture2D(tGravel, T * 0.8).rgb * vec3(0.95, 0.93, 0.9); gMud = 0.0; gFlat = 0.6; }
+      if ((drive || path) && P.y < 4.15 + uPave * 10.0) {
+        vec3 pv = texture2D(tPave, T * 0.55).rgb * vec3(1.05, 0.98, 0.92);
+        float edge = (drive && (P.x < 1.32 || P.x > 4.48)) || (path && (P.y < 4.27 || P.y > 5.33)) ? 1.0 : 0.0;
+        col = mix(pv, pv * vec3(0.62, 0.6, 0.6), edge); gMud = 0.0; gPave = 1.0;
+      }
+      // the footpath, kerb and lane
+      if (P.y > 13.9 && P.y < 15.4) { vec3 cc = texture2D(tConc, T * 0.3).rgb * 0.92; float gl = max(smoothstep(0.02, 0.0, abs(fract(P.x / 0.9) - 0.5) - 0.48), smoothstep(0.02, 0.0, abs(fract((P.y - 13.9) / 0.75) - 0.5) - 0.48)); col = cc * (1.0 - 0.3 * gl); gMud = 0.0; gFlat = 1.0; }
+      if (P.y >= 15.4 && P.y < 15.55) { col = texture2D(tConc, T * 0.5).rgb * 1.05; gMud = 0.0; gFlat = 1.0; }
+      if (P.y >= 15.55 && P.y < 21.6) {
+        float an = fb2(P * 1.7) * 0.5 + 0.5 * vn2(P * 31.0);
+        col = vec3(0.045, 0.046, 0.048) * (0.75 + 0.5 * an);
+        float mark = step(abs(P.y - 18.57), 0.05) * step(fract(P.x / 9.0), 0.33);
+        col = mix(col, vec3(0.62), mark * 0.85);
+        col *= 0.9 + 0.2 * fb2(P * 0.2);
+        gMud = 0.0; gFlat = 1.0;
+      }
+      // contact shadow along the walls once they're up
+      col *= 1.0 - 0.42 * uWalls * smoothstep(0.7, 0.0, dHouse) * step(0.0, dHouse);
+      // open trenches
+      float dC = sdBox(P, vec2(4.35, 3.45));
+      if (abs(dC) < 0.3) { float s = perim(P); if (s < uDig && s >= uBack) discard; }
+      vec4 diffuseColor_ = vec4(col, 1.0);
+      diffuseColor *= diffuseColor_;
+    `)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.96, 0.9, gMud) - 0.12 * gPave - 0.06 * gFlat;')
+      .replace('#include <normal_fragment_maps>', /* glsl */`
+      vec3 nG = texture2D(tGrassN, T * 0.42).xyz * 2.0 - 1.0;
+      vec3 nM = texture2D(tMudN, T * 0.33).xyz * 2.0 - 1.0;
+      vec3 nP = texture2D(tPaveN, T * 0.55).xyz * 2.0 - 1.0;
+      vec3 mapN = mix(nG, nM, gMud); mapN = mix(mapN, nP, gPave); mapN = mix(mapN, vec3(0.0, 0.0, 1.0), gFlat);
+      mapN.xy *= 0.85;
+      vec3 wn = normalize(vec3(mapN.x, mapN.z, -mapN.y));
+      normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);`)
+      .replace('#include <opaque_fragment>', `
+      float hz = 1.0 - exp(-pow(length(vGW.xz - cameraPosition.xz) * uHazeK, 1.5));
+      outgoingLight = mix(outgoingLight, uHaze, hz);
+      #include <opaque_fragment>`);
+  };
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), groundMat);
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
+  scene.add(ground);
+
+  // trench walls and floors, shown where the digger has been and until they're backfilled
+  const TR = { uDig: G.uDig, uBack: G.uBack };
+  function trenchMat(map, nmap, isFloor) {
+    const m = new THREE.MeshStandardMaterial({ map, normalMap: nmap, roughness: 0.95, side: THREE.DoubleSide });
+    m.normalScale.set(1.2, 1.2);
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, TR);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGW = (modelMatrix * vec4(position, 1.0)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vGW; uniform float uDig, uBack;\n${PERIM}`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>\n{ float s = perim(vGW.xz); if (s >= uDig || s < uBack) discard; }`)
+        .replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= ${isFloor ? '0.62' : 'mix(0.55, 1.0, smoothstep(-1.0, -0.1, vGW.y))'};`);
+    };
+    return m;
+  }
+  {
+    const Cx = 4.35, Cz = 3.45, h = 0.3, D = 1.0;
+    const walls = [], floors = [];
+    const wallQuad = (ax, az, bx, bz) => { const L = Math.hypot(bx - ax, bz - az); const g = new THREE.PlaneGeometry(L, D); g.translate(0, -D / 2, 0); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * L / 1.6, uv.getY(i) * D / 1.6); g.rotateY(-Math.atan2(bz - az, bx - ax)); g.translate((ax + bx) / 2, 0, (az + bz) / 2); walls.push(g); };
+    for (const r of [h, -h]) { const x = Cx + r, z = Cz + r; wallQuad(-x, z, x, z); wallQuad(x, z, x, -z); wallQuad(x, -z, -x, -z); wallQuad(-x, -z, -x, z); }
+    const floorQuad = (cx, cz, w, d) => { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.4, uv.getY(i) * d / 1.4); g.translate(cx, -D, cz); floors.push(g); };
+    floorQuad(0, Cz, 2 * (Cx + h), 2 * h); floorQuad(0, -Cz, 2 * (Cx + h), 2 * h); floorQuad(Cx, 0, 2 * h, 2 * (Cz - h)); floorQuad(-Cx, 0, 2 * h, 2 * (Cz - h));
+    const merge = (arr) => { const out = new THREE.BufferGeometry(); const n = arr.reduce((s, g) => s + g.index.count, 0); const pos = [], nor = [], uv = []; for (const g of arr) { const gi = g.toNonIndexed(); pos.push(...gi.attributes.position.array); nor.push(...gi.attributes.normal.array); uv.push(...gi.attributes.uv.array); } out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return out; };
+    const wm = new THREE.Mesh(merge(walls), trenchMat(tx.soil, tx.soilN, false)); wm.receiveShadow = true;
+    const fm = new THREE.Mesh(merge(floors), trenchMat(tx.mud, tx.mudN, true)); fm.receiveShadow = true;
+    scene.add(wm, fm);
+  }
+  // footings: concrete poured along the trench, wet at first
+  const POUR = { uPour: { value: 0 }, uWeek: WEEK };
+  {
+    const strips = [];
+    const add = (cx, cz, w, d, segW, segD) => { const g = new THREE.PlaneGeometry(w, d, segW, segD); g.rotateX(-Math.PI / 2); g.translate(cx, 0, cz); strips.push(g); };
+    add(0, 3.45, 9.3, 0.6, 60, 1); add(0, -3.45, 9.3, 0.6, 60, 1); add(4.35, 0, 0.6, 6.3, 1, 40); add(-4.35, 0, 0.6, 6.3, 1, 40);
+    const pos = [], nor = [], uv = [];
+    for (const g of strips) { const gi = g.toNonIndexed(); pos.push(...gi.attributes.position.array); nor.push(...gi.attributes.normal.array); const p = gi.attributes.position; for (let i = 0; i < p.count; i++) uv.push(p.getX(i) / 1.5, p.getZ(i) / 1.5); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    const m = new THREE.MeshStandardMaterial({ map: tx.conc, roughness: 0.85 });
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, POUR);
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform float uPour; varying float vFill; varying float vS;\n${PERIM}`)
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvS = perim(position.xz); vFill = clamp((uPour * 1.15 - vS) / 0.12, 0.0, 1.0); transformed.y = -1.0 + 0.7 * vFill;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uWeek; varying float vFill; varying float vS;')
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vFill < 0.03) discard;\nfloat wet = 1.0 - clamp((uWeek - (3.0 + vS * 0.5) - 0.2) / 0.7, 0.0, 1.0);')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.6, wet);')
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.88, 0.1, wet);');
+    };
+    const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.frustumCulled = false; scene.add(mesh);
+  }
+  // the ground floor: hardcore, membrane, insulation, then the slab, each swept front to back
+  const SLAB = []; // [mesh, start, end]
+  function layer(y, mat, t0, t1, wetFrom = null) {
+    const g = new THREE.PlaneGeometry(2 * (HX - 0.3025), 2 * (HZ - 0.3025)); g.rotateX(-Math.PI / 2);
+    const U = { uP: { value: 0 }, uWeek: WEEK };
+    mat.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, U);
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGW = (modelMatrix * vec4(position, 1.0)).xyz;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vGW; uniform float uP, uWeek;\n${NOISE}`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+          float front = 3.45 - uP * 6.95 + (vn2(vGW.xz * 2.0) - 0.5) * 0.25;
+          if (uP <= 0.0 || vGW.z < front) discard;
+          ${wetFrom !== null ? `float wet = 1.0 - clamp((uWeek - (${t0.toFixed(2)} + (3.3 - vGW.z) / 6.6 * ${(t1 - t0).toFixed(2)}) - 0.15) / 0.6, 0.0, 1.0);` : 'float wet = 0.0;'}`)
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.0, 0.62, wet);' + (mat.userData.grid ? '\nfloat gl = max(step(0.494, abs(fract(vGW.x / 1.2) - 0.5)), step(0.497, abs(fract(vGW.z / 2.4) - 0.5))); diffuseColor.rgb *= 1.0 - 0.45 * gl;' : ''))
+        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.1, wet);');
+    };
+    const m = new THREE.Mesh(g, mat); m.position.y = y; m.receiveShadow = true; scene.add(m);
+    SLAB.push([U, t0, t1]);
+    return m;
+  }
+  layer(0.012, new THREE.MeshStandardMaterial({ map: tx.gravel, roughness: 0.95 }), 4.7, 4.95);
+  layer(0.02, new THREE.MeshStandardMaterial({ color: 0x1c2733, roughness: 0.32, metalness: 0.0 }), 4.95, 5.1);
+  const pir = new THREE.MeshStandardMaterial({ color: 0xc9ccd0, roughness: 0.32, metalness: 0.55 }); pir.userData.grid = true;
+  layer(0.06, pir, 5.1, 5.3);
+  const slabMat = new THREE.MeshStandardMaterial({ map: tx.conc, roughness: 0.82 });
+  layer(0.15, slabMat, 5.32, 5.85, true);
+
+  // spoil heap from the trenches
+  const heap = (() => {
+    const g = new THREE.SphereGeometry(1, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const n = 1 + 0.18 * Math.sin(x * 3.1 + z * 2.3) + 0.12 * Math.sin(x * 7.3 - z * 5.1); p.setXYZ(i, x * n, y * (0.9 + 0.2 * Math.sin(z * 4.0)), z * n); }
+    g.computeVertexNormals();
+    const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) * 1.2, p.getZ(i) * 1.2);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: tx.mud, normalMap: tx.mudN, roughness: 0.95 }));
+    m.position.set(8.0, -0.05, -5.8); m.castShadow = m.receiveShadow = true; scene.add(m); return m;
+  })();
+
+  // a yellow skip by the gate
+  const skip = new THREE.Group();
+  {
+    const yel = new THREE.MeshStandardMaterial({ color: 0xd99a17, roughness: 0.55, metalness: 0.25 });
+    const prof = new THREE.Shape(); prof.moveTo(-1.25, 0); prof.lineTo(1.25, 0); prof.lineTo(1.75, 1.05); prof.lineTo(-1.75, 1.05); prof.lineTo(-1.25, 0);
+    for (const sz of [-0.85, 0.81]) { const g = new THREE.ExtrudeGeometry(prof, { depth: 0.04, bevelEnabled: false }); const m = new THREE.Mesh(g, yel); m.position.z = sz; m.castShadow = true; skip.add(m); }
+    const bot = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.05, 1.7), yel); bot.position.y = 0.03; skip.add(bot);
+    for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.18, 1.7), yel); e.position.set(sx * 1.5, 0.52, 0); e.rotation.z = -sx * Math.atan2(0.5, 1.05); e.castShadow = true; skip.add(e); }
+    const rubble = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.62, 24, 8), new THREE.MeshStandardMaterial({ map: tx.mud, color: 0xb59a88, roughness: 0.95 }));
+    rubble.rotation.x = -Math.PI / 2; rubble.position.y = 0.8;
+    const rp = rubble.geometry.attributes.position; for (let i = 0; i < rp.count; i++) rp.setZ(i, Math.random() * 0.12 * (1 - Math.abs(rp.getX(i)) / 1.7));
+    rubble.geometry.computeVertexNormals(); skip.add(rubble);
+    skip.position.set(-8.3, 0, -5.6); skip.rotation.y = -0.08;
+    skip.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
+    scene.add(skip);
+  }
+
+  // a far-off treeline and hedgerows: two silhouette rings that sit in the haze
+  {
+    let ns = 7; const nr = () => (ns = (ns * 16807) % 2147483647) / 2147483647;
+    const table = Array.from({ length: 4096 }, nr);
+    const n1 = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return mix(table[i & 4095], table[(i + 1) & 4095], u); };
+    const ringMat = (k, tone) => {
+      const m = new THREE.MeshStandardMaterial({ color: 0x2d3b24, roughness: 1, side: THREE.DoubleSide });
+      m.onBeforeCompile = (s) => {
+        s.uniforms.uHaze = G.uHaze;
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uHaze;')
+          .replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight * ${tone.toFixed(2)}, uHaze, ${k.toFixed(2)});\n#include <opaque_fragment>`);
+      };
+      return m;
+    };
+    for (const [R, k, tone, sc] of [[300, 0.5, 0.6, 1], [520, 0.72, 0.7, 1.5]]) {
+      const N = 1800, pos = [], idx = [];
+      for (let i = 0; i <= N; i++) {
+        const a = (i / N) * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R - 10;
+        const hedge = 2.0 + 1.1 * n1(i * 0.11 + R) + 0.35 * n1(i * 0.6 + R);
+        const c = Math.max(0, n1(i * 0.045 + R * 3) - 0.45) / 0.55, clump = Math.sqrt(c) * 9 * (0.7 + 0.5 * n1(i * 0.09 + 5)) + 0.6 * n1(i * 0.8) * (c > 0 ? 1 : 0);
+        const gap = ss(0.12, 0.26, n1(i * 0.018 + 11));
+        pos.push(x, -2, z, x, (0.6 + (hedge + clump) * gap) * sc, z);
+      }
+      for (let i = 0; i < N; i++) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+      const ring = new THREE.Mesh(g, ringMat(k, tone)); ring.frustumCulled = false; scene.add(ring);
+    }
+  }
+  // street lamps on the footpath
+  const lampHeads = [];
+  {
+    const headMat = new THREE.MeshStandardMaterial({ color: 0x2a2a2a, emissive: 0xffb56b, emissiveIntensity: 0, roughness: 0.4 });
+    for (const x of [-15, 24]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.075, 5.6, 10), new THREE.MeshStandardMaterial({ color: 0x2c2e30, roughness: 0.5, metalness: 0.4 }));
+      pole.position.set(x, 2.8, 15.15); pole.castShadow = true;
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.9), pole.material); arm.position.set(x, 5.55, 15.55);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.5), headMat); head.position.set(x, 5.5, 15.9);
+      scene.add(pole, arm, head); lampHeads.push(headMat);
+    }
+  }
+
+  /* ---------- props from Poly Haven: cement bags, a ladder, a spade ---------- */
+  const props = { bags: [], ladder: null, spade: null };
+  function loadProp(id) {
+    const base = `${PH}/Models`, files = {};
+    const loader = new GLTFLoader();
+    const mgr = new THREE.LoadingManager();
+    mgr.setURLModifier((url) => {
+      const f = url.split('/').pop();
+      if (f.endsWith('.bin')) return `${base}/gltf/4k/${id}/${f}`;
+      if (f.endsWith('.jpg') || f.endsWith('.png')) return `${base}/jpg/1k/${id}/${f}`;
+      return url;
+    });
+    return new GLTFLoader(mgr).loadAsync(`${base}/gltf/1k/${id}/${id}_1k.gltf`).then((g) => { g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); return g.scene; });
+  }
+  const warm = (obj) => { const v = obj.visible; obj.visible = true; renderer.compileAsync(obj, camera, scene).then(() => { obj.visible = v; }).catch(() => { obj.visible = v; }); };
+  function loadProps() {
+    loadProp('cement_bag').then((bag) => {
+      const box = new THREE.Box3().setFromObject(bag), size = box.getSize(new THREE.Vector3());
+      const sc = 0.62 / Math.max(size.x, size.z);
+      for (let i = 0; i < 9; i++) {
+        const b = bag.clone(); b.scale.setScalar(sc);
+        const lay = Math.floor(i / 4), k = i % 4;
+        b.position.set(-6.6 + (k % 2) * 0.47 + (lay % 2) * 0.06, 0.13 + lay * size.y * sc * 0.92 - box.min.y * sc, 4.6 + Math.floor(k / 2) * 0.66);
+        b.rotation.y = (lay % 2) * Math.PI / 2 * 0 + (rnd() - 0.5) * 0.15;
+        if (i === 8) b.position.set(-6.35, 0.13 + 2 * size.y * sc * 0.92 - box.min.y * sc, 4.9);
+        b.userData.y = b.position.y; b.visible = false; scene.add(b); props.bags.push(b);
+      }
+      warm(props.bags[0]);
+      dirtyShadow = true;
+    }).catch(() => {});
+    loadProp('wooden_ladder').then((l) => {
+      const box = new THREE.Box3().setFromObject(l), size = box.getSize(new THREE.Vector3());
+      const sc = 3.4 / size.y; l.scale.setScalar(sc);
+      const g = new THREE.Group(); g.add(l); l.position.y = -box.min.y * sc;
+      g.position.set(-2.2, 0, HZ + SCAF_OUT + 0.55); g.rotation.set(-0.2, size.x > size.z ? 0 : Math.PI / 2, 0, 'YXZ');
+      g.visible = false; scene.add(g); props.ladder = g; dirtyShadow = true; warm(g);
+    }).catch(() => {});
+    loadProp('rusted_spade_01').then((s) => {
+      const box = new THREE.Box3().setFromObject(s), size = box.getSize(new THREE.Vector3());
+      const sc = 1.05 / Math.max(size.x, size.y, size.z); s.scale.setScalar(sc);
+      const g = new THREE.Group(); g.add(s);
+      g.position.set(7.2, 0.9, -5.2); g.rotation.set(0.35, 0.6, 0.2);
+      g.visible = false; scene.add(g); props.spade = g; dirtyShadow = true; warm(g);
+    }).catch(() => {});
+  }
+
+  /* ---------- the drawing: the finished house in white lines, over the empty field ---------- */
+  const ghostMat = new LineMaterial({ color: 0xffffff, linewidth: 1.35, worldUnits: false, transparent: true, depthWrite: false, opacity: 0.9, dashed: true, dashScale: 1 });
+  {
+    const segs = [], L = (a, b) => segs.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    const yb = Y0, ye = Y0 + 72 * COURSE, cs = [[-HX, HZ], [HX, HZ], [HX, -HZ], [-HX, -HZ]];
+    for (let i = 0; i < 4; i++) { const [ax, az] = cs[i], [bx, bz] = cs[(i + 1) % 4]; L(V(ax, yb, az), V(bx, yb, bz)); L(V(ax, ye, az), V(bx, ye, bz)); L(V(ax, yb, az), V(ax, ye, az)); }
+    for (const sx of [-1, 1]) { L(V(sx * HX, ye, -HZ), V(sx * HX, yUnder(0.15), 0)); L(V(sx * HX, yUnder(0.15), 0), V(sx * HX, ye, HZ)); }
+    const ye2 = yTile(EAVE_Z), yr = yTile(0);
+    for (const sg of [1, -1]) { L(V(-VERGE_X, ye2, sg * EAVE_Z), V(VERGE_X, ye2, sg * EAVE_Z)); for (const sx of [-1, 1]) L(V(sx * VERGE_X, ye2, sg * EAVE_Z), V(sx * VERGE_X, yr, 0)); }
+    L(V(-VERGE_X, yr, 0), V(VERGE_X, yr, 0));
+    for (const o of OPEN) {
+      const y0 = Y0 + o.c0 * COURSE, y1 = Y0 + o.c1 * COURSE, n = NORM[o.side].clone().multiplyScalar(0.02);
+      const P = (al, y) => (isFB(o.side) ? V(al, y, (o.side === 'F' ? 1 : -1) * HZ) : V((o.side === 'R' ? 1 : -1) * HX, y, al)).add(n);
+      L(P(o.a0, y0), P(o.a1, y0)); L(P(o.a1, y0), P(o.a1, y1)); L(P(o.a1, y1), P(o.a0, y1)); L(P(o.a0, y1), P(o.a0, y0));
+    }
+    const cx = [CH.x0, CH.x1], cz = [CH.z0, CH.z1];
+    for (const x of cx) for (const z of cz) L(V(x, yTile(Math.abs(z)), z), V(x, chimTop, z));
+    L(V(CH.x0, chimTop, CH.z0), V(CH.x1, chimTop, CH.z0)); L(V(CH.x1, chimTop, CH.z0), V(CH.x1, chimTop, CH.z1)); L(V(CH.x1, chimTop, CH.z1), V(CH.x0, chimTop, CH.z1)); L(V(CH.x0, chimTop, CH.z1), V(CH.x0, chimTop, CH.z0));
+    const g = new LineSegmentsGeometry(); g.setPositions(segs);
+    var ghost = new LineSegments2(g, ghostMat); ghost.frustumCulled = false; ghost.renderOrder = 5; ghost.computeLineDistances(); scene.add(ghost);
+    const dist = g.attributes.instanceDistanceEnd ? g.attributes.instanceDistanceEnd.data.array : null;
+    var ghostLen = dist ? dist[dist.length - 1] : 400;
+    ghostMat.dashSize = ghostLen; ghostMat.gapSize = ghostLen * 2; ghostMat.dashOffset = ghostLen;
+  }
+
+  /* ---------- light and sky ---------- */
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  let dayTex, skyFallback = false;
+  try { dayTex = await withTimeout(dayP, 14000); } catch (e) { dayTex = fallbackSky(); skyFallback = true; }
+  setLoad(0.42); window.__marks = [['hdr', performance.now() | 0]];
+  const SUN = scanSky(dayTex);
+  const SUN_AZ = Math.atan2(0.86, -0.5); // where the sun should be, seen from the house: front left
+  const rotDay = SUN_AZ - SUN.az;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(dayTex).texture;
+  scene.environmentRotation.set(0, -rotDay, 0); window.__marks.push(['pmrem', performance.now() | 0]);
+  const sunEl = Math.max(SUN.el, THREE.MathUtils.degToRad(27));
+  const sunDirDay = V(Math.cos(sunEl) * Math.cos(SUN_AZ), Math.sin(sunEl), Math.cos(sunEl) * Math.sin(SUN_AZ));
+  const sunColDay = SUN.color.clone(); { const mx = Math.max(sunColDay.r, sunColDay.g, sunColDay.b); sunColDay.multiplyScalar(1 / mx); sunColDay.lerp(new THREE.Color(1, 0.96, 0.9), 0.5); }
+  const sun = new THREE.DirectionalLight(sunColDay, 4.2);
+  sun.castShadow = true; sun.shadow.mapSize.set(touch ? 2048 : 4096, touch ? 2048 : 4096);
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 90 });
+  sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.018; sun.shadow.camera.updateProjectionMatrix();
+  sun.target.position.set(0, 2, 1);
+  scene.add(sun, sun.target);
+  const porch = new THREE.PointLight(0xffb066, 0, 7, 1.8); porch.position.set(0.75, 2.2, HZ + 0.25); scene.add(porch);
+  const porchLamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.12), new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xffc27a, emissiveIntensity: 0 }));
+  porchLamp.position.set(0.75, 2.05, HZ + 0.07); scene.add(porchLamp);
+
+  const hazeDay = SUN.horizon.clone(), hazeDusk = new THREE.Color(0.32, 0.24, 0.3);
+  const skyU = { tDay: { value: dayTex }, tDusk: { value: dayTex }, uDusk: { value: 0 }, uRotD: { value: rotDay }, uRotN: { value: 0 }, uDuskGain: { value: 1 }, uHaze: G.uHaze };
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 64, 32), new THREE.ShaderMaterial({
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }',
+    fragmentShader: `uniform sampler2D tDay, tDusk; uniform float uDusk, uRotD, uRotN, uDuskGain; uniform vec3 uHaze; varying vec3 vDir;
+      vec2 eq(vec3 d){ return vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5); }
+      vec3 ry(vec3 d, float a){ float c = cos(a), s = sin(a); return vec3(d.x * c + d.z * s, d.y, -d.x * s + d.z * c); }
+      void main(){
+        vec3 d = normalize(vDir);
+        vec3 c = texture2D(tDay, eq(ry(d, uRotD))).rgb;
+        vec3 n = texture2D(tDusk, eq(ry(d, uRotN))).rgb * uDuskGain;
+        c = mix(c, n, uDusk);
+        c = mix(c, uHaze, smoothstep(0.035, -0.02, d.y));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` }));
+  sky.frustumCulled = false; sky.renderOrder = -10;
+  scene.add(sky);
+
+  // a plain painted sky, used only if the real one can't be fetched
+  function fallbackSky() {
+    const W = 256, H = 128, d = new Uint16Array(W * H * 4), h = THREE.DataUtils.toHalfFloat;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = 1 - (y + 0.5) / H, el = (v - 0.5) * Math.PI, u = (x + 0.5) / W;
+      const up = Math.max(0, Math.sin(el)), sunD = Math.hypot((u - 0.32) * 2.4, (v - 0.62) * 2.4);
+      const sun = Math.exp(-sunD * sunD * 900) * 60 + Math.exp(-sunD * 6) * 0.6;
+      const r = 0.55 + 0.25 * (1 - up) + sun, g = 0.62 + 0.22 * (1 - up) + sun * 0.95, b = 0.78 + 0.1 * (1 - up) + sun * 0.85;
+      const k = el < 0 ? 0.45 : 1, i = (y * W + x) * 4;
+      d[i] = h(r * k); d[i + 1] = h(g * k); d[i + 2] = h(b * k); d[i + 3] = h(1);
+    }
+    const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.HalfFloatType);
+    t.flipY = true; t.magFilter = t.minFilter = THREE.LinearFilter; t.mapping = THREE.EquirectangularReflectionMapping; t.needsUpdate = true;
+    return t;
+  }
+  function scanSky(t) {
+    const { data, width: W, height: H } = t.image, half = data instanceof Uint16Array, f = THREE.DataUtils.fromHalfFloat;
+    const g = (i) => half ? f(data[i]) : data[i];
+    let best = -1, bx = 0, by = 0;
+    for (let y = 0; y < H / 2; y += 2) for (let x = 0; x < W; x += 2) { const i = (y * W + x) * 4, L = g(i) * 0.2126 + g(i + 1) * 0.7152 + g(i + 2) * 0.0722; if (L > best) { best = L; bx = x; by = y; } }
+    const hz = [0, 0, 0]; let n = 0;
+    for (let y = Math.floor(H * 0.475); y < Math.floor(H * 0.495); y++) for (let x = 0; x < W; x += 6) { const i = (y * W + x) * 4; hz[0] += g(i); hz[1] += g(i + 1); hz[2] += g(i + 2); n++; }
+    const u = (bx + 0.5) / W, v = 1 - (by + 0.5) / H, i = (by * W + bx) * 4;
+    return { el: (v - 0.5) * Math.PI, az: (u - 0.5) * Math.PI * 2, color: new THREE.Color(g(i), g(i + 1), g(i + 2)), horizon: new THREE.Color(hz[0] / n, hz[1] / n, hz[2] / n) };
+  }
+
+  /* ---------- post: bloom, only at dusk ---------- */
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.4, 1.25);
+  composer.addPass(bloom); composer.addPass(new OutputPass());
+
+  /* ---------- colours for the chosen brick and tile ---------- */
+  const palCols = (id) => PALETTES[id].map((h) => new THREE.Color(h));
+  applyOption = (kind) => {
+    if (kind === 'brick' || kind === 'all') {
+      const o = OPTIONS.brick[choice.brick], cols = palCols(o.pal), c = new THREE.Color();
+      for (let i = 0; i < brickR.length; i++) { c.copy(cols[Math.floor(brickR[i] * cols.length)]); brickMesh.setColorAt(i, c); }
+      for (let i = 0; i < packR.length; i++) { c.copy(cols[Math.floor(packR[i] * cols.length)]); packMesh.setColorAt(i, c); }
+      for (let i = 0; i < brickR2.length; i++) { c.copy(cols[Math.floor(brickR2[i] * cols.length)]); chimMesh.setColorAt(i, c); }
+      brickMesh.instanceColor.needsUpdate = true; packMesh.instanceColor.needsUpdate = true; chimMesh.instanceColor.needsUpdate = true;
+      brickMat.userData.U.uMortar.value.set(o.mortar); brickMat.userData.U.uFlash.value = o.flash;
+    }
+    if (kind === 'tile' || kind === 'all') {
+      const cols = palCols(OPTIONS.tile[choice.tile].pal), c = new THREE.Color();
+      for (let i = 0; i < tileR.length; i++) { c.copy(cols[Math.floor(tileR[i] * cols.length)]); tileMesh.setColorAt(i, c); }
+      tileMesh.instanceColor.needsUpdate = true;
+      const avg = new THREE.Color(); cols.forEach((k) => avg.add(k)); avg.multiplyScalar(1 / cols.length);
+      ridgeB.items.forEach((_, i) => ridgeMesh.setColorAt(i, avg.clone().multiplyScalar(0.92)));
+      ridgeMesh.instanceColor.needsUpdate = true;
+    }
+    if (kind === 'frame' || kind === 'all') {
+      const col = new THREE.Color(OPTIONS.frame[choice.frame].color);
+      frames.items.forEach((_, i) => frames.mesh.setColorAt(i, col)); frames.mesh.instanceColor.needsUpdate = true;
+    }
+    kick = 3;
+  };
+  applyOption('all');
+  if (params.has('debug')) window.__bf = { tileMesh, frames, brickMesh, choice, renderer, get dirty() { return dirty; } };
+
+  /* ---------- the camera, as a path through the weeks ---------- */
+  const KEYS = [
+    [0.0, [15.8, 5.0, 26.0], [0.3, 3.5, 0.6], 34],
+    [0.6, [9.5, 9.5, 19], [0, 0.2, 1.2], 32],
+    [1.7, [3.5, 15, 13.5], [0, -0.2, 0.8], 34],
+    [2.6, [-8.8, 4.2, 9.6], [-3.6, -0.6, 3.0], 34],
+    [3.6, [-6.2, 3.2, 7.6], [-2.6, -0.5, 3.1], 32],
+    [5.0, [8.8, 7.8, 11.5], [0.4, 0.0, 0.0], 32],
+    [6.4, [7.0, 2.3, 7.9], [3.0, 0.7, 3.2], 34],
+    [8.6, [8.4, 3.0, 10.4], [1.8, 1.2, 2.0], 32],
+    [10.3, [-9.5, 5.0, 12.0], [0, 1.9, 0.6], 32],
+    [11.2, [-6.5, 10.5, 6.5], [0, 2.4, 0], 34],
+    [14.0, [-15.0, 6.0, -5.0], [0, 3.4, 0], 32],
+    [16.6, [-11.0, 7.4, 13.0], [0, 4.4, 0], 32],
+    [18.0, [10.5, 14.0, 12.5], [0, 5.6, 0], 32],
+    [20.2, [13.5, 9.0, 10.5], [0, 5.3, 0], 32],
+    [21.9, [6.8, 3.6, 14.0], [0.2, 2.9, 2.6], 32],
+    [23.6, [-12.0, 6.8, 18.0], [0.6, 2.4, 2.4], 32],
+    [25.0, [13.8, 2.6, 20.0], [0.2, 3.7, 0.6], 32],
+    [26.0, [11.8, 2.2, 19.0], [0, 3.9, 0.3], 32],
+  ];
+  const posCurve = new THREE.CatmullRomCurve3(KEYS.map((k) => V(...k[1])), false, 'centripetal');
+  const tgtCurve = new THREE.CatmullRomCurve3(KEYS.map((k) => V(...k[2])), false, 'centripetal');
+  const keyParam = (w) => { // week → 0..1 along the key list, eased at each key
+    if (w <= KEYS[0][0]) return 0;
+    for (let i = 1; i < KEYS.length; i++) if (w <= KEYS[i][0]) { const f = (w - KEYS[i - 1][0]) / (KEYS[i][0] - KEYS[i - 1][0]); const e = f * f * (3 - 2 * f); return (i - 1 + mix(f, e, 0.55)) / (KEYS.length - 1); }
+    return 1;
+  };
+  const fovAt = (w) => { for (let i = 1; i < KEYS.length; i++) if (w <= KEYS[i][0]) return mix(KEYS[i - 1][3], KEYS[i][3], ss(KEYS[i - 1][0], KEYS[i][0], w)); return KEYS[KEYS.length - 1][3]; };
+  const camPos = new THREE.Vector3(), camTgt = new THREE.Vector3(), ndc = new THREE.Vector2(), ndcS = new THREE.Vector2();
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = stage.getBoundingClientRect(); ndc.set(clamp((e.clientX - r.left) / r.width, 0, 1) * 2 - 1, clamp((e.clientY - r.top) / r.height, 0, 1) * 2 - 1); }, { passive: true });
+
+  /* ---------- notes on the drawing ---------- */
+  const notesEl = $('notes'), svg = $('notes-svg');
+  const NOTES = [
+    { kind: 'dim', a: V(-HX, 0.72, HZ + 1.15), b: V(HX, 0.72, HZ + 1.15), text: '9.00 m', w0: 1.0, w1: 2.1 },
+    { kind: 'dim', a: V(HX + 1.15, 0.72, HZ), b: V(HX + 1.15, 0.72, -HZ), text: '7.20 m', w0: 1.1, w1: 2.1 },
+    { kind: 'call', p: V(-4.35, -0.5, 3.45), text: 'Trench', sub: '600 × 1,000 mm, into clay', w0: 2.35, w1: 3.05 },
+    { kind: 'call', p: V(-2.0, -0.3, 3.45), text: 'Footings', sub: 'C25 concrete, 13.1 m³', w0: 3.15, w1: 3.85 },
+    { kind: 'call', p: V(0.8, 0.2, -0.4), text: 'Slab', sub: '100 mm concrete on 100 mm insulation', w0: 5.35, w1: 6.05 },
+    { kind: 'call', p: V(3.1, 0.9, HZ), text: () => OPTIONS.brick[choice.brick].name, sub: 'facing brick, stretcher bond', w0: 6.9, w1: 9.6 },
+    { kind: 'call', p: V(1.0, 2.85, -1.0), text: 'Joists', sub: '220 mm deep, at 400 mm', w0: 10.75, w1: 11.45 },
+    { kind: 'call', p: V(-HX, 6.4, 0.6), text: 'Gable', sub: 'cut to a 40° pitch', w0: 16.4, w1: 17.4 },
+    { kind: 'call', p: V(0.3, 7.2, 1.2), text: 'Trusses', sub: '15, at 600 mm centres', w0: 17.75, w1: 18.6 },
+    { kind: 'call', p: V(-1.5, 7.1, 1.9), text: () => OPTIONS.tile[choice.tile].name, sub: 'plain tiles, nailed every fourth course', w0: 19.4, w1: 21.1 },
+    { kind: 'call', p: V(2.7, 1.5, HZ), text: 'Windows', sub: () => `A-rated, ${OPTIONS.frame[choice.frame].name.toLowerCase()}`, w0: 21.9, w1: 22.7 },
+  ];
+  for (const n of NOTES) {
+    n.el = document.createElement('div'); n.el.className = 'note' + (n.kind === 'dim' ? ' dim' : ''); n.el.style.opacity = 0; notesEl.append(n.el);
+    n.svg = document.createElementNS('http://www.w3.org/2000/svg', 'g'); svg.append(n.svg);
+    n.svg.innerHTML = n.kind === 'dim' ? '<line/><line/><line/>' : '<circle r="3"/><path/>'; n.svg.style.opacity = 0;
+  }
+  const pv = new THREE.Vector3();
+  const proj = (p, W, H) => { pv.copy(p).project(camera); return [(pv.x * 0.5 + 0.5) * W, (-pv.y * 0.5 + 0.5) * H, pv.z]; };
+  function drawNotes(w, W, H) {
+    for (const n of NOTES) {
+      const o = ss(n.w0, n.w0 + 0.15, w) * (1 - ss(n.w1 - 0.15, n.w1, w));
+      if (o <= 0.001) { if (n.on) { n.el.style.opacity = 0; n.svg.style.opacity = 0; n.on = false; } continue; }
+      n.on = true;
+      const txt = typeof n.text === 'function' ? n.text() : n.text, sub = typeof n.sub === 'function' ? n.sub() : n.sub;
+      const html = sub ? `${txt}<small>${sub}</small>` : txt;
+      if (n.html !== html) { n.html = html; n.el.innerHTML = html; }
+      n.el.style.opacity = o; n.svg.style.opacity = o;
+      if (n.kind === 'dim') {
+        const [ax, ay] = proj(n.a, W, H), [bx, by] = proj(n.b, W, H);
+        const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L * 7, ny = dx / L * 7;
+        const [l0, l1, l2] = n.svg.children;
+        l0.setAttribute('x1', ax); l0.setAttribute('y1', ay); l0.setAttribute('x2', bx); l0.setAttribute('y2', by);
+        l1.setAttribute('x1', ax - nx); l1.setAttribute('y1', ay - ny); l1.setAttribute('x2', ax + nx); l1.setAttribute('y2', ay + ny);
+        l2.setAttribute('x1', bx - nx); l2.setAttribute('y1', by - ny); l2.setAttribute('x2', bx + nx); l2.setAttribute('y2', by + ny);
+        n.el.style.transform = `translate(${(ax + bx) / 2 - 22}px, ${(ay + by) / 2 - 24}px)`;
+      } else {
+        const [x, y] = proj(n.p, W, H);
+        const ew = n.el.offsetWidth; let lx = x + (x > W * 0.62 ? -ew - 30 : 46); lx = clamp(lx, 8, W - ew - 8); const ly = Math.max(64, y - 74);
+        const [c, path] = n.svg.children;
+        c.setAttribute('cx', x); c.setAttribute('cy', y);
+        path.setAttribute('d', `M${x},${y} L${x + (lx > x ? 26 : -26)},${ly + 14} L${lx > x ? lx : lx + ew},${ly + 14}`);
+        n.el.style.transform = `translate(${lx}px, ${ly}px)`;
+      }
+    }
+  }
+
+  /* ---------- live numbers in the diary ---------- */
+  const lives = [...document.querySelectorAll('[data-live]')];
+  document.querySelectorAll('[data-total="bricks"]').forEach((e) => { e.textContent = brickTimes.length.toLocaleString('en-GB'); });
+  document.querySelectorAll('[data-total="tiles"]').forEach((e) => { e.textContent = tileTimes.length.toLocaleString('en-GB'); });
+  const countBelow = (arr, w) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m] <= w) lo = m + 1; else hi = m; } return lo; };
+  let liveCache = '';
+  function updateLive(w) {
+    const v = { bricks: countBelow(brickTimes, w).toLocaleString('en-GB'), tiles: countBelow(tileTimes, w).toLocaleString('en-GB'), footing: (13.1 * lin(3.0, 3.55, w)).toFixed(1), slab: (5.5 * lin(5.32, 5.85, w)).toFixed(1) };
+    const key = v.bricks + v.tiles + v.footing + v.slab; if (key === liveCache) return; liveCache = key;
+    for (const e of lives) e.textContent = v[e.dataset.live];
+  }
+
+  /* ---------- per-week state ---------- */
+  let dusk = 0;
+  function setWeek(w) {
+    WEEK.value = w;
+    G.uStrip.value = ss(1.6, 2.05, w) * (1 - 0);
+    G.uDig.value = lin(2.05, 2.95, w) * 1.001;
+    POUR.uPour.value = lin(3.0, 3.55, w);
+    G.uBack.value = lin(4.45, 4.7, w) * 1.001;
+    for (const [U, t0, t1] of SLAB) U.uP.value = lin(t0, t1, w);
+    MEM.value = lin(18.5, 18.78, w);
+    G.uWalls.value = ss(6.0, 7.5, w);
+    G.uTurf.value = lin(23.0, 24.2, w);
+    G.uPave.value = lin(23.15, 23.75, w);
+    G.uGravel.value = lin(22.95, 23.2, w);
+    // strings
+    strings.forEach((s, i) => {
+      const k = ss(s.t0, s.t0 + 0.28, w) * (1 - step(2.0, w)), l = stringObjs[i];
+      l.visible = k > 0.002;
+      if (l.visible) { const e = s.a.clone().lerp(s.b, k); l.geometry.setPositions([s.a.x, s.a.y, s.a.z, e.x, e.y, e.z]); }
+    });
+    ghostMat.opacity = 0.92 * (1 - ss(0.35, 1.5, w)); ghost.visible = ghostMat.opacity > 0.003;
+    // heap, skip, props
+    const hh = 1.25 * ss(2.05, 2.95, w) * (1 - 0.3 * ss(4.45, 4.7, w)) * (1 - ss(23.0, 23.5, w));
+    heap.visible = hh > 0.01; heap.scale.set(2.7 * (0.6 + 0.4 * Math.min(1, hh / 0.5)), Math.max(hh, 0.001), 2.1 * (0.6 + 0.4 * Math.min(1, hh / 0.5)));
+    skip.visible = w > 1.95 && w < 23.7; skip.position.y = 1.4 * (1 - ss(1.95, 2.15, w)) + 1.4 * ss(23.5, 23.7, w);
+    props.bags.forEach((b, i) => { b.visible = w > 3.45 && w < 22.1 - i * 0.04; b.position.y = b.userData.y + 1.2 * (1 - ss(3.45, 3.6, w)); });
+    if (props.ladder) props.ladder.visible = w > liftT[0] && w < 22.75;
+    if (props.spade) { props.spade.visible = w > 2.3 && w < 23.0; props.spade.position.y = 0.9 + 0.35 * hh - 0.45; }
+    board.visible = boardBack.visible = w < 24.42;
+    // dusk
+    dusk = ss(24.75, 25.7, w);
+    DUSK.value = dusk;
+    renderer.toneMappingExposure = mix(0.9, 1.05, dusk);
+    scene.environmentIntensity = mix(0.72, 0.11, dusk);
+    sun.intensity = mix(4.2, 0.55, dusk);
+    sun.color.copy(sunColDay).lerp(new THREE.Color(1.0, 0.5, 0.28), dusk);
+    sun.position.copy(sunDirDay).lerp(sunDirDusk, dusk).normalize().multiplyScalar(40).add(sun.target.position);
+    skyU.uDusk.value = dusk;
+    G.uHaze.value.copy(hazeDay).lerp(hazeDusk, dusk);
+    porch.intensity = 5 * ss(25.1, 25.3, w);
+    porchLamp.material.emissiveIntensity = 2.2 * ss(25.1, 25.3, w); porchLamp.visible = w > 22.3;
+    lampHeads.forEach((m, i) => { m.emissiveIntensity = 3.5 * ss(25.0 + i * 0.1, 25.15 + i * 0.1, w); });
+    updateLive(w);
+  }
+  const step = (a, x) => (x >= a ? 1 : 0);
+  let sunDirDusk = V(-0.55, 0.12, -0.83).normalize();
+
+  /* ---------- size, loop ---------- */
+  function resize() {
+    W = stage.clientWidth; H = stage.clientHeight;
+    renderer.setPixelRatio(dpr); renderer.setSize(W, H, false);
+    composer.setPixelRatio(dpr); composer.setSize(W, H);
+    camera.aspect = W / H;
+    const off = Math.round((narrowQ.matches ? 60 : 104));
+    camera.setViewOffset(W, H + off, 0, off, W, H); camera.updateProjectionMatrix();
+    lineMat.resolution.set(W * dpr, H * dpr); ghostMat.resolution.set(W * dpr, H * dpr);
+    dirty = true;
+  }
+  addEventListener('resize', () => { resize(); measure(); });
+  resize();
+
+  let ftAvg = 16, ftN = 0, last = performance.now(), introT = -1;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const w = forcedW ?? weekAt(scrollY);
+    weekNow = w;
+    if (Math.abs(w - lastW) > 1e-5) { setWeek(w); lastW = w; dirty = true; dirtyShadow = true; updateHud(w); }
+    // camera
+    const t = keyParam(w);
+    posCurve.getPoint(t, camPos); tgtCurve.getPoint(t, camTgt);
+    const outro = Math.max(0, (scrollY - (anchors.at(-1)?.y ?? 0)) / Math.max(1, innerHeight));
+    if (outro > 0 && forcedW === null) { const a = Math.min(outro, 3) * 0.32; const dx = camPos.x - camTgt.x, dz = camPos.z - camTgt.z; camPos.x = camTgt.x + dx * Math.cos(a) - dz * Math.sin(a); camPos.z = camTgt.z + dx * Math.sin(a) + dz * Math.cos(a); }
+    const aspect = W / H;
+    if (aspect < 1.15) { const f = clamp(1.15 / aspect, 1, 2.1) ** 0.8; camPos.sub(camTgt).multiplyScalar(f).add(camTgt); }
+    ndcS.lerp(ndc, 1 - Math.exp(-dt * 3));
+    const right = V(camPos.z - camTgt.z, 0, camTgt.x - camPos.x).normalize();
+    camPos.addScaledVector(right, ndcS.x * 0.5); camPos.y += -ndcS.y * 0.25;
+    camera.position.copy(camPos); camera.lookAt(camTgt);
+    const fov = fovAt(w) + (aspect < 1 ? 6 : 0);
+    if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    const ck = camPos.x.toFixed(3) + camPos.y.toFixed(3) + camPos.z.toFixed(3) + fov.toFixed(2);
+    if (ck !== lastCam) { lastCam = ck; dirty = true; }
+
+    ftAvg = mix(ftAvg, dt * 1000, 0.05);
+    if (dirty && ++ftN % 90 === 0) {
+      if (ftAvg > 24 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
+      else if (ftAvg < 13 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
+    }
+    if (introT >= 0) { const k = clamp((now - introT) / 2600); const e = 1 - Math.pow(1 - k, 3); ghostMat.dashOffset = ghostLen * (1 - e); dirty = true; if (k >= 1) introT = -1; }
+    if (kick > 0) { kick--; dirty = true; }
+    if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}  wk ${w.toFixed(2)}`;
+    if (!dirty) return;
+    dirty = false;
+    if (dirtyShadow) { renderer.shadowMap.needsUpdate = true; dirtyShadow = false; }
+    if (dusk > 0.01 && duskReady) composer.render(); else renderer.render(scene, camera);
+    drawNotes(w, W, H);
+  }
+
+  /* ---------- go ---------- */
+  await Promise.race([texDone(), new Promise((r) => setTimeout(r, 14000))]); window.__marks.push(['tex', performance.now() | 0]);
+  setLoad(0.78);
+  setWeek(forcedW ?? 0);
+  // compile every program behind the loader, with everything visible
+  const saveW = WEEK.value; WEEK.value = 26; DUSK.value = 1;
+  camera.position.set(12, 6, 18); camera.lookAt(0, 2, 0);
+  await renderer.compileAsync(scene, camera); window.__marks.push(['compiled', performance.now() | 0]);
+  const yieldFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+  renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); window.__marks.push(['render1', performance.now() | 0]);
+  await yieldFrame(); composer.render(); window.__marks.push(['composer', performance.now() | 0]); await yieldFrame();
+  WEEK.value = saveW; DUSK.value = dusk;
+  setLoad(1);
+  updateHud(forcedW ?? 0, true);
+  requestAnimationFrame(frame);
+  await new Promise((r) => setTimeout(r, 350));
+  document.body.classList.remove('loading'); document.documentElement.classList.remove('lock'); $('loader').classList.add('out'); lenis?.start();
+  introT = performance.now() + 450;
+  if (reduce || forcedW !== null) { introT = -1; ghostMat.dashOffset = 0; }
+  measure();
+  window.__ready = true;
+
+  // everything for later weeks loads now, in the background
+  const L = later();
+  Object.assign(tx, L);
+  woodMatI.map = L.wood; plyMat.map = L.ply;
+  G.tPave.value = L.pave; G.tPaveN.value = L.paveN; G.tGravel.value = L.gravel;
+  scene.traverse((o) => { if (o.isMesh && o.material && o.material.map === blank) o.material.map = L.gravel; });
+  loadProps();
+  new RGBELoader().loadAsync(HDRI('qwantani_dusk_2_puresky', '1k')).then((t) => {
+    const S2 = scanSky(t);
+    // put the afterglow behind the house as seen from the last camera
+    const viewAz = Math.atan2(0.3 - 15, 0 - 9.0);
+    const glowAz = viewAz + 0.42;
+    skyU.tDusk.value = t; skyU.uRotN.value = glowAz - S2.az;
+    sunDirDusk = V(Math.cos(glowAz) * 0.95, 0.16, Math.sin(glowAz) * 0.95).normalize();
+    hazeDusk.copy(S2.horizon);
+    const lum = S2.horizon.r * 0.2126 + S2.horizon.g * 0.7152 + S2.horizon.b * 0.0722; const gain = lum > 0 ? 0.17 / lum : 1;
+    skyU.uDuskGain.value = gain; hazeDusk.multiplyScalar(gain);
+    duskReady = true; lastW = -1; kick = 3;
+  }).catch(() => {});
+}
+
+/* ================= start ================= */
+if (!renderer) {
+  document.documentElement.classList.add('fallback');
+  setupPage(); setLoad(1);
+  document.body.classList.remove('loading'); document.documentElement.classList.remove('lock'); $('loader').classList.add('out'); lenis?.start();
+  updateHud(0, true);
+} else {
+  boot().catch((e) => { console.error(e); document.documentElement.classList.add('fallback'); document.documentElement.classList.remove('lock'); setLoad(1); document.body.classList.remove('loading'); $('loader').classList.add('out'); lenis?.start(); updateHud(0, true); });
+}
+</script>
+</body>
+</html>
