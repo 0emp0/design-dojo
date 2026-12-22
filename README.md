@@ -83,3 +83,11 @@ City marathon, Cape Town. Put in your name and goal time, then scroll to run the
 [![The Harbour City Marathon site: runners seen from above, crossing the words Around the mountain painted on the road](screenshots/harbour-marathon.jpg)](https://emp0-landing.vercel.app/services/web-design/harbour-marathon)
 
 [See it live](https://emp0-landing.vercel.app/services/web-design/harbour-marathon) · [Code](harbour-marathon/index.html)
+
+## Lacquer Room
+
+Nail studio, Seoul. Move a magnet across cat-eye polish, then design a set of five nails and pick a time.
+
+[![The Lacquer Room site: a long almond nail in dark wine polish with a bright cat-eye line across it, on a pale green table](screenshots/lacquer-room.jpg)](https://emp0-landing.vercel.app/services/web-design/lacquer-room)
+
+[See it live](https://emp0-landing.vercel.app/services/web-design/lacquer-room) · [Code](lacquer-room/index.html)
