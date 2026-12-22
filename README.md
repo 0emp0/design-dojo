@@ -91,3 +91,11 @@ Nail studio, Seoul. Move a magnet across cat-eye polish, then design a set of fi
 [![The Lacquer Room site: a long almond nail in dark wine polish with a bright cat-eye line across it, on a pale green table](screenshots/lacquer-room.jpg)](https://emp0-landing.vercel.app/services/web-design/lacquer-room)
 
 [See it live](https://emp0-landing.vercel.app/services/web-design/lacquer-room) · [Code](lacquer-room/index.html)
+
+## Bouffant
+
+Hair salon, Antwerp. Pull a woman's huge striped hair into a new cut, change its colour and book it.
+
+[![The Bouffant site: a woman in profile with tall red and orange striped hair, the salon's name written along it, on pink](screenshots/bouffant.jpg)](https://emp0-landing.vercel.app/services/web-design/bouffant)
+
+[See it live](https://emp0-landing.vercel.app/services/web-design/bouffant) · [Code](bouffant/index.html)
