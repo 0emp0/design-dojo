@@ -99,3 +99,11 @@ Hair salon, Antwerp. Pull a woman's huge striped hair into a new cut, change its
 [![The Bouffant site: a woman in profile with tall red and orange striped hair, the salon's name written along it, on pink](screenshots/bouffant.jpg)](https://emp0-landing.vercel.app/services/web-design/bouffant)
 
 [See it live](https://emp0-landing.vercel.app/services/web-design/bouffant) · [Code](bouffant/index.html)
+
+## Fade & Fable
+
+Barbershop, Brooklyn. Cut a skin fade yourself with real clipper guards, get it scored and book a chair.
+
+[![The Fade & Fable site: a chrome and glass barber pole on a yellow brick wall, with a story written along its red stripe](screenshots/fade-fable.jpg)](https://emp0-landing.vercel.app/services/web-design/fade-fable)
+
+[See it live](https://emp0-landing.vercel.app/services/web-design/fade-fable) · [Code](fade-fable/index.html)
