@@ -51,8 +51,9 @@
   .bubbles i:nth-child(3) { left: 24px; width: 13px; height: 13px; animation-delay: 1.2s; }
   @keyframes rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-64px) scale(1.15); opacity: 0; } }
 
-  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px var(--gutter); transition: color .5s; }
+  .nav { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px var(--gutter); transition: color .5s, transform .6s var(--ease); }
   .nav.sky { color: var(--navy); }
+  .nav.hide:not(:has(:focus-visible)) { transform: translateY(-110%); }
   .wordmark { font-family: var(--display); font-weight: 650; font-size: 23px; letter-spacing: -0.01em; font-variation-settings: "wdth" 85; display: flex; align-items: center; gap: 10px; }
   .wordmark svg { width: 22px; height: 22px; }
   .nav-links { display: flex; align-items: center; gap: 28px; font-size: 14px; }
@@ -82,10 +83,10 @@
   .hero { min-height: 100svh; display: block; padding: 0; }
   .hero-sky { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 56%; color: var(--navy); }
   .hero-sky .tag { color: rgba(6, 38, 58, .66); }
-  .hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(46px, 7.6vw, 132px); line-height: .88; letter-spacing: -0.035em; margin: 14px 0 0; max-width: 12ch; font-variation-settings: "wdth" 78; }
+  .hero h1 { font-family: var(--display); font-weight: 600; font-size: clamp(46px, min(7.6vw, 12vh), 132px); line-height: .88; letter-spacing: -0.035em; margin: 14px 0 0; max-width: 12ch; font-variation-settings: "wdth" 78; }
   .hero-sea { position: absolute; left: var(--gutter); top: 50%; margin-top: 40px; max-width: 27rem; }
-  .hero-sea p { margin: 0; font-size: 17px; color: var(--foam-2); }
-  .cue { margin-top: 26px; display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--foam-3); }
+  .hero-sea p { margin: 0; font-size: 17px; color: var(--foam); text-shadow: 0 1px 14px rgba(3, 40, 60, .55); }
+  .cue { margin-top: 26px; display: flex; align-items: center; gap: 12px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--foam); text-shadow: 0 1px 10px rgba(3, 40, 60, .55); }
   .cue i { width: 1px; height: 36px; background: var(--line); position: relative; overflow: hidden; }
   .cue i::after { content: ""; position: absolute; left: 0; right: 0; height: 40%; background: var(--foam); animation: cue 2.2s var(--ease) infinite; }
   @keyframes cue { from { transform: translateY(-100%); } to { transform: translateY(260%); } }
@@ -155,6 +156,26 @@
     .nav { padding: 16px; }
     .wordmark { font-size: 20px; }
     .pill { padding: 8px 14px; font-size: 13px; }
+  }
+  /* a phone on its side: headline in the sky, one line of text in the water */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .nav { padding-top: 12px; padding-bottom: 12px; }
+    .hero-sky { top: auto; bottom: 55%; }
+    .hero h1 { font-size: clamp(30px, 12.5vh, 50px); margin-top: 6px; max-width: none; }
+    .hero-sea { top: 54%; margin-top: 26px; max-width: 27rem; right: auto; }
+    .hero-sea p { font-size: 14.5px; line-height: 1.45; }
+    .cue { margin-top: 12px; }
+    .cue i { height: 22px; }
+    .card { width: min(440px, 58vw); padding: 18px 20px; }
+    .card h2 { font-size: 30px; margin: 10px 0; }
+    .card > p { font-size: 14px; margin-bottom: 14px; }
+    .facts { margin-bottom: 14px; }
+    .booking { width: min(560px, 72vw); }
+    .trips, .row { grid-template-columns: 1fr 1fr; }
+  }
+  @media (hover: none) {
+    .card, .booking { backdrop-filter: none; -webkit-backdrop-filter: none; }
+    .card { background: rgba(3, 28, 44, .62); }
   }
   @media (prefers-reduced-motion: reduce) { .cue i::after, .bubbles i { animation: none; } }
 </style>
@@ -471,19 +492,24 @@ function underwater(mat, causticScale = 1) {
 }
 
 /* ---------- real assets from Poly Haven (CC0) ---------- */
+// phones skip the fine relief maps: on a small screen they cost megabytes and cannot be seen
+const LITE = touch && Math.min(innerWidth, innerHeight) < 700;
+const FLAT = { nor_gl: 'data:image/gif;base64,R0lGODlhAQABAPAAAICA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==', arm: 'data:image/gif;base64,R0lGODlhAQABAPAAAP/IAAAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==' };
+const flatMap = (f) => LITE && (f.includes('_nor_gl_') ? FLAT.nor_gl : f.includes('_arm_') ? FLAT.arm : null);
 const PH = 'https://dl.polyhaven.org/file/ph-assets/';
 function loadPH(id) {
   const manager = new THREE.LoadingManager();
   manager.setURLModifier((url) => {
     const f = url.split('/').pop();
     if (f.endsWith('.bin')) return `${PH}Models/gltf/8k/${id}/${f}`;
+    if (flatMap(f) && !f.startsWith('rock_')) return flatMap(f);
     if (f.endsWith('.jpg') || f.endsWith('.png')) return `${PH}Models/jpg/1k/${id}/${f}`;
     return url;
   });
   return new GLTFLoader(manager).loadAsync(`${PH}Models/gltf/1k/${id}/${id}_1k.gltf`);
 }
 const texLoader = new THREE.TextureLoader();
-const tex = (id, map, rep, color) => new Promise((res) => texLoader.load(`${PH}Textures/jpg/1k/${id}/${id}_${map}_1k.jpg`, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)));
+const tex = (id, map, rep, color) => LITE && map === 'nor_gl' ? Promise.resolve(null) : new Promise((res) => texLoader.load(`${PH}Textures/jpg/1k/${id}/${id}_${map}_1k.jpg`, (t) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; res(t); }, undefined, () => res(null)));
 
 /* the reef wall: a backing face plus instanced rocks, on the right, running down to the ledge */
 const wallMat = underwater(new THREE.MeshStandardMaterial({ color: 0x8a9a8c, roughness: 0.95 }));
@@ -512,6 +538,19 @@ const ledge = seabed(-25, -40, 150, [-60, 6, -100, -7], -52, 70, ledgeMat, 5); s
 const shallowMat = underwater(new THREE.MeshStandardMaterial({ color: 0xc8c0a8, roughness: 1 }), 1);
 const shallows = seabed(-40, -40, 120, [-80, -18, -85, -22], -15, 55, shallowMat, 9); scene.add(shallows);
 let rockGroup = null;
+// the rocks are detailed scans, so only the ones in view are drawn
+const rockSets = [], rockFr = new THREE.Frustum(), rockPV = new THREE.Matrix4(), rockBall = new THREE.Sphere(), rockM = new THREE.Matrix4();
+function trackRocks(im) { im.frustumCulled = false; rockSets.push({ im, all: im.instanceMatrix.array.slice(), n: im.count, key: '' }); }
+function cullRocks(cam) {
+  cam.updateMatrixWorld(); rockFr.setFromProjectionMatrix(rockPV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+  for (const s of rockSets) {
+    const seen = [];
+    for (let i = 0; i < s.n; i++) { rockBall.copy(s.im.geometry.boundingSphere).applyMatrix4(rockM.fromArray(s.all, i * 16)); if (rockFr.intersectsSphere(rockBall)) seen.push(i); }
+    const key = seen.join(); if (key === s.key) continue; s.key = key;
+    seen.forEach((i, k) => s.im.instanceMatrix.array.set(s.all.subarray(i * 16, i * 16 + 16), k * 16));
+    s.im.count = seen.length; s.im.visible = seen.length > 0; s.im.instanceMatrix.needsUpdate = true;
+  }
+}
 async function buildRocks() {
   const g = await loadPH('rock_moss_set_01');
   const meshes = []; g.scene.traverse((o) => { if (o.isMesh) meshes.push(o); });
@@ -533,11 +572,11 @@ async function buildRocks() {
       s.setScalar(sc * base);
       im.setMatrixAt(i, m4.compose(p, q, s));
     }
-    rockGroup.add(im);
+    rockGroup.add(im); trackRocks(im);
     // a few on the ledge at 40 m, around the wreck
     const im2 = new THREE.InstancedMesh(src.geometry, mat, 5);
     for (let i = 0; i < 5; i++) { p.set(-26 + r() * 22, -52, -34 - r() * 36); q.setFromEuler(new THREE.Euler(r(), r() * 6.28, r())); s.setScalar((1.4 + r() * 2.6) * base); im2.setMatrixAt(i, m4.compose(p, q, s)); }
-    rockGroup.add(im2);
+    rockGroup.add(im2); trackRocks(im2);
   });
   // borrow the rock texture for the wall so they match
   const m0 = meshes[0].material;
@@ -853,15 +892,44 @@ const water = new THREE.Color(), up = new THREE.Color(), down = new THREE.Color(
 const fpsEl = params.has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fps' }) : null;
 window.__long = [];
 try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
+let navY = 0;
+addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - navY) < 6) return; nav.classList.toggle('hide', y > navY && y > innerHeight * 0.4); navY = y; }, { passive: true });
 const nav = document.getElementById('nav'), booking = document.getElementById('booking');
 let lastGauge = '';
 
+/* ================= quality governor =================
+   Watches real frame times and moves between quality levels (lowest first). It steps down within about a
+   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
+   Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
+function governor(levels, start, apply) {
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  return { get level() { return levels[i]; }, tick(ms) {
+    if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
+    if (off || ms > 150) return;
+    if (skip > 0) { skip--; return; }
+    sum += ms; if (++n < 40) return;
+    const avg = sum / n; n = 0; sum = 0;
+    if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
+    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    else if (avg < 12.5 && i < cap) go(i + 1);
+  } };
+}
+let fx = 1;
+const LEVELS = [{ dpr: 0.75, fx: 0 }, { dpr: 1, fx: 0 }, { dpr: 1.25, fx: 0 }, { dpr: 1.5, fx: 1 }, { dpr: 1.75, fx: 1 }, { dpr: 2, fx: 1 }].filter((l) => l.dpr <= dprMax || l.dpr <= 1);
+const gov = governor(LEVELS, Math.max(0, LEVELS.findLastIndex((l) => l.dpr <= dpr)), (l) => { 
+  dpr = l.dpr;
+  if (l.fx !== fx) { fx = l.fx; for (const t of [rtA, rtB, composer.renderTarget1, composer.renderTarget2]) { t.samples = fx ? 4 : 0; t.dispose(); } }
+  resize();
+});
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
   for (const c of [camera, camA]) { c.aspect = w / h; c.fov = w < h ? 64 : 50; c.updateProjectionMatrix(); }
   rtA.setSize(w * dpr, h * dpr); rtB.setSize(w * dpr, h * dpr);
   composer.setPixelRatio(dpr); composer.setSize(w, h);
+  if (!fx) bloom.setSize(w * dpr / 2, h * dpr / 2);
   compMat.uniforms.uAspect.value = w / h;
   for (const p of [snow, plankton]) p.material.uniforms.uPR.value = h * dpr / 900;
   bubbles.material.uniforms.uPR.value = h * dpr / 900;
@@ -870,13 +938,10 @@ function resize() {
 
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now;
   const t = now / 1000; U.time.value = t;
   ftAvg = mix(ftAvg, dt * 1000, 0.05);
-  if (++ftN % 90 === 0) {
-    if (ftAvg > 22 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
-    else if (ftAvg < 13 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
-  }
+  gov.tick(raw);
   if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}`;
 
   depthTarget = depthFromScroll(scrollY);
@@ -1043,7 +1108,8 @@ function frame(now) {
     surface.visible = true; island.visible = true;
     scene.fog.density = 0.0009; const fogCol = scene.fog.color.clone(); scene.fog.color.setRGB(0.72, 0.84, 0.88);
     domeMat.uniforms.uAbove.value = 1; surfMat.uniforms.uCam.value.copy(camA.position); dome.position.copy(camA.position);
-    renderer.setRenderTarget(rtA); renderer.render(scene, camA);
+    if (rockGroup) rockGroup.visible = false; // hidden by the water from up here
+    renderer.setRenderTarget(rtA); renderer.render(scene, camA); if (rockGroup) { rockGroup.visible = reef; cullRocks(camera); }
     scene.fog.color.copy(fogCol); scene.fog.density = 0.028;
     domeMat.uniforms.uAbove.value = 0; surfMat.uniforms.uCam.value.copy(camera.position); dome.position.copy(camera.position); island.visible = false;
     renderer.setRenderTarget(rtB); renderer.render(scene, camera);
@@ -1051,6 +1117,7 @@ function frame(now) {
     compMat.uniforms.uLine.value = 1 - lineY;
     renderer.render(compScene, compCam);
   } else {
+    if (reef && rockGroup) cullRocks(camera);
     island.visible = false; surface.visible = m < 30; domeMat.uniforms.uAbove.value = 0; surfMat.uniforms.uCam.value.copy(camera.position);
     if (m > 50) { bloom.strength = 0.55 * ss(50, 160, m); bloom.threshold = mix(0.15, 0.5, ss(300, 900, m)); composer.render(); }
     else { renderer.setRenderTarget(null); renderer.render(scene, camera); }

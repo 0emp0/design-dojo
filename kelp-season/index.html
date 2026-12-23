@@ -141,6 +141,7 @@
 
   footer { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; padding: 26px clamp(16px, 3.6vw, 52px) 36px; border-top: 1.5px solid var(--ink); font-size: 13px; color: var(--ink-2); }
 
+  @media (min-width: 981px) and (max-width: 1200px) { .act { flex-direction: column; gap: 0; } .act .meta { padding: 0 0 6px; } }
   @media (max-width: 980px) {
     .hero { grid-template-columns: 1fr; min-height: 0; padding-top: 8px; gap: 28px; }
     .deck-col { order: -1; }
@@ -149,6 +150,7 @@
     .info { grid-template-columns: 1fr; }
     .dates { display: none; }
   }
+  @media (hover: none) { .sound { min-height: 38px; } }
   @media (max-width: 520px) {
     .nav { padding: 16px; }
     .wordmark { font-size: 18px; }
@@ -715,11 +717,14 @@ function buildDisc() {
   g.addColorStop(1, 'rgba(255,255,255,0)');
   y.fillStyle = g;
   y.beginPath(); y.arc(0, 0, R * 0.985, 0, Math.PI * 2); y.arc(0, 0, lr * 1.04, 0, Math.PI * 2, true); y.fill();
-  y.globalCompositeOperation = 'destination-in';
+  // the grooves go on a layer of their own first: 'destination-in' keeps only what one drawing covers
+  const gc = document.createElement('canvas'); gc.width = gc.height = S;
+  const q = gc.getContext('2d'); q.translate(R, R);
   for (let r = lr * 1.04; r < R * 0.985; r += 1.3 * G.dpr) {
-    y.beginPath(); y.arc(0, 0, r, 0, Math.PI * 2);
-    y.strokeStyle = `rgba(0,0,0,${0.45 + rnd() * 0.55})`; y.lineWidth = 1.3 * G.dpr; y.stroke();
+    q.beginPath(); q.arc(0, 0, r, 0, Math.PI * 2);
+    q.strokeStyle = `rgba(0,0,0,${0.45 + rnd() * 0.55})`; q.lineWidth = 1.3 * G.dpr; q.stroke();
   }
+  y.globalCompositeOperation = 'destination-in'; y.drawImage(gc, -R, -R);
   sheenImg = s;
   needsDraw = true;
 }
@@ -804,15 +809,17 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function start() {
   if (S.started) return;
-  S.started = true;
+  S.started = S.swapping = true; // the first record can't be swapped until its needle is down
   dropBtn.classList.add('gone');
   S.armTarget = 'play';
-  await ensureAudio();
-  await loadIntoPlayer(cur);
-  await waitArm();
-  thump();
-  setNeedle(true);
-  S.motor = true;
+  try {
+    await ensureAudio();
+    await loadIntoPlayer(cur);
+    await waitArm();
+    thump();
+    setNeedle(true);
+    S.motor = true;
+  } finally { S.swapping = false; }
   updatePlayIcon();
 }
 function waitArm() { return new Promise((res) => { const check = () => (armSettled() ? res() : requestAnimationFrame(check)); check(); }); }
@@ -846,16 +853,17 @@ async function select(i, userAction) {
   if (audioReady) { await audioReady; await loadIntoPlayer(i); } else await renderTrack(ACTS[i].track);
   recordEl.style.transform = '';
   await wait(reduced ? 0 : 560);
-  S.swapping = false;
   if (wasPlaying || userAction) {
     S.started = true; dropBtn.classList.add('gone');
     S.armTarget = 'play';
     await waitArm();
     thump(); setNeedle(true); S.motor = true;
   }
+  S.swapping = false; // only once the needle is down, so a quick second pick can't cut in
   updatePlayIcon();
 }
 function togglePlay(force) {
+  if (S.swapping) return;
   if (!S.started) { start(); return; }
   S.motor = force === true ? true : !S.motor;
   if (S.motor && !S.needleDown) { S.armTarget = 'play'; waitArm().then(() => { thump(); setNeedle(true); }); }

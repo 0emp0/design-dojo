@@ -300,6 +300,32 @@
     .hero-side .btn { width: 100%; justify-content: center; }
     .meta dl { grid-template-columns: 1fr 1fr; }
   }
+  @media (max-width: 900px) and (max-height: 720px) and (orientation: portrait) {
+    .drag-hint { top: 34%; }
+    .hero { min-height: 540px; }
+    .hero-copy { gap: 14px; }
+    .hero-copy .small { margin-bottom: 12px; }
+    .hero h1 { font-size: clamp(40px, 12vw, 52px); }
+  }
+  /* a phone on its side */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .nav { padding-top: 12px; padding-bottom: 12px; }
+    .hero { min-height: 300px; }
+    .hero-copy { grid-template-columns: minmax(0, 1fr) auto; bottom: 20px; gap: 20px; }
+    .hero-copy .small { margin-bottom: 10px; }
+    .hero h1 { font-size: clamp(34px, 14vh, 56px); }
+    .hero-side { align-items: flex-end; text-align: right; gap: 8px; }
+    .hero-side .price { font-size: 24px; }
+    .drag-hint { top: 30%; }
+    .window { aspect-ratio: auto; height: 76svh; }
+    .tour-title { order: 0; flex-basis: auto; }
+    .plan { width: 130px; padding: 8px; }
+    .plan svg { height: 70px; }
+  }
+  @media (hover: none) {
+    .nav.paper { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(239, 234, 226, .96); }
+    .rooms, .plan { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(20, 18, 16, .78); }
+  }
   @media (prefers-reduced-motion: reduce) { .hs.feat > i::after { animation: none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -359,7 +385,7 @@
   <section class="homes" id="homes">
     <div class="homes-head">
       <h2>Four homes<br><em>this season</em></h2>
-      <p>Hover a home to look around the first room. Click it to walk through every room, with the floor plan beside you.</p>
+      <p>Look around the first room of each home, then open it to walk through every room, with the floor plan beside you.</p>
     </div>
     <div id="home-list"></div>
   </section>
@@ -473,7 +499,7 @@ const HOMES = [
     facts: [['Bedrooms', '1'], ['Interior', '96 m²'], ['Land', '4.2 ha'], ['Energy', 'A']],
     rooms: [
       { id: 'glasshouse', name: 'The glass room', start: 0.44, plan: { x: 0, y: 0, w: 12, h: 8, glass: ['n', 'e', 'w'] }, cal: [0.42, 270],
-        feats: [[0.42, 0.47, 'The view', 'Across the plateau to the far side of the gorge. The glass faces south, east and west.'], [0.16, 0.56, 'Sleeping area', 'Two beds turned towards the morning sun.'], [0.81, 0.57, 'The table', 'Seats six, beside the kitchen.'], [0.955, 0.52, 'Cast-iron stove', 'Its flue runs straight up through the roof.']], doors: [] },
+        feats: [[0.42, 0.47, 'The view', 'Across the plateau to the far side of the gorge. The glass faces north, east and west.'], [0.16, 0.56, 'Sleeping area', 'Two beds turned towards the morning sun.'], [0.81, 0.57, 'The table', 'Seats six, beside the kitchen.'], [0.955, 0.52, 'Cast-iron stove', 'Its flue runs straight up through the roof.']], doors: [] },
     ],
   },
   {
@@ -738,6 +764,9 @@ const tourMoved = dragLook(tourDrag, tourView, () => document.getElementById('to
 tourDrag.addEventListener('pointerdown', () => hsLayer.querySelectorAll('.feat.open').forEach((x) => x.classList.remove('open')));
 tourDrag.addEventListener('wheel', (e) => { e.preventDefault(); tourView.fov = clamp(tourView.fov + e.deltaY * 0.03, 38, 88); }, { passive: false });
 
+let opening = null, closing = false;
+const fillTour = () => { if (touring && tourFull && tourRect) Object.assign(tourRect, { left: 0, top: 0, width: innerWidth, height: innerHeight }); };
+addEventListener('resize', fillTour);
 function openTour(id, fromView) {
   if (touring) return;
   const h = HOME[id]; tourHome = h; touring = true;
@@ -759,7 +788,7 @@ function openTour(id, fromView) {
   tourRect = { left: r0.left, top: r0.top, width: r0.width, height: r0.height };
   document.body.classList.add('touring'); lenis?.stop(); setCursor(null);
   busy++;
-  gsap.to(tourRect, { left: 0, top: 0, width: innerWidth, height: innerHeight, duration: reduced ? 0.01 : 1.1, ease: 'expo.inOut', onComplete: () => { tourFull = true; busy--; } });
+  opening = gsap.to(tourRect, { left: 0, top: 0, width: innerWidth, height: innerHeight, duration: reduced ? 0.01 : 1.1, ease: 'expo.inOut', onComplete: () => { opening = null; tourFull = true; busy--; fillTour(); } });
   gsap.to(tourView, { fov: innerWidth < innerHeight ? 82 : 72, duration: 1.1, ease: 'expo.inOut' });
   tourEl.classList.add('on');
   document.getElementById('tour-hint').classList.remove('gone');
@@ -767,7 +796,14 @@ function openTour(id, fromView) {
   setTimeout(() => document.getElementById('tour-hint').classList.add('gone'), 6000);
 }
 function closeTour() {
-  if (!touring) return;
+  if (!touring || closing) return;
+  closing = true;
+  if (opening) { opening.kill(); opening = null; busy--; } // closed again before it had finished opening
+  gsap.killTweensOf(tourView);
+  if (moving) { // closed halfway through a door: drop the walk and stay in the room you were leaving
+    const U = tourView.mat.uniforms; walkNo++; moving = false; busy--;
+    gsap.killTweensOf([U.mixT, U.bias]); U.mixT.value = 0; U.bias.value = 0; U.off2.value = 0;
+  }
   closePanels();
   tourFull = false;
   // shrink back into the window it came from, which now shows the room you were last in
@@ -777,7 +813,7 @@ function closeTour() {
   tourEl.classList.remove('on'); hsLayer.innerHTML = '';
   busy++;
   gsap.to(tourRect, { left: target.left, top: target.top, width: target.width, height: target.height, duration: reduced ? 0.01 : 0.9, ease: 'expo.inOut', onComplete: () => {
-    touring = false; tourRect = null; document.body.classList.remove('touring'); lenis?.start(); busy--; freeTextures();
+    touring = closing = false; tourRect = null; document.body.classList.remove('touring'); lenis?.start(); busy--; freeTextures();
   } });
   if (back) { gsap.to(tourView, { fov: back.fov, duration: 0.9, ease: 'expo.inOut' }); back.lon = tourView.lon; back.lat = tourView.lat; back.vLon = back.vLat = 0; }
 }
@@ -817,8 +853,9 @@ function setRoom(id, animate = true) {
 }
 // Walking through a door: turn to it and lean in, then dissolve into the next room,
 // already facing away from the door you came through.
+let walkNo = 0; // goes up when a walk is dropped, so its later steps know to stop
 async function walkTo(to, u, v) {
-  if (moving) return; moving = true; busy++;
+  if (moving || closing) return; moving = true; busy++; const me = walkNo;
   const next = roomOf(tourHome, to);
   const back = next.doors.find((d) => d[2] === tourRoom.id);
   const arriveU = back ? (back[0] + 0.5) % 1 : next.start;
@@ -826,7 +863,9 @@ async function walkTo(to, u, v) {
   const targetLon = nearestAngle(tourView.lon, u * TAU);
   hsLayer.querySelectorAll('.hs').forEach((e) => gsap.to(e, { opacity: 0, duration: 0.3 }));
   await gsap.to(tourView, { lon: targetLon, lat: Math.PI / 2 - v * Math.PI - 0.02, fov: 46, duration: reduced ? 0.01 : 0.9, ease: 'power3.inOut' });
-  const t = uploadNow(await texP); // if it wasn't ready, upload now: the zoom has just stopped
+  const got = await texP.catch(() => null); if (me !== walkNo) return;
+  if (!got) { gsap.to(tourView, { fov: innerWidth < innerHeight ? 82 : 72, duration: 0.6 }); setRoom(tourRoom.id); moving = false; busy--; return; } // offline: stay in this room
+  const t = uploadNow(got); // if it wasn't ready, upload now: the zoom has just stopped
   const U = tourView.mat.uniforms;
   // map2 is sampled with an offset so that, where the camera is looking, it shows the arrival view
   const lookU = ((tourView.lon / TAU) % 1 + 1) % 1;
@@ -836,20 +875,25 @@ async function walkTo(to, u, v) {
     .to(U.mixT, { value: 1, duration: reduced ? 0.01 : 0.8, ease: 'power2.inOut' }, 0)
     .to(U.bias, { value: 2.4, duration: 0.4, ease: 'power2.in', yoyo: true, repeat: 1 }, 0)
     .to(tourView, { lat: latTo, duration: 0.8, ease: 'power2.inOut' }, 0);
+  if (me !== walkNo) return;
   // swap: same picture, now on the main map with no offset
   tourView.lon = arriveU * TAU; U.map.value = t; U.wb.value.copy(U.wb2.value); U.mixT.value = 0; U.off2.value = 0; U.bias.value = 0;
   setRoom(to);
   await gsap.to(tourView, { fov: innerWidth < innerHeight ? 82 : 72, duration: 0.9, ease: 'power3.out' });
+  if (me !== walkNo) return;
   moving = false; busy--;
 }
 async function goRoom(id) { // from the room tabs or the plan: a straight dissolve
-  if (moving || id === tourRoom.id) return; moving = true; busy++;
+  if (moving || closing || id === tourRoom.id) return; moving = true; busy++; const me = walkNo;
   const next = roomOf(tourHome, id), U = tourView.mat.uniforms;
-  const t = uploadNow(await tex(id, bigSize).catch(() => tex(id, '2k')));
+  const got = await tex(id, bigSize).catch(() => tex(id, '2k')).catch(() => null); if (me !== walkNo) return;
+  if (!got) { moving = false; busy--; return; }
+  const t = uploadNow(got);
   const lookU = ((tourView.lon / TAU) % 1 + 1) % 1;
   U.map2.value = t; U.off2.value = next.start - lookU; U.wb2.value.set(...wbOf(id));
   hsLayer.querySelectorAll('.hs').forEach((e) => gsap.to(e, { opacity: 0, duration: 0.3 }));
   await gsap.timeline().to(U.mixT, { value: 1, duration: 0.8, ease: 'power2.inOut' }, 0).to(U.bias, { value: 2, duration: 0.4, yoyo: true, repeat: 1, ease: 'power2.in' }, 0);
+  if (me !== walkNo) return;
   tourView.lon = next.start * TAU; U.map.value = t; U.wb.value.copy(U.wb2.value); U.mixT.value = 0; U.off2.value = 0; U.bias.value = 0;
   setRoom(id); moving = false; busy--;
 }
@@ -956,7 +1000,8 @@ document.getElementById('valuation').addEventListener('submit', (e) => {
   const a = document.getElementById('v-address'), m = document.getElementById('v-email');
   if (!a.value.trim()) { a.focus(); return; }
   if (!m.value || !m.checkValidity()) { m.focus(); return; }
-  e.target.innerHTML = `<p class="done">Thank you. We'd write to ${m.value} within a day to arrange a visit to ${a.value.trim()}. This is a demo, so nothing was sent.</p>`;
+  const p = Object.assign(document.createElement('p'), { className: 'done', textContent: `Thank you. We'd write to ${m.value} within a day to arrange a visit to ${a.value.trim()}. This is a demo, so nothing was sent.` });
+  e.target.replaceChildren(p);
 });
 
 /* ================= loop ================= */
@@ -965,16 +1010,34 @@ window.__long = [];
 try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
 const fpsEl = params.has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fps' }) : null;
 const vec = new THREE.Vector3(), fwd = new THREE.Vector3();
-function resize() { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); }
+/* ================= quality governor =================
+   Watches real frame times and moves between quality levels (lowest first). It steps down within about a
+   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
+   Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
+function governor(levels, start, apply) {
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  return { get level() { return levels[i]; }, tick(ms) {
+    if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
+    if (off || ms > 150) return;
+    if (skip > 0) { skip--; return; }
+    sum += ms; if (++n < 40) return;
+    const avg = sum / n; n = 0; sum = 0;
+    if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
+    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    else if (avg < 12.5 && i < cap) go(i + 1);
+  } };
+}
+const LEVELS = [0.75, 1, 1.25, 1.5, 1.75, 2].filter((l) => l <= dprMax || l <= 1);
+const gov = governor(LEVELS, LEVELS.length - 1, (l) => { dpr = l; resize(); });
+function resize() { renderer.setPixelRatio(dpr); renderer.setSize(innerWidth, innerHeight, false); if (!touring) hero.fov = innerWidth < innerHeight ? 82 : 68; }
 addEventListener('resize', resize);
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now;
   ftAvg = mix(ftAvg, dt * 1000, 0.05);
-  if (++ftN % 90 === 0) {
-    if (ftAvg > 21 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
-    else if (ftAvg < 13 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
-  }
+  if (!busy) gov.tick(raw);
   if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}`;
   // one upload per still frame
   if (uploadQ.length && !busy && now - lastInput > 300 && now - lastUpload > 450 && Math.abs(lenis?.velocity || 0) < 0.3 && !(touring && !tourFull)) {
@@ -1052,7 +1115,7 @@ gsap.from('.acc details', { y: 20, opacity: 0, duration: 1, stagger: 0.07, ease:
 gsap.to('#tile-ghost', { rotate: 45, ease: 'none', scrollTrigger: { trigger: '.selling', start: 'top bottom', end: 'bottom top', scrub: true } });
 gsap.fromTo('#band', { backgroundPositionX: '0px' }, { backgroundPositionX: '-288px', ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
 // the clip-path animates the window element; the 3D view reads its rect, so clip the canvas to match
-const clipOf = (el) => { const m = /inset\(([\d.]+)% ([\d.]+)% ([\d.]+)% ([\d.]+)%/.exec(getComputedStyle(el).clipPath || ''); return m ? m.slice(1).map(Number) : [0, 0, 0, 0]; };
+const clipOf = (el) => { const m = /inset\(([^)]*)\)/.exec(getComputedStyle(el).clipPath || ''); if (!m) return [0, 0, 0, 0]; const [t, r = t, b = t, l = r] = m[1].trim().split(/\s+/).map(parseFloat); return [t, r, b, l]; }; // browsers shorten it, e.g. inset(14% 8%)
 for (const v of views.slice(1)) {
   const orig = v.render.bind(v);
   v.render = (r) => { const [t, ri, b, l] = clipOf(v.el); const w = r.width, h = r.height; orig({ left: r.left + w * l / 100, top: r.top + h * t / 100, width: w * (1 - (l + ri) / 100), height: h * (1 - (t + b) / 100), bottom: r.bottom - h * b / 100 }); };

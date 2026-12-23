@@ -284,7 +284,7 @@ Units are millimetres. The dial side faces +z, and the watch's 12 o'clock is +y.
 ### 5.2 Environment, lights and backdrop
 
 - Initial environment: `pmrem.fromScene(new RoomEnvironment(), 0.025)`, `environmentIntensity 0.95`, `environmentRotation (0.55, 0.9, 0)`.
-- Then load the HDRI with `RGBELoader().loadAsync(...)`. On success: set `scene.environment = pmrem.fromEquirectangular(hdr).texture`, dispose the HDR, set `environmentRotation = (+envx ?? 0.5, +envy ?? 0, 0)` and `environmentIntensity = +envi ?? 1`, reading `envx`, `envy` and `envi` from the URL. Swallow errors.
+- Then load the HDRI with `RGBELoader().loadAsync(...)`. Keep the promise: the macro renders (5.9) use the same download. On success: set `scene.environment = pmrem.fromEquirectangular(hdr).texture`, dispose the HDR, set `environmentRotation = (+envx ?? 0.5, +envy ?? 0, 0)` and `environmentIntensity = +envi ?? 1`, reading `envx`, `envy` and `envi` from the URL. Swallow errors.
 - Lights:
   - Key: `DirectionalLight(0xfff0de, 1.6)` at (-40, 50, 60).
   - Rim: `DirectionalLight(0xc9d6ff, 1.1)` at (50, -20, -40).
@@ -548,11 +548,11 @@ fp.rotation.z = atan2(balance - pallet) + (reduced ? 0 : mix(-side, side, eased)
   - The mouse terms are 0 on coarse pointers. `mouse.x`/`mouse.y` are pointer NDC and keep their last value after the pointer leaves.
 - Distance: `fit(w, h, fill) = max(h / (2*tanHalf*fill), w / (2*tanHalf*aspect*fill))`, where `tanHalf = tan(13°)`.
   - `distFront = fit(31, 37, portrait ? 0.72 : 0.74)`.
-  - `distExp = portrait ? fit(42, 120, 0.9) : fit(104, 66, 0.92)`.
+  - `distExp = portrait ? fit(42, 120, 0.9) : fit(104, 66, 0.92) * (low ? 1.3 : 1)`, where `low = !portrait && stage.clientHeight < 520` (a phone on its side).
   - `dist = mix(mix(distFront, distExp, eRot), distFront, b)`.
 - Offset: `viewH = 2*dist*tanHalf`, `viewW = viewH*aspect`.
-  - `shiftFront = portrait ? (0, 0.16*viewH) : (0.17*viewW, 0)`.
-  - `shiftExp = portrait ? (0, 0.08*viewH) : (-0.04*viewW, 0.02*viewH)`.
+  - `shiftFront = portrait ? (0, 0.16*viewH) : low ? (0.24*viewW, -0.03*viewH) : (0.17*viewW, 0)`.
+  - `shiftExp = portrait ? (0, 0.08*viewH) : ((low ? 0.15 : -0.04)*viewW, 0.02*viewH)`.
   - `root.position = mix(mix(shiftFront, shiftExp, eRot), shiftFront, b)`, with z = 0.
   - In landscape the assembled watch sits right of centre, clear of the intro copy. In portrait it sits above centre.
 - Steps: `SEG = { start: 0.3, end: 0.86 }`, `inSteps = p >= 0.3 && p < 0.86`, `idx = min(8, floor((p - 0.3) / (0.56/9)))`, `activeKey = parts[idx].key`.
@@ -582,7 +582,7 @@ for (const g of layers) {
 ### 5.9 Macro renders (four JPEG stills, rendered once while the loader is up)
 
 - A separate `WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })` at 900×1080, pixel ratio 1, AgX, exposure 1.1.
-- Load the same HDRI through its own PMREM. If that fails, use `RoomEnvironment` with sigma 0.03. Materials come from `materials('steel')`.
+- Take the HDRI already downloaded for the main scene (5.2) through its own PMREM. If that fails, use `RoomEnvironment` with sigma 0.03. Materials come from `materials('steel')`.
 - Camera: `PerspectiveCamera(30, 900/1080, 0.1, 200)` with `up = (0,0,1)`.
 - Composer passes: `RenderPass` → `BokehPass(scene, cam, { focus: 10, aperture: 0.006, maxblur: 0.012 })` → `OutputPass`, sized 900×1080.
 - `shoot(scene, from, to, focus, rot)`:
@@ -742,7 +742,14 @@ for (const g of layers) {
   - The scroll cue is hidden.
   - Caption: bottom 24px; `.cap-n` margin 10px; h2 is 32px with an 8px margin; p is 14px.
   - Slots use 2 columns. Name and Email stack. Macro cards are 78vw wide.
-- **3D:** `portrait` is `camera.aspect < 0.85`. It changes the exploded pose, the fit boxes, the screen offsets (above centre instead of right), and the lift direction (+x instead of +y).
+- **≤400px:**
+  - Nav gap 10px, padding 14px 12px. Wordmark 15px with .22em spacing. `.nav-links` gap 6px. Book button padding 8px 11px, finish buttons 7px 8px, neither wraps.
+- **A phone on its side**, `(max-height: 520px) and (orientation: landscape)`: words on the left, watch on the right.
+  - Nav vertical padding 12px.
+  - Intro: bottom 20px, width 50vw; label margin 10px; h1 `clamp(30px, 11.5vh, 48px)` with a 12px margin; row gap 20px; p 13px, line-height 1.45; clock 24px. The scroll cue is hidden.
+  - Caption: bottom 22px, width 33vw; `.cap-n` margin 10px and a 70px track; h2 28px with an 8px margin; p 13px, line-height 1.45; the try line is 13px with an 8px top margin.
+- **Touch**, `(hover: none)`: finish buttons are at least 34px high. The tooltip has no backdrop blur and a background of `rgba(14, 13, 12, .94)`.
+- **3D:** `portrait` is `camera.aspect < 0.85`. It changes the exploded pose, the fit boxes, the screen offsets (above centre instead of right), and the lift direction (+x instead of +y). `low` (landscape, stage under 520px high) moves the watch further right, clear of the text, and places the exploded view 1.3 times further away.
 - **Coarse pointers:** no mouse tilt and no hover picking; touch-and-hold picks instead, and the try line changes.
 
 ## 9. Performance
@@ -751,12 +758,14 @@ for (const g of layers) {
 - Both finishes are rendered once behind the loader (`setLook(other); composer.render(); setLook(first); composer.render();`) to compile their programs. This is a plain `composer.render()`, not `renderer.compile()`, and it runs before `frame()` has positioned the camera, so the camera is still at its default origin.
 - The macro stills are rendered in a throwaway renderer during the loader, then its context is released.
 - Shared textures (Geneva, perlage) are generated once. Per-part sunburst and radial textures are clones.
-- Adaptive pixel ratio: `ftAvg += (dt*1000 - ftAvg) * 0.05`, starting at 16. Every 90 frames:
-  - if `ftAvg > 21` and `dpr > 1`, lower `dpr` by 0.25 (minimum 1);
-  - else if `ftAvg < 12.5` and `dpr < dprMax`, raise it by 0.25 (maximum `dprMax`).
-  - Then call `renderer.setPixelRatio(dpr)` and `resize()`.
+- **Quality governor.** Six levels: pixel ratios .75, 1 and 1.25 with lighter effects, and 1.5, 1.75 and 2 with full effects. Keep those not above `dprMax` (.75 and 1 always). Start at the highest level that is not above the starting ratio (5.1). Lighter effects mean the bloom pass is off and the composer's two render targets use 2 samples instead of 4 (dispose them so they are rebuilt). The page starts with full effects, and a level's effects apply from the first change of level. Each change sets the pixel ratio and calls `resize()`.
+  - Measure the real time between frames. Skip the first 30 frames, any frame over 150 ms, and 12 frames after each change of level. Judge the average of every 40 frames.
+  - Over 20.5 ms: go down one level, and never return to the level that was too slow or to any above it.
+  - Under 12.5 ms (screens faster than 60 Hz): go up one level, unless that level has already been too slow.
+  - Phones locked to 30 fps to save battery: if two steps down in a row each fail to make frames more than 7% shorter, and the average is between 30 and 36 ms, go back to the starting level and stop adjusting.
+  - `?q=N` in the address holds level N (0 is the lowest; higher numbers are capped at the top level) and turns the governor off.
 - Visibility pausing: an `IntersectionObserver` on `.stage` sets `onScreen`. While it is false, `frame()` returns without requesting another frame. When the stage comes back into view, restart with `requestAnimationFrame` and reset `last`.
-- `?fps`: append a fixed div styled `left:10px; bottom:10px; z-index:99; font:12px ui-monospace,monospace; color:#9f9; background:#000b; padding:6px 8px; border-radius:6px`. Each frame it shows `` `${(1000/ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}` `` (two spaces between groups).
+- `?fps`: append a fixed div styled `left:10px; bottom:10px; z-index:99; font:12px ui-monospace,monospace; color:#9f9; background:#000b; padding:6px 8px; border-radius:6px`. Each frame it updates `ftAvg += (dt*1000 - ftAvg) * 0.05` (starting at 16) and shows `` `${(1000/ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}` `` (two spaces between groups).
 - Long tasks: a `PerformanceObserver` for `longtask` (buffered, wrapped in try/catch) pushes `[startTime, duration]` pairs (rounded) to `window.__long`.
 - The loop is one `requestAnimationFrame` chain that ends with `composer.render()`.
 
@@ -796,4 +805,5 @@ for (const g of layers) {
 12. "Finished by hand" shows four rendered macro images with shallow depth of field. On desktop (>760px) the section pins and scrolls horizontally; on ≤760px it is a snap swipe.
 13. The fitting form shows 24 dots (17 filled), finish chips with CHF prices, three strap chips, six Thu–Sat appointment slots and Name/Email fields. A valid submit shows "We'll see you at the bench." with a personalised sentence and the demo notice.
 14. The footer wordmark "I L V A R" spans the full width and rises in letter by letter. The disclaimer and the Poly Haven credit are visible.
-15. `?fps` shows the overlay. On a slow device the dpr drops in 0.25 steps to no lower than 1, and on a fast one it climbs back to `min(devicePixelRatio, 2)`.
+15. `?fps` shows the overlay. On a slow device the dpr steps down to no lower than .75 and does not bounce back; on a fast screen it can climb to `min(devicePixelRatio, 2)`. `?q=0` holds the lowest level.
+16. On a phone held sideways, the intro and captions sit on the left and the watch on the right, without overlapping.

@@ -340,10 +340,10 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
 
 ### Hero renderer, camera, environment
 
-- `WebGLRenderer({ canvas: #wheel, antialias: true, powerPreference: 'high-performance' })`. `dprMax = min(devicePixelRatio, touch ? 2 : 1.75)`, start at `dpr = dprMax`. `AgXToneMapping`, `toneMappingExposure = 1.15`, shadows on, `VSMShadowMap`. `scene.background = 0x0e0a08`.
+- `WebGLRenderer({ canvas: #wheel, antialias: true, powerPreference: 'high-performance' })`. `dprMax = min(devicePixelRatio, touch ? 2 : 1.75)`, start at `dpr = dprMax`; the quality governor (section 9) changes it later. `AgXToneMapping`, `toneMappingExposure = 1.15`, shadows on, `VSMShadowMap`. `scene.background = 0x0e0a08`.
 - Environment: `loadEnv(renderer)` creates a `PMREMGenerator` for that renderer, loads the HDRI with `RGBELoader().loadAsync`, returns `pmrem.fromEquirectangular(hdr).texture` and disposes the source. On failure it returns `pmrem.fromScene(new RoomEnvironment(), 0.04).texture`. It is called separately for each of the three renderers (hero, shelf, shots), so the HDRI is fetched and PMREM-filtered three times. A PMREM texture belongs to one WebGL context and cannot be shared. Hero: `scene.environment = env; scene.environmentIntensity = 0.38; scene.environmentRotation.y = -0.9`.
 - Camera: `PerspectiveCamera(24, 1, 0.1, 60)`, re-laid out on every `ResizeObserver` tick of the hero:
-  - `narrow = width < 860`. `fov = narrow ? 28 : 20`.
+  - `narrow = width < 860 && width < height * 1.3`, so a phone on its side gets the wide framing. `fov = narrow ? 28 : 20`.
   - `dist = narrow ? 8.6 + max(0, 0.75 - w/h)*5 : 9.2`; `camBaseY = dist*0.27`; position `(0, camBaseY, dist)`.
   - View offset: wide `camera.setViewOffset(w, h, -w*0.17, h*0.04, w, h)`, which moves the pot right of centre and slightly up; narrow `camera.setViewOffset(w, h, 0, -h*0.2, w, h)`, which moves the pot down to leave room for the copy above it.
   - Every frame: `camera.position.y = camBaseY + scrollP*1.2`; `lookAt(0, (narrow ? 0.3 : 0.7) + scrollP*0.5, 0)`, where `scrollP` is hero scroll progress (0 to 1). Scrolling away lifts the camera.
@@ -351,7 +351,7 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
 - **Backdrop** (the painted seamless studio background): 1024×640 canvas, `createRadialGradient(470, 250, 10, 520, 300, 620)` with stops `0 #5b4334, 0.35 #3a2a20, 0.7 #1d1510, 1 #0d0a08` (sRGB). A `PlaneGeometry(36, 22.5)` with `MeshBasicMaterial({ map, toneMapped: false })` at `(0.6, 2.2, -9)`.
 - **Kiln glow**: 256² radial gradient `0 rgba(255,140,60,1), 0.4 rgba(255,90,30,.45), 1 rgba(255,60,20,0)`, on a `PlaneGeometry(9, 9)` at `(0, 1, -8.8)`, `MeshBasicMaterial({ transparent: true, opacity: 0, blending: AdditiveBlending, depthWrite: false, toneMapped: false })`.
 - **Lights:**
-  - Key: `DirectionalLight(0xffe2c4, 4.2)` at `(-4.2, 5.4, 3.2)`. Casts shadows: map 2048², shadow camera `left -2.6, right 2.6, top 3.2, bottom -1.2, near 2, far 16`, `radius 6`, `blurSamples 16`, `bias -0.0006`, `normalBias 0.015`.
+  - Key: `DirectionalLight(0xffe2c4, 4.2)` at `(-4.2, 5.4, 3.2)`. Casts shadows: map 2048², shadow camera `left -2.6, right 2.6, top 3.2, bottom -1.2, near 2, far 16`, `radius 6`, `blurSamples 16`, `bias -0.0006`, `normalBias 0.015`. The lower quality levels use a 1024² map and 8 blur samples (section 9).
   - Rim: `DirectionalLight(0xd6e2ff, 3.2)` at `(3.2, 2.6, -3.8)`.
   - Kick: `DirectionalLight(0xffc49a, 0.35)` at `(4.5, 1.2, 2.5)`.
   - Kiln: `PointLight(0xff6a1c, 0, 6, 1.6)` at `(0, 0.9, 0.4)`; intensity 0 except while firing.
@@ -362,7 +362,7 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
   - Contact shadow: 256² radial gradient `0 rgba(0,0,0,.85), 0.55 rgba(0,0,0,.55), 1 rgba(0,0,0,0)` on a flat `PlaneGeometry(1, 1)` at `y = 0.002`, transparent, `depthWrite: false`; scaled to `R[0]*2.5` whenever the pot updates.
 - **The pot**: `Pot(5)` (160 segments), starting from `preset('lump')`, casting and receiving shadows. Wet clay material: `MeshPhysicalMaterial({ map: wetClayMap, roughness: 0.5, metalness: 0, normalMap: grainNormal, normalScale: (0.3, 0.3), clearcoat: 1, clearcoatRoughness: 0.09, sheen: 0.5, sheenColor: 0xb07a5c, sheenRoughness: 0.45, aoMap: ao, envMapIntensity: 1.6, emissive: black })`.
 - **Rib** (boxwood tool): `Shape` ellipse `absellipse(0, 0, 0.12, 0.25)` with a hole `absellipse(0.02, 0.1, 0.032, 0.046, 0, 2π, true)`, `ExtrudeGeometry({ depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 40 })`, `MeshPhysicalMaterial({ color: 0xc89463, roughness: 0.45, clearcoat: 0.6, clearcoatRoughness: 0.3 })`, casts shadows, starts invisible, added to the scene (not the spin group).
-- **Bloom** (only while firing): `EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }))` with `RenderPass`, `UnrealBloomPass(new Vector2(1, 1), 0.9, 0.6, 0.82)` and `OutputPass`. Render through the composer only while `firing`; otherwise call `renderer.render` directly.
+- **Bloom** (only while firing): `EffectComposer(renderer, new WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 }))` with `RenderPass`, `UnrealBloomPass(new Vector2(1, 1), 0.9, 0.6, 0.82)` and `OutputPass`. The lower quality levels set `samples` to 0. Render through the composer only while `firing`; otherwise call `renderer.render` directly.
 
 ### Shelf scene (second renderer on `#shelf-canvas`)
 
@@ -453,7 +453,7 @@ So v bands are: 0–0.085 base, 0.1–0.7 outer wall (foot to rim), 0.705–0.74
 
 ### Hint placement
 
-When the intro sets `ready`, and on every window resize after that: project the point `right*(radiusAt(0.7) + 0.35) + (0, 0.7, 0)` with the hero camera; set the hint's `left = (x*0.5 + 0.5)*heroWidth + 14` px (capped at `heroWidth - 200`) and `bottom = (y*0.5 + 0.5)*heroHeight` px. At 860px and below, CSS overrides this with `left: 50% !important; bottom: 86px !important; transform: translateX(-50%)`.
+When the intro sets `ready`, and on every window resize after that: project the point `right*(radiusAt(0.7) + 0.35) + (0, 0.7, 0)` with the hero camera; set the hint's `left = (x*0.5 + 0.5)*heroWidth + 14` px (capped at `heroWidth - 200`) and `bottom = (y*0.5 + 0.5)*heroHeight` px. At 860px and below, CSS overrides this with `left: 50% !important; bottom: 86px !important; transform: translateX(-50%)`. On a phone on its side the hint is hidden.
 
 ### Classes list
 
@@ -527,19 +527,29 @@ When the intro sets `ready`, and on every window resize after that: project the 
   - Nav text links are hidden; only the wordmark and "Book a wheel" remain.
   - Hero copy moves to the top: `top: 96px; bottom: auto; right: var(--gutter); max-width: none`. h1 becomes `clamp(46px, 12.5vw, 80px)`; lead 15px, `max-width: 21rem`.
   - The tag and scroll cue are hidden.
-  - Control bar spans the width: `left: 10px; right: 10px; bottom: max(14px, env(safe-area-inset-bottom))`, `justify-content: space-between; gap: 0; padding: 5px`. `.seg` gets `padding: 0 3px; gap: 0`. Shape buttons are 32px with 18px icons; swatches 20px with `margin: 0 2px`. Fire is `padding: 0 12px; height: 36px; margin-left: 2px`, and its " it" is hidden.
+  - Control bar spans the width: `left: 10px; right: 10px; bottom: max(14px, env(safe-area-inset-bottom))`, `justify-content: space-between; gap: 0; padding: 5px`. `.seg` gets `padding: 0 3px; gap: 0`. Shape buttons are 32px with 18px icons; swatches 20px with `margin: 0 2px` and an invisible `::before` at `inset: -9px -2px` that enlarges the touch area. Fire is `padding: 0 12px; height: 36px; margin-left: 2px`, and its " it" is hidden.
   - The hint is centred at `bottom: 86px`.
   - Manifesto becomes one column; the label gets `margin-bottom: 26px`. Facts stack as rows: each `.fact` is flex, baseline-aligned, gap 18px, `padding: 18px 0`, with a bottom border; the number is 46px with `min-width: 2.6em`, and the text has no margin.
   - `.sec-top` stacks (column, start-aligned).
   - Class rows become a card grid `96px minmax(0, 1fr) auto` with areas `"thumb title price" "thumb body body"`, `gap: 8px 16px; padding: 20px 0; align-items: start`. `.n` and `.go` are hidden. The `div` holding the h3 takes the title area. `.thumb` shows at 96×110px, radius 6px, `object-fit: contain`, background `radial-gradient(90% 70% at 50% 35%, #3a2c22, #16110d)`. h3 is 28px with no hover shift; `p` is shown at 13.5px in the body area; price is 24px, right-aligned, with `small` margin-top 2px. The floating preview is hidden.
   - Shelf head stacks with gap 0; the stage becomes `max(125svh, 960px)` tall.
   - Booking becomes one column; class options and the name/email fields become one column.
-- **JavaScript at <860px** (measured on the hero and shelf elements): the hero camera uses fov 28, a distance that grows on tall screens, the narrow view offset and look-at height 0.3 (0.2 in layout). The shelf uses two rows of two pots and a shorter plank.
-- **Touch (`hover: none`):** hero pixel-ratio cap 2 instead of 1.75; the shelf tip says "Tap one to turn it."; tapping spins a pot; the rib appears only while dragging.
+- **≤860px wide and ≤720px high, portrait** (small phones): hero `min-height: 540px`; copy `top: 78px`; eyebrow `margin-bottom: 12px`; h1 `clamp(40px, 11.5vw, 56px)`; lead 14px/1.45, `margin-top: 12px`.
+- **≤520px high, landscape** (a phone on its side): words on the left, pot on the right, controls along the bottom.
+  - Hero `min-height: 300px`. Nav vertical padding 12px. Copy `top: 62px; bottom: auto; right: auto; max-width: 46vw`; eyebrow `margin-bottom: 10px`; h1 `clamp(34px, 13.5vh, 58px)`; lead 13.5px/1.45, `max-width: 17rem; margin-top: 12px`.
+  - Control bar `left: auto; right: var(--gutter); bottom: 12px; justify-content: flex-end`. The tag, scroll cue and hint are hidden.
+- **JavaScript at <860px** (measured on the hero and shelf elements; the hero must also be narrower than 1.3 times its height): the hero camera uses fov 28, a distance that grows on tall screens, the narrow view offset and look-at height 0.3 (0.2 in layout). The shelf uses two rows of two pots and a shorter plank.
+- **Touch (`hover: none`):** the control bar has no backdrop blur and a more solid background, `rgba(28, 21, 16, .88)`; hero pixel-ratio cap 2 instead of 1.75; the shelf tip says "Tap one to turn it."; tapping spins a pot; the rib appears only while dragging.
 
 ## 9. Performance
 
-- **Adaptive pixel ratio (hero):** `ftAvg = mix(ftAvg, dt*1000, 0.05)`, with `dt` capped at 50 ms. Every 90 frames once ready: if `ftAvg > 21` ms and `dpr > 1`, lower it by 0.25 (minimum 1); if `ftAvg < 13` ms and `dpr < dprMax`, raise it by 0.25 (maximum `dprMax`). Apply with `setPixelRatio` and re-run the layout.
+- **Quality governor.** Measure real frame times and move between quality levels, lowest first. Each level is a pixel ratio and an effects switch: 0.75, 1 and 1.25 with effects low; 1.5, 1.75 and 2 with effects full. Leave out levels above `dprMax`, but always keep 0.75 and 1. Start at the highest one left. It controls the hero only.
+  - Count frames only once the page is ready and while the hero is visible. Skip the first 30 frames, 12 frames after each change, and any gap over 150 ms. Then average every 40 frames.
+  - Average over 20.5 ms: go down one level, and never return to the level that was too slow, so the picture does not bounce between two levels. Under 12.5 ms: go up one level, if that is still allowed.
+  - Some phones lock to 30 fps to save battery, and a lower level cannot help them. A step down that leaves the average above 93% of what it was counts as useless. After two useless steps in a row, with the average between 30 and 36 ms, go back to the starting level and stop adjusting.
+  - `?q=N` in the URL holds one level for inspection (0 is the lowest; numbers above the top level give the top level).
+  - **Effects full:** the key light's shadow map is 2048² with 16 blur samples, and the composer's targets have 4 samples. **Effects low:** 1024², 8 blur samples and 0 samples. Effects are full when the page opens; the switch takes effect from the first change of level. Dispose of the old shadow maps and targets when this changes, then set the pixel ratio and re-run the layout.
+- `ftAvg = mix(ftAvg, dt*1000, 0.05)`, with `dt` capped at 50 ms, is kept only for the `?fps` overlay.
 - **Shader precompile behind the loader:** once the hero environment loads, add a throwaway mesh using the pot geometry with a small celadon glazed material, scaled 0.01, to the spin group. Call `renderer.compile(scene, camera)` and `composer.render()`, then remove it and dispose its maps and material. The first firing then has no shader-compile hitch.
 - **Idle bakes:** `idle(fn)` = `requestIdleCallback(fn, { timeout: 600 })`, or `setTimeout(fn, 30)` where unsupported. After the intro, once the shot environment and shelf textures are ready, run the jobs one at a time, each followed by `setTimeout(() => idle(next), 60)`. The jobs are the four shelf glaze bakes, then the three class thumbnails. The "yours" shot after firing or a glaze change also runs in `idle`.
 - **Visibility pausing:** the hero loop returns early, after scheduling the next frame, when an IntersectionObserver (`rootMargin: '80px'`) says the hero is off-screen. The shelf has its own `requestAnimationFrame` loop that only works while its stage is visible (`rootMargin: '120px'`) and only calls `render` when something moved (parallax still easing, hover easing, pot turning) or the scene is marked dirty (resize, scroll, pointer, texture or material swap).
@@ -559,7 +569,7 @@ When the intro sets `ready`, and on every window resize after that: project the 
 
 1. The loader shows "Barro" rising into a mask, a 1px bar and a counter that reaches 100, then wipes upward, and the hero copy slides up line by line.
 2. During the intro the lump of clay visibly morphs into the cylinder preset while spinning at about 3.6 rad/s on a wheel head with slip arcs and a grey metal rim, inside a dark splash pan.
-3. On a wide screen the pot sits right of centre, with the copy bottom-left, the status tag above right, the control bar bottom-right and a brown light pool behind the wheel. At 860px and below the copy is at the top, the pot is lower and the bar spans the width.
+3. On a wide screen the pot sits right of centre, with the copy bottom-left, the status tag above right, the control bar bottom-right and a brown light pool behind the wheel. At 860px and below, in portrait, the copy is at the top, the pot is lower and the bar spans the width. On a phone on its side the copy is on the left, the pot on the right and the bar at the bottom right.
 4. The wet clay is visibly glossy (clearcoat highlights) with irregular horizontal throwing ridges in the geometry, visible in silhouette, and pale slip streaks that show the rotation.
 5. Hovering near the clay with a mouse shows a wooden rib with a hole; dragging sideways pulls the wall in or out locally; dragging near the rim changes the height (0.45–2.15) and flares or narrows the lip. All shape buttons un-press on the first drag.
 6. Clicking a shape button morphs the pot to that preset within about a second.
@@ -571,4 +581,4 @@ When the intro sets `ready`, and on every window resize after that: project the 
 12. The shelf shows four glazed pots on an oak plank with metal brackets in front of a plaster wall with soft shadows. Hovering a pot turns and lifts it and reveals "Add to bag", and the camera parallaxes with the pointer and scroll. On narrow screens there are two planks of two pots.
 13. The manifesto words brighten from .14 to full opacity as you scroll; the fact counters run up to 1,260, 6 and 14.
 14. The booking form computes €48 × people (1–6) for the selected class, lists 10 upcoming days with no Mondays, validates name and email by focusing the empty or invalid field, and shows the "See you at<br>the wheel." message with the correct sentence. Nothing is sent.
-15. The footer's giant "Barro" letters rise in a stagger. `?fps` shows the overlay, and the pixel ratio steps down on a slow device.
+15. The footer's giant "Barro" letters rise in a stagger. `?fps` shows the overlay, the pixel ratio steps down on a slow device and does not bounce back, and `?q=0` holds the lowest quality.

@@ -159,22 +159,53 @@
     .hero-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; margin: 0; }
     .hero-foot p { font-size: 14.5px; max-width: 15rem; }
     .stir span { display: none; }
-    .notes { grid-template-columns: 1fr; padding-top: 0; }
+    .notes { grid-template-columns: minmax(0, 1fr); padding-top: 0; }
     .notes .rail { grid-column: 1; }
     .tier { min-height: 0; padding: 26vh 0 8vh; }
     .tier-inner { padding: 22px; border-radius: 6px; background: rgba(243, 238, 230, .66); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-    .collection, .compose { grid-template-columns: 1fr; }
+    .collection, .compose { grid-template-columns: minmax(0, 1fr); }
     .collection { padding-top: 12vh; }
     .collection .head { grid-column: 1; flex-direction: column; align-items: start; }
     .perfumes { margin-top: 34vh; padding: 0 18px; border-radius: 6px; background: rgba(243, 238, 230, .7); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
     .compose .card { margin-top: 36vh; }
-    .order { grid-template-columns: 1fr; }
+    .order { grid-template-columns: minmax(0, 1fr); }
+    .namefield input, .order input { width: 100%; min-width: 0; }
+    .chip { padding-top: 11px; padding-bottom: 11px; }
   }
   @media (max-width: 520px) {
     .nav { padding: 16px; }
     .wordmark { font-size: 16px; letter-spacing: .3em; }
     .bag { padding: 7px 14px; font-size: 13px; }
   }
+  @media (max-width: 400px) {
+    .chip { padding: 10px 12px 10px 10px; font-size: 13.5px; }
+    .perfume .price { font-size: 20px; }
+    .toast { white-space: normal; width: max-content; max-width: calc(100vw - 32px); text-align: center; }
+  }
+  /* a phone on its side: words on the left, bottle on the right */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .nav { padding-top: 12px; padding-bottom: 12px; }
+    .hero { padding: 62px var(--gutter) 18px; justify-content: flex-start; }
+    .hero .label { margin-bottom: 10px; }
+    .hero h1 { font-size: clamp(36px, 16.5vh, 66px); }
+    .hero-foot { position: static; margin-top: 14px; }
+    .hero-foot p { font-size: 13.5px; line-height: 1.45; max-width: 22rem; }
+    .stir { display: none; }
+    .notes, .collection, .compose { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .notes .rail { grid-column: 2; }
+    .tier { min-height: 100svh; padding: 8vh 0; }
+    .tier h2 { font-size: 38px; margin-bottom: 12px; }
+    .tier p { font-size: 14px; margin-bottom: 16px; }
+    .note-words { font-size: 24px; }
+    .collection .head { grid-column: 1 / 3; }
+    .collection h2, .compose h2 { font-size: 46px; }
+    .perfumes, .compose .card { margin-top: 0; }
+  }
+  @media (hover: none) {
+    .frost, .tier-inner, .perfumes { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+    .frost { background: rgba(243, 238, 230, .86) !important; }
+  }
+  @media (hover: none) and (max-width: 900px) { .tier-inner, .perfumes { background: rgba(243, 238, 230, .86) !important; } }
   @media (prefers-reduced-motion: reduce) { .stir svg path { animation: none; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
@@ -484,7 +515,7 @@ function makeSim() {
     m = mats.divergence; U(m, 'uV', T.vel.read.texture); pass(m, T.div, tx);
     m = mats.clear; U(m, 'uT', T.pres.read.texture); U(m, 'value', 0.8); pass(m, T.pres.write, tx); T.pres.swap();
     m = mats.pressure; U(m, 'uD', T.div.texture);
-    for (let i = 0; i < 20; i++) { U(m, 'uP', T.pres.read.texture); pass(m, T.pres.write, tx); T.pres.swap(); }
+    for (let i = 0; i < (fx ? 20 : 12); i++) { U(m, 'uP', T.pres.read.texture); pass(m, T.pres.write, tx); T.pres.swap(); }
     m = mats.gradient; U(m, 'uP', T.pres.read.texture); U(m, 'uV', T.vel.read.texture); pass(m, T.vel.write, tx); T.vel.swap();
     m = mats.advect; U(m, 'vTexel', new THREE.Vector2(1 / T.vel.w, 1 / T.vel.h)); U(m, 'dt', dt);
     U(m, 'uV', T.vel.read.texture); U(m, 'uS', T.vel.read.texture); U(m, 'dissipation', 0.25); pass(m, T.vel.write, tx); T.vel.swap();
@@ -622,6 +653,28 @@ window.__long = [];
 try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
 document.addEventListener('visibilitychange', () => { visible = !document.hidden; });
 
+/* ================= quality governor =================
+   Watches real frame times and moves between quality levels (lowest first). It steps down within about a
+   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
+   Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
+function governor(levels, start, apply) {
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  return { get level() { return levels[i]; }, tick(ms) {
+    if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
+    if (off || ms > 150) return;
+    if (skip > 0) { skip--; return; }
+    sum += ms; if (++n < 40) return;
+    const avg = sum / n; n = 0; sum = 0;
+    if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
+    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    else if (avg < 12.5 && i < cap) go(i + 1);
+  } };
+}
+let fx = 1;
+const LEVELS = [{ dpr: 0.75, fx: 0 }, { dpr: 1, fx: 0 }, { dpr: 1.25, fx: 0 }, { dpr: 1.5, fx: 1 }, { dpr: 1.75, fx: 1 }, { dpr: 2, fx: 1 }].filter((l) => l.dpr <= dprMax || l.dpr <= 1);
+const gov = governor(LEVELS, Math.max(0, LEVELS.findLastIndex((l) => l.dpr <= dpr)), (l) => { dpr = l.dpr; fx = l.fx; renderer.transmissionResolutionScale = fx ? 1 : 0.5; resize(); });
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
@@ -631,12 +684,9 @@ function resize() {
 function frame(now) {
   requestAnimationFrame(frame);
   if (!visible) return;
-  const dt = Math.min(0.033, (now - last) / 1000); last = now;
+  const raw = now - last, dt = Math.min(0.033, raw / 1000); last = now;
   ftAvg = mix(ftAvg, dt * 1000, 0.05);
-  if (++ftN % 90 === 0) {
-    if (ftAvg > 21 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
-    else if (ftAvg < 12.5 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
-  }
+  gov.tick(raw);
   if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}`;
   // ink
   dripT -= dt;
@@ -652,9 +702,9 @@ function frame(now) {
   const bgTex = sim.display(now / 1000);
   bgMat.uniforms.uBg.value = bgTex; liquidMat.uniforms.uBg.value = bgTex;
   // bottle
-  const P = (narrowQ.matches ? POSE.narrow : POSE.wide)[state] || POSE.wide.hero;
-  const k = 1 - Math.exp(-dt * 2.6);
-  for (const key of ['x', 'y', 's', 'ry']) cur[key] = mix(cur[key], P[key], k);
+  const P = (narrowQ.matches && innerHeight > innerWidth ? POSE.narrow : POSE.wide)[state] || POSE.wide.hero;
+  const k = 1 - Math.exp(-dt * 2.6), tight = P === POSE.narrow.hero && innerHeight < 700 ? { ...P, y: -0.46, s: 0.6 } : P; // short phones: keep the bottle below the headline
+  for (const key of ['x', 'y', 's', 'ry']) cur[key] = mix(cur[key], tight[key], k);
   const [hw, hh] = halfView(), t = now / 1000;
   bottle.position.set(cur.x * hw, cur.y * hh - BH * 0.55 * cur.s + Math.sin(t * 0.8) * 0.06, 0);
   bottle.scale.setScalar(cur.s);

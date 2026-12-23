@@ -237,7 +237,7 @@ Helpers: `hexRgb(h)` returns `[r, g, b]` in 0–1 straight from the hex (no line
      ```
   3. **Divergence**: `.5 * (R - L + T - B)` (R and L read `.x`, T and B read `.y`). At the borders, reflect: if `vL.x < 0` then `L = -C.x`; if `vR.x > 1` then `R = -C.x`; if `vT.y > 1` then `T = -C.y`; if `vB.y < 0` then `B = -C.y`.
   4. **Clear pressure**: `pressure *= 0.8`.
-  5. **Pressure (Jacobi)**, **20 iterations**: `(L + R + B + T - div) * .25`.
+  5. **Pressure (Jacobi)**, **20 iterations** (12 at the lower quality levels, section 11): `(L + R + B + T - div) * .25`.
   6. **Gradient subtract**: `v - vec2(R - L, T - B)` from pressure, with no 0.5 factor.
   7. **Advect velocity**, dissipation **0.25**.
   8. **Advect dye**, dissipation **0.3**, using the advected velocity from step 7.
@@ -361,7 +361,7 @@ gl_FragColor = vec4(pow(max(col, 0.), vec3(2.2)), 1.);
 
 ### Poses and per-frame motion
 
-`x` and `y` are fractions of the half-view at z = 0, `s` is scale and `ry` is yaw in radians. Use the narrow table when `matchMedia('(max-width: 900px)')` matches.
+`x` and `y` are fractions of the half-view at z = 0, `s` is scale and `ry` is yaw in radians. Use the narrow table when `matchMedia('(max-width: 900px)')` matches and the window is taller than it is wide; otherwise use the wide one. In the narrow hero, when `innerHeight < 700`, use `y: -0.46` and `s: 0.6` instead, so the bottle stays below the headline.
 
 ```js
 const POSE = {
@@ -431,14 +431,19 @@ const POSE = {
 
 ## 10. Responsive behaviour
 
-- **≤ 900px** (CSS media query and the JS `narrowQ`):
+- **≤ 900px** (CSS media query and the JS `narrowQ`; the bottle's narrow poses also need a window taller than wide). Single columns are `minmax(0, 1fr)`:
   - Nav text links are hidden; only the bag pill stays.
   - Hero: `justify-content: flex-start`, padding-top 104px, h1 `clamp(48px, 13.5vw, 84px)`.
   - `.hero-foot` is absolutely positioned at `left/right: var(--gutter)`, `bottom: 26px`, margin 0. Its p is 14.5px with max-width 15rem. The "Move to stir" text is hidden; the icon stays.
   - Notes: one column, padding-top 0. Tiers have `min-height: 0` and padding `26vh 0 8vh`. `.tier-inner` becomes a frosted panel: padding 22px, radius 6px, `rgba(243, 238, 230, .66)`, `blur(16px)`.
-  - Collection and compose: one column. Collection padding-top 12vh; `.head` stacks as a column aligned to the start. `.perfumes` gets margin-top 34vh, padding `0 18px`, radius 6px, `rgba(243, 238, 230, .7)` and `blur(16px)`. The compose card gets margin-top 36vh, so the bottle shows above it. The order form is one column.
+  - Collection and compose: one column. Collection padding-top 12vh; `.head` stacks as a column aligned to the start. `.perfumes` gets margin-top 34vh, padding `0 18px`, radius 6px, `rgba(243, 238, 230, .7)` and `blur(16px)`. The compose card gets margin-top 36vh, so the bottle shows above it. The order form is one column. The name and email inputs are full width with `min-width: 0`, and chips have 11px vertical padding.
   - The bottle uses the narrow pose table (section 7): smaller and roughly centred. It sits above the frosted panels in the notes, collection and compose sections, which is why those panels have large top margins or padding.
 - **≤ 520px:** nav padding 16px; wordmark 16px with letter-spacing .3em; bag padding 7px 14px at 13px.
+- **≤ 400px:** chips have padding `10px 12px 10px 10px` at 13.5px; perfume prices are 20px. The toast may wrap: `white-space: normal`, `width: max-content`, max-width `calc(100vw - 32px)`, centred text.
+- **A phone on its side**, `(max-height: 520px) and (orientation: landscape)`: words on the left, bottle on the right in the hero.
+  - Nav vertical padding 12px. Hero: padding `62px var(--gutter) 18px`, `justify-content: flex-start`, label margin 10px, h1 `clamp(36px, 16.5vh, 66px)`. `.hero-foot` is static with a 14px top margin; its p is 13.5px, line-height 1.45, max-width 22rem. `.stir` is hidden.
+  - Notes, collection and compose go back to two equal columns, with the rail in column 2 and the collection head across both. Tiers have `min-height: 100svh` and padding 8vh 0; tier h2 38px with a 12px margin, p 14px with 16px, note words 24px. Collection and compose h2 46px. The perfume list and the compose card have no top margin.
+- **Touch**, `(hover: none)`: no backdrop blur. `.frost`, `.tier-inner` and `.perfumes` get the solid background `rgba(243, 238, 230, .86)`. Apply this to `.tier-inner` and `.perfumes` only where they are panels (≤ 900px); on wider touch screens they have no panel.
 - **JS width checks:**
   - Dye resolution is 384 below 700 px wide and 640 otherwise. It is read only when the targets are created or recreated.
   - Random drip x uses 0.08–0.92 above 900 px and 0.1–0.9 otherwise.
@@ -446,13 +451,17 @@ const POSE = {
 ## 11. Performance
 
 - **Pixel ratio:** `dprMax = min(devicePixelRatio, 2)`, starting at `min(dprMax, 1.5)`.
-  - Smooth frame time as `ftAvg = mix(ftAvg, dt_ms, 0.05)`, starting at 16. `dt` is clamped to 0.033 s.
-  - Every 90 frames: if `ftAvg > 21` and dpr > 1, lower dpr by 0.25 (floor 1); else if `ftAvg < 12.5` and dpr < dprMax, raise it by 0.25 (ceiling dprMax).
-  - After either change call `resize()`. It sets the pixel ratio and size (`setSize(w, h, false)`), the camera aspect and the liquid's `res`. It does not rebuild the simulation; the full resize listener does both.
+- **Quality governor.** Six levels: pixel ratios .75, 1 and 1.25 with lighter effects, and 1.5, 1.75 and 2 with full effects. Keep those not above `dprMax` (.75 and 1 always). Start at the highest level that is not above the starting ratio. Lighter effects mean 12 pressure iterations instead of 20 and `renderer.transmissionResolutionScale = 0.5` instead of 1. The page starts with full effects, and a level's effects apply from the first change of level.
+  - Measure the real time between frames. Skip the first 30 frames, any frame over 150 ms, and 12 frames after each change of level. Judge the average of every 40 frames.
+  - Over 20.5 ms: go down one level, and never return to the level that was too slow or to any above it.
+  - Under 12.5 ms (screens faster than 60 Hz): go up one level, unless that level has already been too slow.
+  - Phones locked to 30 fps to save battery: if two steps down in a row each fail to make frames more than 7% shorter, and the average is between 30 and 36 ms, go back to the starting level and stop adjusting.
+  - `?q=N` in the address holds level N (0 is the lowest; higher numbers are capped at the top level) and turns the governor off.
+  - After each change call `resize()`. It sets the pixel ratio and size (`setSize(w, h, false)`), the camera aspect and the liquid's `res`. It does not rebuild the simulation; the full resize listener does both.
 - **Precompile behind the loader:** run one `sim.step(0.016)` and `sim.display(0)`, assign the texture to both shaders, call `renderer.compile(scene, camera)` and render one frame to the screen.
 - **Pause:** when `document.hidden`, the loop keeps requesting frames but skips all work.
 - **WebGL2 fallback:** `html.fallback` hides the canvas. The body background becomes `radial-gradient(60% 50% at 70% 40%, #f0d2d8, transparent 70%), radial-gradient(50% 40% at 85% 75%, #e4dccb, transparent 70%), var(--paper)`. The render loop never starts, so there is no ink and no bottle. All page content and the DOM interactions still work, and `dropNote` returns early.
-- **`?fps` overlay:** if the URL has an `fps` parameter, append a div styled `position:fixed;left:10px;bottom:10px;z-index:99;font:12px ui-monospace,monospace;color:#060;background:#fffc;padding:6px 8px;border-radius:6px`. Each frame its text is `` `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}` `` (two spaces between the parts).
+- **`?fps` overlay:** smooth the frame time as `ftAvg = mix(ftAvg, dt_ms, 0.05)`, starting at 16, with `dt` clamped to 0.033 s. If the URL has an `fps` parameter, append a div styled `position:fixed;left:10px;bottom:10px;z-index:99;font:12px ui-monospace,monospace;color:#060;background:#fffc;padding:6px 8px;border-radius:6px`. Each frame its text is `` `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}` `` (two spaces between the parts).
 - **Long tasks:** a `PerformanceObserver` for `longtask` (buffered, in try/catch) pushes `[round(startTime), round(duration)]` onto `window.__long`.
 
 ## 12. Accessibility and honesty
@@ -488,7 +497,7 @@ const POSE = {
 9. In "Make your own", chips toggle per tier and the h4 shows the pick. The sentence reads "Fresh to start, powdery in the middle, creamy at the end." by default. Typing a name relabels the bottle live (16 characters at most), and the liquid becomes the pale `blendColor` mix.
 10. Submitting a valid email replaces the form with "Three samples of … (…) for …." and the "nothing was ordered" line. An invalid email focuses the field.
 11. In the footer the bottle sinks out of view (y −1.9) and the giant NÉBULE letters rise in.
-12. At 900 px and below, the nav text links are gone, tiers and the perfume list sit on frosted panels, and the bottle uses the narrow poses.
-13. `?fps` shows the overlay, and the dpr steps between 1 and min(devicePixelRatio, 2) in 0.25 steps under load.
+12. At 900 px and below, the nav text links are gone and tiers and the perfume list sit on panels (frosted, or solid on touch screens). In portrait the bottle uses the narrow poses. On a phone held sideways, the hero has its words on the left and the bottle on the right.
+13. `?fps` shows the overlay, and under load the dpr steps down towards .75 and does not bounce back. `?q=0` holds the lowest level.
 14. With WebGL2 unavailable, the canvas is hidden, the pink and beige gradient fallback shows and all DOM interactions still work.
 15. With reduced motion on, there is no smooth scroll, the drips are slower and sparser, and the stir icon is static.

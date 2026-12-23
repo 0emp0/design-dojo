@@ -39,7 +39,7 @@
   #notes circle { fill: #fff; }
   .note { position: absolute; left: 0; top: 0; font: 500 11.5px/1.25 var(--mono); color: #fff; background: rgba(22, 20, 17, .86); padding: 6px 9px; border-radius: 6px; white-space: nowrap; will-change: transform, opacity; }
   .note.dim { background: none; padding: 0 4px; text-shadow: 0 1px 6px rgba(0, 0, 0, .55); font-weight: 600; font-size: 12.5px; }
-  .note small { display: block; color: rgba(255, 255, 255, .62); font-size: 10.5px; margin-top: 2px; }
+  .note small { display: block; color: rgba(255, 255, 255, .62); font-size: 11.5px; margin-top: 2px; }
 
   .visit { position: absolute; top: 18px; right: 20px; z-index: 3; display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 18px; border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 14px; box-shadow: 0 6px 24px rgba(0, 0, 0, .18); transition: transform .4s var(--ease); }
   .visit:hover { transform: translateY(-2px); }
@@ -47,14 +47,14 @@
 
   /* the site board along the bottom: week, programme, money */
   .hud { position: absolute; left: 18px; right: 18px; bottom: 18px; z-index: 3; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 26px; align-items: center; padding: 14px 20px 15px; background: rgba(22, 20, 17, .9); color: #f1ece2; border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .22); }
-  .hud .lbl { display: block; font: 500 10px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(241, 236, 226, .5); margin-bottom: 6px; }
+  .hud .lbl { display: block; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(241, 236, 226, .5); margin-bottom: 6px; }
   .h-wk b { font: 600 34px/0.9 var(--mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
   .h-wk .of { font: 500 13px var(--mono); color: rgba(241, 236, 226, .45); margin-left: 2px; }
   .h-row { display: flex; justify-content: space-between; gap: 12px; font: 500 11.5px/1 var(--mono); color: rgba(241, 236, 226, .72); margin-bottom: 9px; white-space: nowrap; }
   .h-row #h-trade { color: var(--lime); overflow: hidden; text-overflow: ellipsis; }
   .prog { position: relative; height: 32px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
   .segs { position: absolute; left: 0; right: 0; top: 0; height: 14px; display: flex; }
-  .segs span { position: relative; font: 500 10px/1 var(--mono); letter-spacing: .04em; color: rgba(241, 236, 226, .38); white-space: nowrap; overflow: hidden; text-overflow: clip; padding-left: 6px; border-left: 1px solid rgba(241, 236, 226, .18); transition: color .3s; }
+  .segs span { position: relative; font: 500 11px/1 var(--mono); letter-spacing: .04em; color: rgba(241, 236, 226, .38); white-space: nowrap; overflow: hidden; text-overflow: clip; padding-left: 6px; border-left: 1px solid rgba(241, 236, 226, .18); transition: color .3s; }
   .segs span.on { color: #fff; }
   .segs span.tight { color: transparent !important; }
   .track { position: absolute; left: 0; right: 0; bottom: 4px; height: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, rgba(241, 236, 226, .14) 0 1px, transparent 1px calc(100% / 26)), rgba(241, 236, 226, .08); }
@@ -86,7 +86,7 @@
   .entry p { margin: 0 0 14px; max-width: 46ch; color: var(--ink-2); font-size: 16.5px; text-wrap: pretty; }
   .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 24px 0 0; border-top: 1px solid var(--rule); max-width: 520px; }
   .facts div { padding: 12px 12px 0 0; }
-  .facts dt { font: 500 10px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .facts dt { font: 500 11px/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .facts dd { margin: 5px 0 0; font: 600 17px/1.2 var(--sans); font-variation-settings: 'wdth' 100; font-variant-numeric: tabular-nums; }
 
   .hero .in { position: relative; top: auto; padding: clamp(56px, 12vh, 128px) 0 48px; }
@@ -105,7 +105,7 @@
 
   /* pickers: brick, tile, frame colour */
   .pick { margin-top: 26px; max-width: 520px; }
-  .pick-h { display: flex; justify-content: space-between; gap: 10px; font: 500 10.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .pick-h { display: flex; justify-content: space-between; gap: 10px; font: 500 11.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .pick-h output { color: var(--ink); }
   .swatches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 11px; }
   .sw { appearance: none; display: block; width: 100%; border: 1px solid var(--rule); background: rgba(255, 255, 255, .28); padding: 7px 7px 10px; border-radius: 10px; text-align: left; cursor: pointer; transition: border-color .3s, background .3s, transform .4s var(--ease); }
@@ -121,7 +121,7 @@
   .sheet h2 { margin: 14px 0 16px; font: 650 clamp(32px, 2.9vw, 48px)/1 var(--sans); font-variation-settings: 'wdth' 116; letter-spacing: -.025em; text-wrap: balance; }
   .sheet > p { max-width: 46ch; color: var(--ink-2); font-size: 16.5px; }
   .ledger { width: 100%; max-width: 540px; margin-top: 28px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  .ledger th { padding: 0 0 10px; text-align: left; font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1.5px solid var(--ink); }
+  .ledger th { padding: 0 0 10px; text-align: left; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1.5px solid var(--ink); }
   .ledger th:last-child, .ledger td:last-child { text-align: right; }
   .ledger td { padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: 15px; vertical-align: top; }
   .ledger td.w { width: 64px; font: 500 12px/1.9 var(--mono); color: var(--ink-3); }
@@ -140,10 +140,10 @@
   .seg input:focus-visible + label { outline: 2px solid var(--brick); outline-offset: 2px; }
   .guide { display: grid; grid-template-columns: 1fr 1fr; gap: 0; max-width: 540px; margin-top: 18px; border-top: 1px solid var(--rule); }
   .guide div { padding: 12px 12px 0 0; }
-  .guide dt { font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .guide dt { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .guide dd { margin: 5px 0 0; font: 650 22px/1.1 var(--sans); font-variation-settings: 'wdth' 108; font-variant-numeric: tabular-nums; }
   form.book { max-width: 540px; margin-top: 34px; }
-  .flabel { display: block; margin: 20px 0 8px; font: 500 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .flabel { display: block; margin: 20px 0 8px; font: 500 11.5px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
   .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .field { display: block; }
   .field input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid rgba(29, 26, 21, .22); border-radius: 10px; background: rgba(255, 255, 255, .5); font: 400 16px var(--sans); color: var(--ink); }
@@ -179,7 +179,7 @@
   html.fallback #stage { background: linear-gradient(#bcd0dc, #e9dfcf 62%, #8b9a6b 62%, #6d7b52); }
 
   /* ---------- phones and narrow tablets: the house on top, the diary below ---------- */
-  @media (max-width: 899px) {
+  @media (max-width: 599px), (max-width: 899px) and (orientation: portrait) {
     :root { --stage-h: 52svh; }
     #stage { left: 0; width: 100%; z-index: 3; box-shadow: 0 1px 0 rgba(29, 26, 21, .2); }
     main { width: 100%; padding-top: var(--stage-h); border-right: 0; z-index: auto; }
@@ -205,18 +205,18 @@
     .hud { left: 10px; right: 10px; bottom: 10px; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; padding: 10px 12px 11px; border-radius: 12px; }
     .h-wk b { font-size: 26px; }
     .h-wk .lbl, .h-money .lbl, .segs, #h-trade { display: none; }
-    .h-row { margin-bottom: 6px; font-size: 10.5px; }
+    .h-row { margin-bottom: 6px; font-size: 11.5px; }
     .prog { height: 18px; }
     .head { top: -3px; height: 15px; }
     .h-money { min-width: 0; }
     .h-money b { font-size: 16px; }
-    .h-money .of { font-size: 10px; margin-top: 3px; }
-    .note { font-size: 10.5px; padding: 5px 7px; }
+    .h-money .of { font-size: 11px; margin-top: 3px; }
+    .note { font-size: 11.5px; padding: 5px 7px; }
     .sheet { padding: 64px 18px 34px 40px; }
     footer { padding: 54px 18px 34px 40px; }
     .row2 { grid-template-columns: 1fr; }
   }
-  @media (max-width: 899px) and (max-height: 780px) {
+  @media (max-width: 599px) and (max-height: 780px), (max-width: 899px) and (max-height: 780px) and (orientation: portrait) {
     :root { --stage-h: 45svh; }
     .entry .in { padding: 14px 0 16px; }
     .stamp span:nth-child(n+3) { display: none; }
@@ -227,9 +227,37 @@
     .sw { padding: 6px 6px 8px; }
     .sw canvas, .sw .chip { height: 28px; }
     .sw b { font-size: 12.5px; margin-top: 6px; }
-    .sw span { font-size: 10.5px; }
+    .sw span { font-size: 11.5px; }
     .hud { padding: 8px 10px 9px; }
   }
+  /* a phone on its side: diary on the left, house on the right */
+  @media (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
+    :root { --panel: 46vw; --stage-h: 100svh; }
+    .top { height: 48px; padding: 0 14px 0 34px; }
+    .top nav a:not(.m) { display: none; } .top nav a.m { display: inline; white-space: nowrap; }
+    main::before { left: 20px; }
+    .entry { padding-left: 34px; padding-right: 16px; }
+    .entry .in { padding-top: 14px; padding-bottom: 14px; }
+    .entry h2 { font-size: 24px; margin: 6px 0 8px; }
+    .entry p { font-size: 14.5px; line-height: 1.45; }
+    .hero h1 { font-size: 34px; }
+    .cue { display: none; }
+    .sheet { padding: 48px 16px 28px 34px; }
+    footer { padding: 44px 16px 28px 34px; }
+    .visit { display: none; }
+    .hud { left: 10px; right: 10px; bottom: 10px; gap: 12px; padding: 8px 12px 9px; border-radius: 12px; }
+    .h-wk b { font-size: 24px; }
+    .h-wk .lbl, .h-money .lbl, .segs, #h-trade, .h-money .of { display: none; }
+    .h-row { margin-bottom: 6px; font-size: 11px; }
+    .prog { height: 18px; }
+    .head { top: -3px; height: 15px; }
+    .h-money { min-width: 0; }
+    .h-money b { font-size: 15px; }
+    .sw canvas, .sw .chip { height: 26px; }
+    .swatches { gap: 6px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  @media (hover: none) { .prog::before { content: ''; position: absolute; inset: -12px 0; } }
   @media (prefers-reduced-motion: reduce) {
     .cue i::after { animation: none; }
   }
@@ -458,7 +486,7 @@ const params = new URLSearchParams(location.search);
 const forcedW = params.has('w') ? +params.get('w') : null;
 const touch = matchMedia('(hover: none), (pointer: coarse)').matches;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const narrowQ = matchMedia('(max-width: 899px)');
+const narrowQ = matchMedia('(max-width: 599px), (max-width: 899px) and (orientation: portrait)');
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const mix = (a, b, t) => a + (b - a) * t;
 const lin = (a, b, x) => clamp((x - a) / (b - a));
@@ -468,13 +496,17 @@ const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const $ = (id) => document.getElementById(id);
 const PALETTES = {"brick_4":["#965d3f","#8c5b38","#8f6246","#9b593d","#a6793e","#976149","#7e4c2e","#885841","#945b49","#8e5842","#6d4923","#8b613f","#965d44","#9c624a","#8d5945","#955d43","#81553f","#9a634c","#925d4c","#9c604b","#875843","#895f43","#84503c","#894d37","#966049","#9b5c41","#845639","#795338","#98593e","#9a6953","#8d503c","#80442b","#714c32","#9b6640","#9b684b","#975b43","#885a41","#8d5734","#87593a","#8a4a2d"],"grey_roof_tiles":["#605e5b","#5f5b52","#5b5a56","#605e58","#4e4d4a","#575752","#4f4e48","#67655b","#59584c","#4b4945","#63625c","#676358","#737363","#66635b","#5c5b57","#6c695e","#6f6b61","#605e53","#5d5950","#666158","#656159","#595854","#5d5a53","#63615e","#625f5d","#56514a","#646055","#645f53","#5e5b57","#565453","#68685c","#6b655d","#55514c","#6a6655","#68665d","#6c6657","#5c5a52","#6d695d","#605d55","#66635b"],"brick_wall_02":["#45413b","#825e48","#5a473b","#765d4b","#765743","#5d4e41","#735d4e","#8d654b","#88624a","#786455","#936e4f","#635445","#625448","#705849","#5c4d41","#8f6642","#7d5c3f","#75634c","#6c5545","#53514b","#665546","#58483b","#604f42","#52463b","#4c453f","#795642","#685d50","#4d463d","#71624d","#655344","#53463c","#785c46","#796655","#55463c","#7b6c5a","#66554b","#6f5441","#7a5a3c","#71614c","#615144"],"red_brick_03":["#603f37","#67483f","#644139","#634036","#644239","#69453b","#3d3431","#56392f","#4a3531","#61453e","#522e22","#483d39","#5e433d","#492a1d","#603c33","#4c3c37","#653828","#46322c","#594234","#5c423d","#66473c","#5c3c35","#533c32","#61463d","#614a40","#5c3e38","#57423d","#5c423c","#5f483e","#4e3831","#62423b","#5d3d36","#4c413f","#58382f","#5d3d36","#553f32","#53342a","#644139","#3f2b26","#66433a"],"red_brick":["#985a41","#9f5e40","#9e6042","#995a40","#a15f41","#815941","#995b40","#9d5b3e","#9c6348","#945d44","#9d644a","#94654a","#915a43","#a06044","#925c47","#9b6448","#966245","#845a40","#a15b3b","#975f46","#996144","#a3613f","#995c41","#9a6548","#a25e40","#a8633e","#9f5c3e","#955e44","#996045","#97583d","#935a3f","#975e42","#976346","#93563b","#91513a","#8d5a43","#96583f","#905c46","#985b40","#986147"],"clay_roof_tiles_02":["#c16831","#9a5e3b","#8c5032","#9f4e27","#815235","#975230","#af5e2c","#b6683d","#9b5934","#855236","#c46832","#b45c25","#aa4e25","#b66735","#bf6730","#944d25","#874e31","#b25f36","#8c5437","#824f33","#a75024","#8d4d2e","#ae653d","#824d33","#ad6032","#bf662d","#925836","#b75929","#82482d","#884a2b","#be6029","#9b532f","#a25b32","#a4562a","#87502e","#8b5637","#aa552c","#ab5e32","#b95223","#b3683e"],"roof_tiles":["#9f8368","#a98e70","#9b8365","#ab8a69","#a98766","#bba082","#ae8f6f","#9a8970","#a1896b","#b5997c","#907b62","#b49a7b","#b49472","#ab8f6e","#ca9d73","#b08e6d","#b3845d","#bf9774","#ae9272","#967d61","#806f5b","#a18466","#79644f","#be9974","#b28861","#b79c7d","#ce996d","#9e8064","#b0997c","#be9973","#bd9d7c","#bf9972","#87725a","#c49568","#ab8868","#8f7c63","#9c8367","#ab9171","#ac8c6c","#c7a27c"]};
 
+// phones skip the fine relief maps: on a small screen they cost megabytes and cannot be seen
+const LITE = touch && Math.min(innerWidth, innerHeight) < 700;
+const FLAT = { nor_gl: 'data:image/gif;base64,R0lGODlhAQABAPAAAICA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==', arm: 'data:image/gif;base64,R0lGODlhAQABAPAAAP/IAAAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==' };
+const flatMap = (f) => LITE && (f.includes('_nor_gl_') ? FLAT.nor_gl : f.includes('_arm_') ? FLAT.arm : null);
 const PH = 'https://dl.polyhaven.org/file/ph-assets';
-const TEX = (id, kind) => `${PH}/Textures/jpg/1k/${id}/${id}_${kind}_1k.jpg`;
+const TEX = (id, kind) => flatMap(`_${kind}_`) || `${PH}/Textures/jpg/1k/${id}/${id}_${kind}_1k.jpg`;
 const HDRI = (id, res) => `${PH}/HDRIs/hdr/${res}/${id}_${res}.hdr`;
 
 /* ================= the job: dates, stages, money ================= */
 const START = new Date(2026, 0, 5); // Monday 5 January 2026
-const weekDate = (w) => new Date(START.getFullYear(), START.getMonth(), START.getDate() + Math.floor(clamp(w, 0, 25.999)) * 7);
+const weekDate = (w) => new Date(START.getFullYear(), START.getMonth(), START.getDate() + Math.floor(clamp(w, 0, 25.999)) * 7 + (w >= 26 ? 4 : 0)); // keys are handed over on the last Friday
 const fmtDay = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const STAGES = [
   { name: 'Groundworks', w0: 0, w1: 6.0 },
@@ -755,7 +787,7 @@ async function boot() {
   tx.paveN = blankN;
 
   const hdrLoader = new RGBELoader();
-  const dayP = hdrLoader.loadAsync(HDRI('kloppenheim_06_puresky', '2k'), (e) => { if (e.total) setLoad(0.05 + 0.3 * e.loaded / e.total); });
+  const dayP = hdrLoader.loadAsync(HDRI('kloppenheim_06_puresky', LITE ? '1k' : '2k'), (e) => { if (e.total) setLoad(0.05 + 0.3 * e.loaded / e.total); });
   dayP.catch(() => {});
 
   /* ---------- shared GLSL ---------- */
@@ -1652,6 +1684,7 @@ async function boot() {
     const mgr = new THREE.LoadingManager();
     mgr.setURLModifier((url) => {
       const f = url.split('/').pop();
+      if (flatMap(f)) return flatMap(f);
       if (f.endsWith('.bin')) return `${base}/gltf/4k/${id}/${f}`;
       if (f.endsWith('.jpg') || f.endsWith('.png')) return `${base}/jpg/1k/${id}/${f}`;
       return url;
@@ -1672,21 +1705,21 @@ async function boot() {
         b.userData.y = b.position.y; b.visible = false; scene.add(b); props.bags.push(b);
       }
       warm(props.bags[0]);
-      dirtyShadow = true;
+      dirty = dirtyShadow = true;
     }).catch(() => {});
     loadProp('wooden_ladder').then((l) => {
       const box = new THREE.Box3().setFromObject(l), size = box.getSize(new THREE.Vector3());
       const sc = 3.4 / size.y; l.scale.setScalar(sc);
       const g = new THREE.Group(); g.add(l); l.position.y = -box.min.y * sc;
       g.position.set(-2.2, 0, HZ + SCAF_OUT + 0.55); g.rotation.set(-0.2, size.x > size.z ? 0 : Math.PI / 2, 0, 'YXZ');
-      g.visible = false; scene.add(g); props.ladder = g; dirtyShadow = true; warm(g);
+      g.visible = false; scene.add(g); props.ladder = g; dirty = dirtyShadow = true; warm(g);
     }).catch(() => {});
     loadProp('rusted_spade_01').then((s) => {
       const box = new THREE.Box3().setFromObject(s), size = box.getSize(new THREE.Vector3());
       const sc = 1.05 / Math.max(size.x, size.y, size.z); s.scale.setScalar(sc);
       const g = new THREE.Group(); g.add(s);
       g.position.set(7.2, 0.9, -5.2); g.rotation.set(0.35, 0.6, 0.2);
-      g.visible = false; scene.add(g); props.spade = g; dirtyShadow = true; warm(g);
+      g.visible = false; scene.add(g); props.spade = g; dirty = dirtyShadow = true; warm(g);
     }).catch(() => {});
   }
 
@@ -1975,10 +2008,36 @@ async function boot() {
   addEventListener('resize', () => { resize(); measure(); });
   resize();
 
-  let ftAvg = 16, ftN = 0, last = performance.now(), introT = -1;
+/* ================= quality governor =================
+   Watches real frame times and moves between quality levels (lowest first). It steps down within about a
+   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
+   Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
+function governor(levels, start, apply) {
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  return { get level() { return levels[i]; }, tick(ms) {
+    if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
+    if (off || ms > 150) return;
+    if (skip > 0) { skip--; return; }
+    sum += ms; if (++n < 40) return;
+    const avg = sum / n; n = 0; sum = 0;
+    if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
+    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    else if (avg < 12.5 && i < cap) go(i + 1);
+  } };
+}
+  let fx = 1, wasDirty = false, shadowN = 0;
+  const LEVELS = [{ dpr: 0.75, fx: 0 }, { dpr: 1, fx: 0 }, { dpr: 1.25, fx: 0 }, { dpr: 1.5, fx: 1 }, { dpr: 1.75, fx: 1 }, { dpr: 2, fx: 1 }].filter((l) => l.dpr <= dprMax || l.dpr <= 1);
+  const gov = governor(LEVELS, Math.max(0, LEVELS.findLastIndex((l) => l.dpr <= dpr)), (l) => {
+    dpr = l.dpr;
+    if (l.fx !== fx) { fx = l.fx; shadowN = 2; const s = fx ? (touch ? 2048 : 4096) : 1024; sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; dirtyShadow = true; }
+    resize();
+  });
+  let ftAvg = 16, last = performance.now(), introT = -1;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now;
     const w = forcedW ?? weekAt(scrollY);
     weekNow = w;
     if (Math.abs(w - lastW) > 1e-5) { setWeek(w); lastW = w; dirty = true; dirtyShadow = true; updateHud(w); }
@@ -1999,16 +2058,14 @@ async function boot() {
     if (ck !== lastCam) { lastCam = ck; dirty = true; }
 
     ftAvg = mix(ftAvg, dt * 1000, 0.05);
-    if (dirty && ++ftN % 90 === 0) {
-      if (ftAvg > 24 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); }
-      else if (ftAvg < 13 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); }
-    }
+    if (dirty && wasDirty) gov.tick(raw); // only frames that were really drawn say anything about speed
+    wasDirty = dirty;
     if (introT >= 0) { const k = clamp((now - introT) / 2600); const e = 1 - Math.pow(1 - k, 3); ghostMat.dashOffset = ghostLen * (1 - e); dirty = true; if (k >= 1) introT = -1; }
     if (kick > 0) { kick--; dirty = true; }
     if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}  wk ${w.toFixed(2)}`;
     if (!dirty) return;
     dirty = false;
-    if (dirtyShadow) { renderer.shadowMap.needsUpdate = true; dirtyShadow = false; }
+    if (dirtyShadow) { if (fx || ++shadowN % 3 === 0) { renderer.shadowMap.needsUpdate = true; dirtyShadow = false; } else dirty = true; } // slower devices refresh shadows every third frame
     if (dusk > 0.01 && duskReady) composer.render(); else renderer.render(scene, camera);
     drawNotes(w, W, H);
   }

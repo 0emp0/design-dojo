@@ -39,7 +39,7 @@
   .bunting .str { fill: none; stroke: rgba(247, 239, 226, .75); stroke-width: 1.6; }
   .bunting .fl { filter: drop-shadow(0 6px 5px rgba(8, 16, 60, .28)); }
   #gl { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; touch-action: pan-y; }
-  body.holding #gl { cursor: none; touch-action: none; }
+  body.holding #gl { cursor: none; }
   .poster { display: none; }
   header.top { position: absolute; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 18px var(--gut); pointer-events: none; }
   header.top > * { pointer-events: auto; }
@@ -185,6 +185,22 @@
     .row2 { grid-template-columns: 1fr; }
   }
   @media (max-width: 899px) and (max-height: 700px) { .eyebrow { display: none; } .copy h1 { font-size: 38px; } .stepline { margin-top: 10px; } }
+  /* a phone on its side: words and tools on the left, Biscuit on the right */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .stage { min-height: 300px; }
+    .bunting { top: -58px; }
+    header.top { padding-top: 10px; padding-bottom: 10px; }
+    .copy { top: 64px; bottom: auto; right: auto; width: 47vw; }
+    .eyebrow { display: none; }
+    .copy h1 { margin-top: 0; font-size: clamp(30px, 11.5vh, 46px); }
+    .stepline { margin-top: 10px; padding: 6px 14px 6px 6px; font-size: 14px; }
+    .finish { margin-top: 12px; gap: 14px; } .cta { height: 44px; padding: 0 20px; }
+    .props { left: var(--gut); transform: translateY(-100%); gap: 18px; }
+    .prop svg { height: calc(var(--h, 120px) * .55); }
+    .prop span { display: none; }
+    .polaroid { width: 100px; top: 64px; right: 10px; }
+  }
+  @media (hover: none) { .top nav { backdrop-filter: none; -webkit-backdrop-filter: none; } }
   @media (prefers-reduced-motion: reduce) { .prop.next { animation: none; } .cursor.working .tool svg { animation: none; } }
 </style>
 <script type="importmap">
@@ -706,7 +722,9 @@ function createDog(renderer, { strands = 120000, palette }) {
     }
     return best;
   }
-  return { group, fur, U, eyeU, mouthMat, noseMat, bandana, bandU, setParts, reset, step, measure, toRest, parts, groomedTex, rt: () => rtA };
+  // slower devices: fewer, slightly wider hairs. They are stored in random order, so the coat thins evenly
+  const thin = (k) => { geo.instanceCount = Math.round(strands * k); U.uWidth.value = 0.0021 / Math.pow(k, 0.6); };
+  return { thin, group, fur, U, eyeU, mouthMat, noseMat, bandana, bandU, setParts, reset, step, measure, toRest, parts, groomedTex, rt: () => rtA };
 }
 
 return { createDog, FACE, sdf, BOX };
@@ -809,7 +827,7 @@ function boot() {
   window.__long = [];
   try { new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__long.push([Math.round(e.startTime), Math.round(e.duration)]))).observe({ type: 'longtask', buffered: true }); } catch (e) {}
   renderer.setClearColor(0x000000, 0);
-  const dprMax = Math.min(devicePixelRatio || 1, 2); let dpr = Math.min(dprMax, 1.75);
+  const dprMax = Math.min(devicePixelRatio || 1, 2); let dpr = Math.min(dprMax, 1.75), detail = 1, bgNow = false;
   const scene = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -10, 10); cam.position.z = 5;
   const HERO_PAL = { ...COLS[0], mud: '#3a281b' }, HERO_COAT = [1, 1, 0, 1];
@@ -961,9 +979,9 @@ function boot() {
     const m = $('mat'), dw = (0.92 / (A * f.Hw)) * W; m.style.top = (f.fy * H - 10) + 'px'; m.style.left = (f.fx * W - dw / 2) + 'px'; m.style.width = dw + 'px';
     pxPerW = H / f.Hw; pM.uniforms.uPx.value = dpr * pxPerW;
     if (bgR) {
-      bgR.setPixelRatio(Math.min(dpr, 1.5)); bgR.setSize(W, H, false); bgU.uRes.value.set(W, H);
+      bgR.setPixelRatio(Math.min(dpr, detail ? 1.5 : 1)); bgR.setSize(W, H, false); bgU.uRes.value.set(W, H);
       const dogH = 1.05 * pxPerW; bgU.uSun.value.set(f.fx * W + 0.24 * dogH, f.fy * H - 0.64 * dogH); bgU.uSunR.value = 0.4 * dogH;
-      bgU.uCam.value.set(cam.left, cam.top, pxPerW);
+      bgU.uCam.value.set(cam.left, cam.top, pxPerW); bgNow = true; // resizing clears it, so draw it on the next frame
       if (!look2.live) { look2.x = look2.tx = W * 0.6; look2.y = look2.ty = H * 0.3; }
     }
   }
@@ -1058,12 +1076,42 @@ function boot() {
   let last = performance.now(), ft = 16, n = 0, scriptRest = null;
   const pose = { breath: 0, tilt: 0, earL: 0, earR: 0, wag: 0, shake: 0 };
   const V0 = new THREE.Vector2();
+  // on a phone, working on Biscuit never scrolls the page; swiping beside him still does
+  canvas.addEventListener('touchstart', (e) => {
+    if (tool < 0 || e.touches.length > 1) return;
+    const q = canvas.getBoundingClientRect(), x = cam.left + (e.touches[0].clientX - q.left) / pxPerW, y = cam.top - (e.touches[0].clientY - q.top) / pxPerW;
+    if (Math.abs(x) < 0.5 && y > -0.04 && y < 1.08) e.preventDefault();
+  }, { passive: false });
+/* ================= quality governor =================
+   Watches real frame times and moves between quality levels (lowest first). It steps down within about a
+   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
+   Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
+function governor(levels, start, apply) {
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  return { get level() { return levels[i]; }, tick(ms) {
+    if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
+    if (off || ms > 150) return;
+    if (skip > 0) { skip--; return; }
+    sum += ms; if (++n < 40) return;
+    const avg = sum / n; n = 0; sum = 0;
+    if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
+    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    else if (avg < 12.5 && i < cap) go(i + 1);
+  } };
+}
+  let wasOn = false;
+  const LEVELS = [{ dpr: 0.75, fx: 0 }, { dpr: 1, fx: 0 }, { dpr: 1.25, fx: 0 }, { dpr: 1.5, fx: 1 }, { dpr: 1.75, fx: 1 }, { dpr: 2, fx: 1 }].filter((l) => l.dpr <= dprMax || l.dpr <= 1);
+  const gov = governor(LEVELS, Math.max(0, LEVELS.findLastIndex((l) => l.dpr <= dpr)), (l) => { dpr = l.dpr; if (detail !== l.fx) { detail = l.fx; dog.thin(detail ? 1 : 0.55); } resize(); });
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (now - last) / 1000); last = now; ft = ft * 0.95 + dt * 1000 * 0.05;
+    const raw = now - last, dt = Math.min(0.05, raw / 1000); last = now; ft = ft * 0.95 + dt * 1000 * 0.05;
     const t = now / 1000;
     const heroOn = stage.getBoundingClientRect().bottom > 0, pr = pv.getBoundingClientRect(), bookOn = !heroOn && pr.top < innerHeight && pr.bottom > 0;
-    if (!heroOn && !bookOn) return;
+    if (!heroOn && !bookOn) { wasOn = false; return; }
+    if (wasOn) gov.tick(raw); // before drawing, so a change never shows as a blank frame
+    wasOn = true;
     heroCam();
 
     // tools on the coat
@@ -1138,7 +1186,7 @@ function boot() {
         if (!look2.live) { look2.tx = W * (0.6 + 0.25 * Math.sin(t * 0.13)); look2.ty = H * (0.3 + 0.15 * Math.cos(t * 0.1)); }
         look2.x = mix(look2.x, look2.tx, 1 - Math.exp(-dt * 4)); look2.y = mix(look2.y, look2.ty, 1 - Math.exp(-dt * 4));
         bgU.uPtr.value.set(look2.x, look2.y); bgU.uT.value = reduce ? 3 : t;
-        bgR.render(bgScene, bgCam); if (!bgCanvas.classList.contains('on')) bgCanvas.classList.add('on');
+        if (detail || bgNow || n % 2 === 0) { bgR.render(bgScene, bgCam); bgNow = false; } if (!bgCanvas.classList.contains('on')) bgCanvas.classList.add('on');
       }
       mood.wind = mix(mood.wind || 0, used === 3 ? 1 : 0, 1 - Math.exp(-dt * (used === 3 ? 6 : 1.5)));
       if (!reduce) {
@@ -1177,7 +1225,6 @@ function boot() {
     }
 
     if (heroOn && ++n % 15 === 0) { S = dog.measure(); if (!base) base = { mud: Math.max(0.05, S.mud), tangle: Math.max(0.05, S.tangle) }; if (!done) setStep(); }
-    if (n % 90 === 0) { if (ft > 24 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); resize(); } else if (ft < 13 && dpr < dprMax) { dpr = Math.min(dprMax, dpr + 0.25); resize(); } }
     if (fpsEl) fpsEl.textContent = `${(1000 / ft).toFixed(0)} fps ${ft.toFixed(1)} ms dpr ${dpr} · mud ${S.mud.toFixed(2)} suds ${S.suds.toFixed(2)} wet ${S.wet.toFixed(2)} knots ${S.tangle.toFixed(2)} lift ${S.lift.toFixed(2)}`;
   }
   function polaroid() { // the photo we'd send you

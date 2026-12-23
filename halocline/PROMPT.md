@@ -18,7 +18,7 @@ Build a single static web page that matches the spec below as exactly as you can
   - Favicon as an inline SVG data URI: 24×24 viewBox, a circle `cx=12 cy=12 r=11` filled `#0b4a63`, and a wave path `M3 11c3-2 6 2 9 0s6-2 9 0` stroked `#bfefff`, stroke-width 1.6, no fill.
   - Preconnect to `https://fonts.googleapis.com`, `https://fonts.gstatic.com` (crossorigin) and `https://dl.polyhaven.org` (crossorigin).
   - Fonts stylesheet (section 3).
-  - All CSS in one inline `<style>`, written in this order so rules of equal specificity resolve the same way: base and canvas → loader → nav → gauge → stops and hero → tag → card, facts, button, hint → final and booking form → footer → `.fps` → `@media (max-width: 860px)` → `@media (max-width: 520px)` → `@media (prefers-reduced-motion: reduce)`.
+  - All CSS in one inline `<style>`, written in this order so rules of equal specificity resolve the same way: base and canvas → loader → nav → gauge → stops and hero → tag → card, facts, button, hint → final and booking form → footer → `.fps` → `@media (max-width: 860px)` → `@media (max-width: 520px)` → `@media (max-height: 520px) and (orientation: landscape)` → `@media (hover: none)` → `@media (prefers-reduced-motion: reduce)`.
   - Three classic scripts, in this order:
     - `https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js`
     - `https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js`
@@ -57,8 +57,13 @@ Build a single static web page that matches the spec below as exactly as you can
   });
   return new GLTFLoader(manager).loadAsync(`${PH}Models/gltf/1k/${id}/${id}_1k.gltf`);
   ```
+  On small touch screens, `LITE = touch && Math.min(innerWidth, innerHeight) < 700`, skip the fine relief maps, which cost megabytes and cannot be seen there. Before the `.jpg`/`.png` line, return a 1×1 GIF for any file whose name includes `_nor_gl_` or `_arm_`, except files that start with `rock_`:
+  ```js
+  const FLAT = { nor_gl: 'data:image/gif;base64,R0lGODlhAQABAPAAAICA/wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==',   // flat normal
+                 arm: 'data:image/gif;base64,R0lGODlhAQABAPAAAP/IAAAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==' };  // plain AO/roughness/metal
+  ```
   The `.bin` URL uses the `8k` folder while the `.gltf` and images use `1k`; keep it that way.
-- Texture helper: `TextureLoader.load`, then `wrapS = wrapT = RepeatWrapping`, `repeat.set(...)`, `colorSpace = SRGBColorSpace` for `diff` maps and `NoColorSpace` for normal maps, `anisotropy = 8`. On error resolve `null`. A missing asset must never break the page; the scene keeps its flat colours.
+- Texture helper: `TextureLoader.load`, then `wrapS = wrapT = RepeatWrapping`, `repeat.set(...)`, `colorSpace = SRGBColorSpace` for `diff` maps and `NoColorSpace` for normal maps, `anisotropy = 8`. On error resolve `null`. When `LITE`, resolve `null` for every `nor_gl` map without requesting it. A missing asset must never break the page; the scene keeps its flat colours.
 - Shared helpers. All "random" placement uses this seeded generator (mulberry32), so layouts are the same on every load:
   ```js
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -96,7 +101,7 @@ Halocline is a sample dive school and boat-trip business at Punta Sal harbour on
 
   | Element | Size | Weight | Line-height | Letter-spacing | wdth |
   |---|---|---|---|---|---|
-  | Hero `h1` | `clamp(46px, 7.6vw, 132px)`, max-width 12ch, margin `14px 0 0` | 600 | .88 | -0.035em | 78 |
+  | Hero `h1` | `clamp(46px, min(7.6vw, 12vh), 132px)`, max-width 12ch, margin `14px 0 0` | 600 | .88 | -0.035em | 78 |
   | Card `h2` | `clamp(36px, 3.6vw, 58px)`, margin `16px 0 16px` | 600 | .95 | -0.03em | 82 |
   | Booking `h2` | `clamp(40px, 4vw, 64px)`, margin `0 0 12px` | 600 | .95 | -0.03em | 82 |
   | Gauge depth | `clamp(46px, 5vw, 76px)`, tabular numbers | 300 | .9 | -0.03em | 80 |
@@ -119,7 +124,7 @@ Halocline is a sample dive school and boat-trip business at Punta Sal harbour on
    - `.bubbles`: a 60×70px box holding three `<i>` circles. Each is absolute at bottom 0, round, with border `1.5px solid rgba(238,250,255,.7)`, starts at opacity 0 and runs `rise 2.2s ease-in infinite`. Bubble 1: left 18px, 10×10. Bubble 2: left 32px, 7×7, delay .6s. Bubble 3: left 24px, 13×13, delay 1.2s. Keyframes `rise`: 0% `translateY(0) scale(.6)`, opacity 0; 15% opacity 1; 100% `translateY(-64px) scale(1.15)`, opacity 0.
    - `.loader-mark`: the text "Halocline".
    - `.loader-depth#loader-depth`: display face, 13px, letter-spacing .18em, uppercase, `--foam-3`, tabular numbers. Initial text "Equalising · 0%".
-3. Header `header.nav.sky#nav`: fixed to the top, z-index 20, flex with space-between, gap 18px, padding `22px var(--gutter)`, `transition: color .5s`. `.nav.sky` sets the colour to `--navy`.
+3. Header `header.nav.sky#nav`: fixed to the top, z-index 20, flex with space-between, gap 18px, padding `22px var(--gutter)`, `transition: color .5s, transform .6s var(--ease)`. `.nav.sky` sets the colour to `--navy`. `.nav.hide:not(:has(:focus-visible))` moves it out of view with `transform: translateY(-110%)` (section 7).
    - Wordmark `a.wordmark[href="#top"]`: flex, gap 10px. A 22×22 SVG (viewBox `0 0 24 24`, no fill, stroke `currentColor`, stroke-width 1.6) with `<circle cx="12" cy="12" r="10.5"/>` and `<path d="M2.5 11c3-2 6.3 2 9.5 0s6.5-2 9.5 0"/>`, then the text "Halocline".
    - `nav.nav-links` (flex, gap 28px, 14px): "Trips" → `#s1`, "Courses" → `#s3`, "The wreck" → `#s5`, and the pill "Book a dive" → `#book`. Plain links sit at opacity .8 and go to 1 on hover (transition .3s). `.pill`: padding `10px 18px`, radius 999px, `1px solid currentColor`, 500, transitions on background and colour of .3s. Hover: background `--foam`, colour `--navy`, border `--foam`. Hover while `.sky`: background `--navy`, colour `--foam`, border `--navy`.
 4. Gauge `aside.gauge.off#gauge` with `aria-label="Depth"`: fixed, `right: var(--gutter)`, `top: 50%`, `translateY(-50%)`, z-index 15, flex, gap 18px, `pointer-events: none`, `transition: opacity .6s`. `.off` sets opacity 0. Inside is `.gauge-wrap` (flex, gap 18px, height `min(62vh, 520px)`) holding:
@@ -136,8 +141,8 @@ Halocline is a sample dive school and boat-trip business at Punta Sal harbour on
   - Tag: **Isla Calma** Punta Sal harbour
   - `h1`: "Dive school and boat trips on Isla Calma."
 - `.hero-sea`: absolute, `left: var(--gutter)`, `top: 50%`, `margin-top: 40px`, `max-width: 27rem`.
-  - `p` (margin 0, 17px, `--foam-2`): "Small groups from the harbour at Punta Sal, from a first snorkel to the wreck at 40 metres."
-  - `.cue`: margin-top 26px, flex, gap 12px, 12px, letter-spacing .16em, uppercase, `--foam-3`. It holds an `<i>` and the text "Scroll to go under". The `<i>` is 1×36px in `--line` with overflow hidden; its `::after` is a 40%-tall `--foam` bar animating `cue 2.2s var(--ease) infinite` from `translateY(-100%)` to `translateY(260%)`.
+  - `p` (margin 0, 17px, `--foam`, `text-shadow: 0 1px 14px rgba(3, 40, 60, .55)`): "Small groups from the harbour at Punta Sal, from a first snorkel to the wreck at 40 metres."
+  - `.cue`: margin-top 26px, flex, gap 12px, 12px, letter-spacing .16em, uppercase, `--foam`, `text-shadow: 0 1px 10px rgba(3, 40, 60, .55)`. It holds an `<i>` and the text "Scroll to go under". The `<i>` is 1×36px in `--line` with overflow hidden; its `::after` is a 40%-tall `--foam` bar animating `cue 2.2s var(--ease) infinite` from `translateY(-100%)` to `translateY(260%)`.
 
 ### Stops 1–6: one `.card` each
 Each card holds a `.tag`, an `h2`, a `p`, a `ul.facts`, then (stops 1–5) a `button.book-btn` with `data-trip` and the arrow SVG, and sometimes a `p.hint`. Every hint has a `data-touch` attribute. When `touch` is true, JavaScript replaces the hint's text with the `data-touch` text at start-up.
@@ -375,6 +380,7 @@ Hook `uTime` and `uCaus` to the shared uniforms. Caustic scales: wall 1, ledge 0
   - An `InstancedMesh` of `per` rocks along the wall. Each rock uses, in this order of `r()` calls: `y = 2 - r()**0.9 * 50`; `z = 6 - r() * 52`; `near = y > -4`; `sc = (near ? 1.4 : 2.2) + r() * (near ? 1.6 : 3.4)`; position `(5.6 + r()*3.8 + max(0, -y - 30)*0.08, min(y, -1.4 - sc*0.75), z)`; rotation Euler `(r()*6.28, r()*6.28, r()*6.28)`; uniform scale `sc * base`.
   - A second `InstancedMesh` of 5 rocks on the ledge around the wreck: position `(-26 + r()*22, -52, -34 - r()*36)`, Euler `(r(), r()*6.28, r())`, scale `(1.4 + r()*2.6) * base`.
   - One `seeded(21)` generator is shared in loop order: mesh 1's wall rocks, mesh 1's ledge rocks, mesh 2's wall rocks, and so on. Both instanced meshes of a source mesh share its cloned material.
+  - The rocks are detailed scans, so draw only the ones in view. Set `frustumCulled = false` on each instanced mesh and keep a copy of all its matrices. `cullRocks(cam)` builds the camera's frustum, tests each instance's bounding sphere (the geometry's sphere transformed by that instance's matrix), packs the visible matrices at the front of `instanceMatrix` and sets `count`; hide the mesh when none are visible. Skip the upload when the visible set is the same as last time.
   - Add all of them to a `rockGroup`. Then, if the first mesh's material has a `map`, clone it with RepeatWrapping and repeat 10×12, use it as the wall's `map`, and set the wall colour to `0x9aa99c`. The rock map therefore ends up on the wall whichever load finishes first; the coral_stone_wall normal map is kept.
 
 ### 6.9 Shell, buoy and mooring line
@@ -534,7 +540,7 @@ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); gl_FragCo
   On desktop the lure hangs to the right of the booking card, 28% of the way down it. Below 860px wide it sits just above the card's top-right corner.
 
 ### 6.18 Visibility by depth
-- Reef wall, rock group and ledge: `m < 260`. Shallows, shell, buoy and mooring line are always on.
+- Reef wall, rock group and ledge: `m < 260`. The rock group is also left out of the above-water render. Shallows, shell, buoy and mooring line are always on.
 - Wreck: `20 < m < 200`.
 - Fish: `m < 60`. Manta: `23 < m < 37`. Jellies: `m > 55`.
 - Surface: on in the over-under pass, then `m < 30`. Island: only in the above-water render.
@@ -544,8 +550,8 @@ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, 0., d); gl_FragCo
 const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction from the top of the screen
 ```
 - Over-under, while `lineY > -0.1` (derived from the formula: until m ≈ 1.42):
-  1. Show the surface and the island. Set fog density 0.0009 and fog colour `(0.72, 0.84, 0.88)`. Set dome `uAbove = 1`, surface `uCam` = camA's position, and move the dome to camA. Render `scene` with `camA` into `rtA`.
-  2. Restore the water fog colour with density 0.028. Set `uAbove = 0`, surface `uCam` = the camera's position, move the dome to the camera, and hide the island. Render with `camera` into `rtB`.
+  1. Show the surface and the island. Set fog density 0.0009 and fog colour `(0.72, 0.84, 0.88)`. Set dome `uAbove = 1`, surface `uCam` = camA's position, and move the dome to camA. Hide the rock group, which the water covers from up here. Render `scene` with `camA` into `rtA`.
+  2. Show the rock group again and cull it for `camera` (section 6.8). Restore the water fog colour with density 0.028. Set `uAbove = 0`, surface `uCam` = the camera's position, move the dome to the camera, and hide the island. Render with `camera` into `rtB`.
   3. Render a full-screen quad to the screen (`OrthographicCamera(-1, 1, 1, -1, 0, 1)`, `PlaneGeometry(2, 2)`, `gl_Position = vec4(position.xy, 0., 1.)`) with `uLine = 1 - lineY` and `uAspect = w/h`:
   ```glsl
   float w = .006 * sin(vUv.x * 9. * uAspect + uTime * 1.6) + .004 * sin(vUv.x * 23. * uAspect - uTime * 2.3) + .002 * sin(vUv.x * 61. + uTime * 4.);
@@ -556,9 +562,10 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
   col *= 1. - .25 * exp(-max(-d, 0.) * 40.) * step(d, 0.);                            // shadow band under it
   gl_FragColor = vec4(col, 1.);  // then the tonemapping and colorspace includes
   ```
-  `rtA` and `rtB` are created as `WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 })` and resized to `w*dpr × h*dpr`. The quad has `frustumCulled = false`. They hold linear HDR, because three applies tone mapping and sRGB only when drawing to the screen, so the composite applies them.
+  `rtA` and `rtB` are created as `WebGLRenderTarget(1, 1, { type: HalfFloatType, samples: 4 })` (0 samples at the low quality levels, section 10) and resized to `w*dpr × h*dpr`. The quad has `frustumCulled = false`. They hold linear HDR, because three applies tone mapping and sRGB only when drawing to the screen, so the composite applies them.
+- Once the waterline has left the screen, call `cullRocks(camera)` before rendering, while the rock group is visible. Then use one of the two paths below.
 - Plain underwater, `m ≤ 50`: hide the island, show the surface while `m < 30`, set `uAbove = 0`, and render `scene` with `camera` straight to the screen.
-- Bloom, `m > 50`: use an `EffectComposer` (its own render target is HalfFloat with 4 samples) with `RenderPass(scene, camera)`, `UnrealBloomPass(Vector2(1,1), 0.9, 0.6, 0.15)` and `OutputPass`. Each frame: `bloom.strength = 0.55 * ss(50, 160, m)`, `bloom.threshold = mix(0.15, 0.5, ss(300, 900, m))`.
+- Bloom, `m > 50`: use an `EffectComposer` (its own render target is HalfFloat with 4 samples, or 0 at the low quality levels) with `RenderPass(scene, camera)`, `UnrealBloomPass(Vector2(1,1), 0.9, 0.6, 0.15)` and `OutputPass`. Each frame: `bloom.strength = 0.55 * ss(50, 160, m)`, `bloom.threshold = mix(0.15, 0.5, ss(300, 900, m))`.
 
 ## 7. Interactions
 
@@ -566,6 +573,7 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
 - Fish flee: fish within 3.2 units of the ray, and more than 1 unit along it, are pushed straight away from it (section 6.12). The parallax on the camera from the pointer applies only when not `touch`.
 - Plankton glow: points near the ray grow to 3× size and brighten (section 6.15). Plankton only shows below 60 m.
 - Bubbles: a `pointerdown` listener on `window` (the canvas sits under `main`, so it would never receive the press). It ignores anything but the primary button and presses whose target is inside `a, button, input, select, textarea, label, .card, .booking, .gauge, .nav, footer`. Otherwise it sets `ndc`, `pointerOn` and `glowT`, and if `depthM ≥ 0.6` calls `breathe(ray.at(3.2))` from the camera through the pointer.
+- Nav: a passive `scroll` listener ignores moves under 6px. Scrolling down past 40% of the window height adds `.hide`; scrolling up, or being above that point, removes it. Keyboard focus inside the nav keeps it visible.
 - Gauge track: one button per stop after the surface (`5 m`, `12 m`, `18 m`, `30 m`, `40 m`, `200 m`, `1,000 m`), placed at `top: trackPos(m)*100%`. A click calls `go()` on the matching section.
 - `go(target)`: with Lenis, `lenis.scrollTo(target, { duration: 2.2, easing: (x) => 1 - Math.pow(1 - x, 4) })`; without it, `scrollTo({ top: target })` when `target` is a number and `target.scrollIntoView()` otherwise. Every `a[href^="#"]` link prevents the default and calls `go()`. `#top` calls `go(0)`.
 - Trip buttons: a click on `[data-trip]` checks the radio `#t-${id}` and calls `go(#book)`.
@@ -607,25 +615,38 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
   - `.card` padding 22px. `.row` and `.trips` become one column.
   - JavaScript: the lure moves above the card's top-right corner.
 - `max-width: 520px`: nav padding 16px, wordmark 20px, pill padding `8px 14px` at 13px.
+- A phone on its side, `(max-height: 520px) and (orientation: landscape)`:
+  - Nav padding 12px above and below.
+  - `.hero-sky { top: auto; bottom: 55% }`, `h1` `clamp(30px, 12.5vh, 50px)`, margin-top 6px, no max-width. `.hero-sea { top: 54%; margin-top: 26px; max-width: 27rem; right: auto }`, its `p` 14.5px/1.45. Cue margin-top 12px, with a 22px bar.
+  - `.card { width: min(440px, 58vw); padding: 18px 20px }`, `h2` 30px with margin `10px 0`, paragraphs 14px with 14px below, facts with 14px below.
+  - `.booking { width: min(560px, 72vw) }`; `.trips` and `.row` go back to two columns.
+- `hover: none`: `.card` and `.booking` lose their `backdrop-filter`, and `.card` gets the more solid `rgba(3, 28, 44, .62)`.
 - Portrait (`innerWidth < innerHeight`): both cameras use fov 64, and the camera x is 1.2 instead of 0.6.
 - `touch` (`hover: none`):
   - Hint texts swap to their touch versions.
   - DPR cap 1.75.
   - 12 rocks per wall mesh instead of 18, 900 snow and 900 plankton, jellies scaled ×0.7.
   - No pointer parallax on the camera.
+  - Below 700px on the shorter side (`LITE`), models and textures load without their fine relief maps, except the rocks (section 1).
 
 ## 10. Performance
 
 - DPR: `dprMax = Math.min(devicePixelRatio, touch ? 1.75 : 2)`, start `dpr = Math.min(dprMax, 1.5)`.
-- Adaptive DPR: `ftAvg = mix(ftAvg, dt*1000, 0.05)`, starting at 16. Every 90 frames: if `ftAvg > 22` and `dpr > 1`, then `dpr = max(1, dpr - 0.25)` and `resize()`; else if `ftAvg < 13` and `dpr < dprMax`, then `dpr = min(dprMax, dpr + 0.25)` and `resize()`.
+- **Quality governor.** One function takes the raw time between frames, before anything is drawn (so a resize never shows as a blank frame), and moves between six levels, lowest first: pixel ratio .75, 1 and 1.25 with `fx` 0, then 1.5, 1.75 and 2 with `fx` 1. Leave out levels above the device's maximum ratio, but always keep .75 and 1. `fx` is 1 until the first level change, so a 1× screen begins with the full effects too. Start at the highest level that does not exceed the starting `dpr`. After each change, set `dpr` and call `resize()`.
+  - Ignore frames longer than 150 ms, the first 30 frames, and 12 frames after every change. Then average 40 frames at a time.
+  - Average above 20.5 ms: go down one level, and never go above that lower level again, so the picture cannot bounce between two settings. Average below 12.5 ms: go up one level, if that is still allowed.
+  - Phones locked to 30 fps: if two steps down in a row each improve the average by less than 7% and it sits between 30 and 36 ms, fewer pixels will not help. Go back to the starting level and stop adjusting.
+  - `?q=N` holds level N (0 is the lowest) and switches the governor off.
+  - When `fx` changes, set `samples` to 4 (`fx` 1) or 0 (`fx` 0) on `rtA`, `rtB` and the composer's `renderTarget1` and `renderTarget2`, and dispose them so they are rebuilt. With `fx` 0 the bloom also runs at half resolution.
+- `ftAvg = mix(ftAvg, dt*1000, 0.05)`, starting at 16, is only for the `?fps` read-out.
 - `resize()`:
   - `renderer.setPixelRatio(dpr)` and `setSize(w, h, false)`.
   - Camera aspect and fov.
   - `rtA`/`rtB` to `w*dpr × h*dpr`.
-  - `composer.setPixelRatio(dpr)` and `setSize(w, h)`.
+  - `composer.setPixelRatio(dpr)` and `setSize(w, h)`; then, with `fx` 0, `bloom.setSize(w*dpr/2, h*dpr/2)`.
   - Composite `uAspect`, the points' `uPR`, then `measure()`.
 - Precompile every material behind the loader (section 8). Load timeouts are 9 s for assets and 2 s for fonts.
-- Instancing for fish and rocks. The fish are not simulated below 60 m. Gauge DOM writes happen only when the displayed string changes.
+- Instancing for fish and rocks. Rocks outside the view are not drawn (section 6.8). The fish are not simulated below 60 m. Gauge DOM writes happen only when the displayed string changes.
 - `?fps` in the URL adds `div.fps` (fixed at left 10px, bottom 10px, z-index 99, `12px ui-monospace, monospace`, colour `#9f9`, background `rgba(0,0,0,.6)`, padding `6px 8px`, radius 6px). It shows `` `${(1000/ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}` ``.
 - Long-task probe: `window.__long = []`, plus a `PerformanceObserver` on `{ type: 'longtask', buffered: true }` that pushes `[Math.round(startTime), Math.round(duration)]`. Wrap it in try/catch.
 
@@ -664,4 +685,5 @@ const lineY = mix(0.47, -0.12, ss(0, 1.6, m));   // waterline, as a fraction fro
 13b. Below 0.6 m, clicking open water (not a card, button, the gauge or the nav) releases a small cluster of bubbles that wobble, speed up and grow as they rise.
 14. Submitting with a valid name and email replaces the form with "Request ready" and a sentence naming the trip, the date as weekday + day + month, the number of people and the email.
 15. At 860px and below the gauge shows only the depth number, in the bottom-right; cards sit low; the trips and fields stack. On touch devices the hints read "Touch the water to scare the fish.", "Tap the water to breathe out." and "Drag through the water to light up the plankton."
+15b. Scrolling down hides the nav and scrolling up brings it back. On a phone held sideways, the heading and paragraph fit on the first screen without overlapping.
 16. `?fps` shows the green FPS/ms/DPR read-out. With WebGL2 unavailable, a static blue gradient replaces the scene and all content stays readable.

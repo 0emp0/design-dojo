@@ -113,7 +113,9 @@ const pick = (a) => a[Math.floor(rnd() * a.length)];
 /* ---------- one body, in bone-local pieces ---------- */
 // slots: 0 skin, 1 shirt, 2 shorts, 3 hair, 4 shoes, 5 sleeve, 6 socks, 7 cap, 8 ponytail
 const P = { torso: 0, head: 1, uaL: 2, uaR: 3, faL: 4, faR: 5, thL: 6, thR: 7, shL: 8, shR: 9, ftL: 10, ftR: 11 };
-function bodyGeometry(seg = 10) {
+let SEG = 10;
+const setBody = (n) => { SEG = n; }; // sides per limb: runners are small on a phone, so eight is enough there
+function bodyGeometry(seg = SEG) {
   const pos = [], nor = [], part = [], slot = [], idx = [];
   // rings: [y, rx, rz, cx, slot]
   const tube = (rings, pt) => {
@@ -130,6 +132,7 @@ function bodyGeometry(seg = 10) {
     for (let i = 0; i < n - 1; i++) { if (rings[i][4] !== rings[i + 1][4]) continue; for (let k = 0; k < seg; k++) { const a = base + i * (seg + 1) + k, b = a + seg + 1; rings[i + 1][0] > rings[i][0] ? idx.push(a, b, a + 1, b, b + 1, a + 1) : idx.push(a, a + 1, b, b, a + 1, b + 1); } }
   };
   const ball = (cx, cy, cz, rx, ry, rz, pt, sl, y0 = -1, y1 = 1, rows = 7) => { // part of an ellipsoid, between two heights
+    if (seg < 10) rows = Math.min(rows, 5);
     const base = pos.length / 3; for (let i = 0; i <= rows; i++) { const ph = Math.asin(y0) + (Math.asin(y1) - Math.asin(y0)) * i / rows, c = Math.cos(ph), s = Math.sin(ph); for (let k = 0; k <= seg; k++) { const t = k / seg * Math.PI * 2, X = Math.cos(t) * c, Z = Math.sin(t) * c; pos.push(cx + X * rx, cy + s * ry, cz + Z * rz); const v = new THREE.Vector3(X / rx, s / ry, Z / rz).normalize(); nor.push(v.x, v.y, v.z); part.push(pt); slot.push(sl); } }
     for (let i = 0; i < rows; i++) for (let k = 0; k < seg; k++) { const a = base + i * (seg + 1) + k, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
   };
@@ -285,10 +288,14 @@ function cups(list) {
   list.forEach((p, i) => { O.position.set(p.x, .036, p.z); O.rotation.set(Math.PI / 2, 0, rnd() * 6.28); O.scale.set(1, 1, rnd() < .35 ? .4 : 1); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C.set(rnd() < .8 ? '#f3f1ea' : '#3fa9d6')); }); m.castShadow = m.receiveShadow = true; return m;
 }
 function box(x, y, z, w, h, d, color, rough = .9) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: rough })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; }
+let ROCK = 5; // how finely a rock is cut: 3 on phones
 function rocks(list, tint) {
-  const g = new THREE.IcosahedronGeometry(1, 7), p = g.attributes.position, v = new THREE.Vector3(); const w = [...Array(9)].map(() => [new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize(), .62 + rnd() * .3]);
+  let g = new THREE.IcosahedronGeometry(1, ROCK), p = g.attributes.position, v = new THREE.Vector3(); const w = [...Array(9)].map(() => [new THREE.Vector3(rnd() - .5, rnd() - .5, rnd() - .5).normalize(), .62 + rnd() * .3]);
   for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); let r = 1; for (const [n, d] of w) { const k = v.dot(n); if (k > d) r = Math.min(r, d / k + .04); } r += .05 * Math.sin(v.x * 4 + v.y * 3 + 1) * Math.sin(v.z * 5 + v.x * 2) + .018 * Math.sin(v.x * 13 + v.y * 9) * Math.sin(v.z * 15 + v.x * 7); v.multiplyScalar(r); p.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals();
-  { const nn = g.attributes.normal, acc = new Map(), key = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((q) => Math.round(q * 1e3)).join(); for (let i = 0; i < p.count; i++) { const k = key(i), a = acc.get(k) || acc.set(k, new THREE.Vector3()).get(k); a.x += nn.getX(i); a.y += nn.getY(i); a.z += nn.getZ(i); } for (let i = 0; i < p.count; i++) { const a = acc.get(key(i)).clone().normalize(); nn.setXYZ(i, a.x, a.y, a.z); } }
+  { const nn = g.attributes.normal, acc = new Map(), key = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((q) => Math.round(q * 1e3)).join(); for (let i = 0; i < p.count; i++) { const k = key(i), a = acc.get(k) || acc.set(k, new THREE.Vector3()).get(k); a.x += nn.getX(i); a.y += nn.getY(i); a.z += nn.getZ(i); } for (let i = 0; i < p.count; i++) { const a = acc.get(key(i)).clone().normalize(); nn.setXYZ(i, a.x, a.y, a.z); }
+    // share corners between faces: the same rock for a sixth of the vertex work
+    const ids = new Map(), P = [], N = [], I = []; for (let i = 0; i < p.count; i++) { const k = key(i); if (!ids.has(k)) { ids.set(k, P.length / 3); P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(nn.getX(i), nn.getY(i), nn.getZ(i)); } I.push(ids.get(k)); }
+    g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); }
   const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .93 }), list.length), O = new THREE.Object3D(), C = new THREE.Color();
   m.material.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vR;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvR = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vR;float h31(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`)
@@ -338,6 +345,7 @@ function markTexture(lines, L, D, portrait, hand, font) { // one mark on the roa
   const t = new THREE.CanvasTexture(c); t.anisotropy = 16; t.minFilter = THREE.LinearMipmapLinearFilter; return t;
 }
 function base(o) {
+  setBody(o.small ? 8 : 10); ROCK = o.small ? 3 : 5;
   const scene = new THREE.Scene(), U = { uTime: { value: 0 }, uSpan: { value: o.span || 110 }, uCam: { value: 0 }, uShift: { value: 0 } }, off = { value: 0 }, T = o.T || 48, tiles = [], P = o.portrait;
   const uT = { value: null }, uR = { value: new THREE.Vector4(-999, 0, 1, 1) }, uK = { value: 1 }, ML = o.mark?.[0] || (P ? 5 : 8.4), MD = o.mark?.[1] || (P ? 3.3 : 3);
   const MARK = `vec2 muv = ${P ? 'vec2((p.y - uR.y) / uR.w, (p.x - uR.x) / uR.z)' : 'vec2((p.x - uR.x) / uR.z, 1.0 - (p.y - uR.y) / uR.w)'}; if (muv.x > 0.0 && muv.x < 1.0 && muv.y > 0.0 && muv.y < 1.0) { float mk = texture2D(uT, muv).r; mk *= mix(smoothstep(0.12, 0.42, vn(p * 60.0) * 0.6 + vn(p * vec2(14.0, 23.0)) * 0.55), 1.0, uK); PAINT(mix(vec3(0.70, 0.68, 0.62), ${WHITE}, uK), smoothstep(0.25, 0.7, mk)); }`;
@@ -351,7 +359,7 @@ function base(o) {
     mark(km, perKm, x) { if (!marks.length) return; let b = 0; for (let i = 1; i < marks.length; i++) if (Math.abs(marks[i].km - km) < Math.abs(marks[b].km - km)) b = i; if (b === shown) return; shown = b; const m = marks[b]; m.tex ||= markTexture(m.t, ML, MD, P, m.hand, o.font); uT.value = m.tex; uK.value = m.hand ? 0 : 1; uR.value.set(x + (m.km - km) * perKm - ML / 2 + (P ? -5 : -5), o.markZ ?? .3, ML, MD); },
     forgetMarks() { shown = -1; },
     setYou(x, z, kind) { const g = api.me.geometry; g.attributes.iPos.array[0] = x; g.attributes.iPos.array[1] = z; g.attributes.iPos.needsUpdate = true; if (g.attributes.iA.array[3] !== kind) { g.attributes.iA.array[3] = kind; g.attributes.iA.needsUpdate = true; } api.meAt.x = x; api.meAt.z = z; },
-    crowdSize(k) { if (api.field) api.field.geometry.instanceCount = Math.round(api.field.userData.n * k); },
+    crowdSize(k) { api.k = k; if (api.field) api.field.geometry.instanceCount = Math.round(api.field.userData.n * k * (api.dens ?? 1)); },
     follow(x, el, az) {
       U.uCam.value = x; if (o.moves) { off.value = x; for (const g of api.grounds) g.position.x = x; const k = Math.round(x / T), n = x >= k * T ? k + 1 : k - 1; for (const [m, c] of api.pairs) { m.position.x = k * T; c.position.x = n * T; } }
       const e = Math.max(9, el) * DEG, r = (az - o.bearing) * DEG, lx = Math.round(x / 4) * 4; L.position.set(lx + Math.cos(r) * Math.cos(e) * 80, Math.sin(e) * 80, Math.sin(r) * Math.cos(e) * 80); L.target.position.set(lx, 0, 0);
@@ -557,7 +565,7 @@ function seamCanvas(kind, port, W, H) {
 }
 
 /* ---------- drawing ---------- */
-let W = 0, H = 0, port = null, UH = innerHeight, pr = Math.min(devicePixelRatio, 2); const canvas = $('gl'), v = new THREE.Vector3();
+let W = 0, H = 0, port = null, UH = innerHeight, prMax = Math.min(devicePixelRatio, 2), pr = Math.min(prMax, touch ? 1.5 : 2), fx = 1; const canvas = $('gl'), v = new THREE.Vector3();
 try { if (q.has('nogl')) throw 0; r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { r = null; }
 const track = () => { $('track').style.height = (r ? TOTAL * UH : UH) + 'px'; $('course').style.top = (r ? (CH[1].a + HS + .05) * UH : 0) + 'px'; bar(); };
 function size() {
@@ -565,22 +573,46 @@ function size() {
   const u = scrollY / UH; W = w; H = Math.max(h, canvas.clientHeight || h); UH = h; track(); if (!r) return; r.setPixelRatio(pr); r.setSize(W, H, false);
   const p = h > w; if (p !== port) { port = p; for (const c of CH) { c.S?.dispose(); c.S = null; } } for (const c of CH) { c.el?.remove(); c.el = null; } if (seen) scrollTo(0, u * UH); }
 let seen = false;
-function make(c) { if (c.S) return c.S; c.S = SETS[c.set + 'Set']({ portrait: port, font: 'Overpass', small: touch }); c.cam = new THREE.PerspectiveCamera(); c.warm = false; dress(c); return c.S; }
+function make(c) { if (c.S) return c.S; c.S = SETS[c.set + 'Set']({ portrait: port, font: 'Overpass', small: touch }); c.cam = new THREE.PerspectiveCamera(); c.warm = false; dress(c); if (!fx) thin(c.S); return c.S; }
 let u = 0, tau = 0, vel = 0, last = 0, frames = 0, markT = 0, slow = 0, finT = -1, fin = -1, whereI = -1; const read = () => scrollY / UH;
 const place = (S, x, cam) => { v.set(x, 1.82, S.meAt.z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; };
+/* ================= quality governor =================
+   Watches real frame times and moves between quality levels (lowest first). It steps down within about a
+   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
+   Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
+function governor(levels, start, apply) {
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  return { get level() { return levels[i]; }, tick(ms) {
+    if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
+    if (off || ms > 150) return;
+    if (skip > 0) { skip--; return; }
+    sum += ms; if (++n < 40) return;
+    const avg = sum / n; n = 0; sum = 0;
+    if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
+    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    else if (avg < 12.5 && i < cap) go(i + 1);
+  } };
+}
+const LEVELS = [{ pr: .75, fx: 0 }, { pr: 1, fx: 0 }, { pr: 1.25, fx: 0 }, { pr: 1.5, fx: 1 }, { pr: 1.75, fx: 1 }, { pr: 2, fx: 1 }].filter((l) => l.pr <= prMax || l.pr <= 1);
+const thin = (S) => { S.dens = fx ? 1 : .62; S.crowdSize(S.k ?? 1); };
+const setLevel = (l) => { pr = l.pr; fx = l.fx; r.setPixelRatio(pr); r.setSize(W, H, false); r.shadowMap.autoUpdate = !!fx; for (const c of CH) if (c.S) thin(c.S); };
+const gov = governor(LEVELS, Math.max(0, LEVELS.findLastIndex((l) => l.pr <= pr)), setLevel);
 function drawSet(i, un, dt) { // returns where your tag goes
   const c = CH[i], S = make(c), p = prog(c, un), km = mix(c.k[0], c.k[1], p), [el, az] = sun(clockAt(km)); let x = 0, yx, kind = 0; S.U.uTime.value = tau;
   if (c.m) { tagLine(); const sh = (km - c.k[0]) * c.m; x = tau * SETS.PACE + sh; S.U.uShift.value = sh; S.mark(km, c.m, x); yx = x + S.meX; if (S.fans) { const k = Math.round(x / 72); S.fans[0].position.x = k * 72; S.fans[1].position.x = (x >= k * 72 ? k + 1 : k - 1) * 72; } }
   else if (i === 0) { tagLine(); x = p * 32; youX += dt * SETS.PACE * (calm ? 0 : 1 + vel); const half = port ? 26 : 24; if (youX - x > half) youX -= half * 2; if (youX - x < -half) youX += half * 2; yx = youX; }
   else { // you run in once the scene is clear, whatever the scroll does
     x = 0; if (un > c.a + HS * .8) finT = finT < 0 ? 0 : finT + dt; else if (un < c.a) finT = -1; const t0 = Math.max(0, finT), run = -15 + t0 * 3.6; fin = calm ? 9 : t0 - 15.3 / 3.6; yx = Math.min(calm ? 1.6 : run, 1.6); kind = yx >= 1.6 ? 2 : yx > -4 ? 5 : 0; S.confetti(calm ? 6 : fin); const ln = fin >= 0 ? `done in ${gt(G.goal)}` : null; if (ln) store('tag-l', ln); else tagLine(); S.board(hms(Math.min(G.goal * 60, G.goal * 60 - Math.max(0, -fin)))); }
-  S.setYou(yx, S.lane, kind); S.follow(x, el, az); SETS.frame(c.cam, S.view, W / H, x); r.render(S.scene, c.cam); return place(S, yx, c.cam);
+  S.setYou(yx, S.lane, kind); S.follow(x, el, az); SETS.frame(c.cam, S.view, W / H, x); if (!fx && (frames % 2 === 0 || !c.warm)) r.shadowMap.needsUpdate = true; r.render(S.scene, c.cam); return place(S, yx, c.cam);
 }
+const pre0 = () => CH.some((c) => !c.S || !c.warm); // still building the stretches ahead
 function tick(now) {
   if (!r) return; requestAnimationFrame(tick); const raw = now - last; last = now; const dt = Math.min(.05, raw / 1000), goal = read(), u0 = u; u = Math.abs(goal - u) > 2.4 ? goal : u + (goal - u) * (calm ? 1 : 1 - Math.exp(-dt * 9)); // a jump cuts straight there
   vel += (cl((u - u0) / Math.max(dt, .001) * .5, -.8, 1.2) - vel) * (1 - Math.exp(-dt * 8)); if (!calm) tau += dt * (1 + vel);
   $('foot').classList.toggle('off', u > TOTAL - .75); if (u > TOTAL + .02) { $('tag').style.visibility = 'hidden'; return; } // the paper covers the road: rest
-  const un = Math.min(u, TOTAL - .001); let i = CH.findIndex((c) => un < c.b); const nx = i < 4 && un > CH[i].b - HS ? i : i > 0 && un < CH[i].a + HS ? i - 1 : -1; let tag;
+  if (!pre0() && now > 2500) gov.tick(raw); const un = Math.min(u, TOTAL - .001); let i = CH.findIndex((c) => un < c.b); const nx = i < 4 && un > CH[i].b - HS ? i : i > 0 && un < CH[i].a + HS ? i - 1 : -1; let tag;
   // get the next stretch ready ahead of its seam: build, then draw one pixel of it
   const pre = CH.find((c, j) => (!c.S || !c.warm) && c !== CH[i] && Math.abs(j - i) <= 4); if (pre && nx < 0 && now > 1500 && now - (tick.b || 0) > (touch ? 500 : 250) && (Math.abs(u - goal) < .02 || CH.indexOf(pre) === i + 1)) { tick.b = now; if (!pre.S) make(pre); else { r.setScissorTest(true); r.setScissor(0, 0, 1, 1); drawSet(CH.indexOf(pre), pre.a + 1, 0); pre.warm = true; finT = -1; r.setScissorTest(false); } }
   if (!pre && nx < 0 && Math.abs(u - goal) < .02 && now - (tick.b || 0) > 200) { const c = CH.find((c) => c.seam && !c.el); if (c) { tick.b = now; c.el = seamCanvas(c.seam, port, W, H); } }
@@ -593,7 +625,7 @@ function tick(now) {
   const dot = $('mini').lastElementChild; dot.setAttribute('cx', km / D * 250); dot.setAttribute('cy', 38 - P[Math.min(421, Math.round(km * 10))] / 240 * 34);
   if (!seen) { seen = true; document.body.classList.add('in'); }
   // hold the frame rate: draw fewer pixels if this machine can't keep up
-  frames++; if (now - markT > 1000) { const f = frames * 1000 / (now - markT); window.__fps = Math.round(f); if (fpsEl) fpsEl.textContent = `${__fps} fps, ${pr}x`; slow = f < 50 && now > 6000 && !document.hidden && !pre ? slow + 1 : 0; if (slow >= 2 && pr > 1) { pr = Math.max(1, pr - .25); r.setPixelRatio(pr); r.setSize(W, H, false); slow = 0; } frames = 0; markT = now; } window.__s = { u: +u.toFixed(2), i, km: +km.toFixed(2), pr, tau: Math.round(tau) };
+  frames++; if (now - markT > 1000) { const f = frames * 1000 / (now - markT); window.__fps = Math.round(f); if (fpsEl) fpsEl.textContent = `${__fps} fps, ${pr}x`; frames = 0; markT = now; } window.__s = { u: +u.toFixed(2), i, km: +km.toFixed(2), pr, tau: Math.round(tau) };
 }
 const caps = [...$('cap').children]; function caption(i, p) { for (const d of caps) d.classList.toggle('on', +d.dataset.c === i && p >= (+d.dataset.a || -9) && p < +d.dataset.b); }
 const fpsEl = q.has('fps') ? Object.assign(document.body.appendChild(document.createElement('div')), { className: 'fps' }) : null;

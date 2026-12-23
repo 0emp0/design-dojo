@@ -187,6 +187,7 @@
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 960px) {
+    .b-pages .chap { margin-bottom: 10%; } .b-pages .folio { display: none; }
     .hero { grid-template-columns: 1fr; padding-bottom: 40px; }
     .wall { margin: 14px; }
     .events { grid-template-columns: 1fr; }
@@ -339,12 +340,12 @@ BOOKS.forEach((b, i) => {
   el.innerHTML = `<span class="sp-mark"></span><span class="sp-title">${esc(title)}</span><span class="sp-author">${esc(b.a.split(' ').slice(-1)[0])}</span><span class="wrap"><span class="note">${esc(b.note)}</span></span>`;
   rows[i % 3].appendChild(el);
   // shrink long titles so they fit the spine
-  requestAnimationFrame(() => {
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(() => { // once the real typeface is in
     const t = el.querySelector('.sp-title'), w = t.getBoundingClientRect().height;
     if (w > maxLen) t.style.fontSize = `${parseFloat(getComputedStyle(t).fontSize) * maxLen / w}px`;
     const n = el.querySelector('.note'), nw = n.getBoundingClientRect().height;
     if (nw > b.h - 16) n.style.fontSize = `${15 * (b.h - 16) / nw}px`;
-  });
+  }));
 });
 function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
 
@@ -497,7 +498,7 @@ function closeBook() {
   const rect = o.spine.getBoundingClientRect();
   const back = () => {
     book3d.style.transform = place(rect.left + rect.width / 2 - o.W / 2, rect.top + o.spine.offsetHeight / 2 - o.H / 2 + o.spine.offsetHeight * 1.1, 0, 90, o.s0);
-    setTimeout(() => { reader.classList.remove('on', 'wrapped'); o.spine.classList.remove('out'); o.spine.focus({ preventScroll: true }); }, reduced ? 0 : 750);
+    setTimeout(() => { reader.classList.remove('on', 'wrapped'); o.spine.classList.remove('out'); o.spine.focus({ preventScroll: true }); }, reduced ? 0 : 900);
   };
   setTimeout(back, reduced ? 0 : 500);
 }
