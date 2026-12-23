@@ -748,6 +748,7 @@ for (const g of layers) {
   - Nav vertical padding 12px.
   - Intro: bottom 20px, width 50vw; label margin 10px; h1 `clamp(30px, 11.5vh, 48px)` with a 12px margin; row gap 20px; p 13px, line-height 1.45; clock 24px. The scroll cue is hidden.
   - Caption: bottom 22px, width 33vw; `.cap-n` margin 10px and a 70px track; h2 28px with an 8px margin; p 13px, line-height 1.45; the try line is 13px with an 8px top margin.
+- **Very short**, `(max-height: 340px) and (orientation: landscape)` (the browser's own bars on a sideways phone): the intro label is hidden, so it does not run into the logo.
 - **Touch**, `(hover: none)`: finish buttons are at least 34px high. The tooltip has no backdrop blur and a background of `rgba(14, 13, 12, .94)`.
 - **3D:** `portrait` is `camera.aspect < 0.85`. It changes the exploded pose, the fit boxes, the screen offsets (above centre instead of right), and the lift direction (+x instead of +y). `low` (landscape, stage under 520px high) moves the watch further right, clear of the text, and places the exploded view 1.3 times further away.
 - **Coarse pointers:** no mouse tilt and no hover picking; touch-and-hold picks instead, and the try line changes.
@@ -760,8 +761,9 @@ for (const g of layers) {
 - Shared textures (Geneva, perlage) are generated once. Per-part sunburst and radial textures are clones.
 - **Quality governor.** Six levels: pixel ratios .75, 1 and 1.25 with lighter effects, and 1.5, 1.75 and 2 with full effects. Keep those not above `dprMax` (.75 and 1 always). Start at the highest level that is not above the starting ratio (5.1). Lighter effects mean the bloom pass is off and the composer's two render targets use 2 samples instead of 4 (dispose them so they are rebuilt). The page starts with full effects, and a level's effects apply from the first change of level. Each change sets the pixel ratio and calls `resize()`.
   - Measure the real time between frames. Skip the first 30 frames, any frame over 150 ms, and 12 frames after each change of level. Judge the average of every 40 frames.
-  - Over 20.5 ms: go down one level, and never return to the level that was too slow or to any above it.
+  - Over 20.5 ms: go down one level, and rule out the level that was too slow and any above it, apart from the one second chance below.
   - Under 12.5 ms (screens faster than 60 Hz): go up one level, unless that level has already been too slow.
+  - Second chance: stutter while the page loads can cost a level the device could really hold, and on a 60 Hz screen the average never gets under 12.5 ms. So after four averages in a row under 17.6 ms, go up one level, never above the starting one. Each level gets this once; if it is too slow again, it stays ruled out.
   - Phones locked to 30 fps to save battery: if two steps down in a row each fail to make frames more than 7% shorter, and the average is between 30 and 36 ms, go back to the starting level and stop adjusting.
   - `?q=N` in the address holds level N (0 is the lowest; higher numbers are capped at the top level) and turns the governor off.
 - Visibility pausing: an `IntersectionObserver` on `.stage` sets `onScreen`. While it is false, `frame()` returns without requesting another frame. When the stage comes back into view, restart with `requestAnimationFrame` and reset `last`.

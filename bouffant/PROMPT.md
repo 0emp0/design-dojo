@@ -374,8 +374,9 @@ On resize, and again when the fonts are ready, recompute the panel, the view and
 - **Resting.** The hair is busy while it is being pulled, a spring is moving (velocity over .004 or more than .002 from its target) or the view is more than .3px from its place. After 12 quiet frames only the idle breathing is left, and it is drawn at half the frame rate. With reduced motion nothing is drawn at rest.
 - **Quality governor.** Three levels, starting at the top. 2: everything. 1: while the hair is being pulled, the strand paths are redrawn only every other frame. 0: the same, and at rest nothing is drawn at all, so the breathing stops. Only busy frames are counted.
   - Measure the real time between frames. Skip the first 30 frames, any frame over 150 ms, and 12 frames after each change of level. Judge the average of every 40 frames.
-  - Over 20.5 ms: go down one level, and never return to the level that was too slow or to any above it.
-  - Under 12.5 ms a level may go back up, but only to one that has not been too slow. Since this page starts at the top level, in practice it only ever steps down.
+  - Over 20.5 ms: go down one level, and rule out the level that was too slow and any above it, apart from the one second chance below.
+  - Under 12.5 ms a level may go back up, but only to one that has not been too slow. Since this page starts at the top level, in practice this never happens.
+  - Second chance: stutter while the page loads can cost a level the device could really hold, and on a 60 Hz screen the average never gets under 12.5 ms. So after four averages in a row under 17.6 ms, go up one level, never above the starting one. Each level gets this once; if it is too slow again, it stays ruled out.
   - Phones locked to 30 fps to save battery: if two steps down in a row each fail to make frames more than 7% shorter, and the average is between 30 and 36 ms, go back to the starting level and stop adjusting.
   - `?q=N` in the address holds level N (0 is the lowest; higher numbers are capped at the top level) and turns the governor off.
 - Wisps, clothes and pictures are static. Posters are drawn once at load and never updated.

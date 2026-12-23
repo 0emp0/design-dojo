@@ -456,6 +456,8 @@ One breakpoint, plus the JS test `innerWidth >= 960`.
 
 - In the open book, the chapter heading has a 10% bottom margin instead of 18% and the folio line is hidden, so the first lines fit the smaller page.
 
+**A phone on its side**, `(max-height: 520px) and (orientation: landscape)`: the hero uses `align-items: start`, so the headline starts level with the shelves instead of below the screen. The intro gap is 18px, and its text is 15px with a 12px top margin.
+
 **From JS, below 960px:**
 
 - Spines keep their natural width (`k = 1`) and each shelf scrolls sideways by itself. The page must never scroll sideways.

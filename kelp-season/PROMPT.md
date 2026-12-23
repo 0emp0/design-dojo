@@ -747,6 +747,7 @@ There is no scroll animation, no loader and no smooth-scroll library.
   - The hero is one column with no minimum height, 8px top padding and a 28px gap. The deck comes first (`order: -1`), above the lineup.
   - Act names are `clamp(36px, 12.4vw, 84px)`.
   - Tickets are 2 columns. Info is 1 column. The dates in the nav are hidden.
+- **600–980px wide, ≤520px high, landscape** (a phone on its side): back to two equal columns, aligned to the top, with a 24px gap: lineup on the left, deck on the right (`order: 0`). Act names are `clamp(30px, 6vw, 56px)`, stacked over their meta as at 981–1200px.
 - **≤520px:**
   - Nav padding is 16px, the wordmark 18px, and pills have 7px 12px padding at 13px. The word "Sound" is hidden, leaving its dot.
   - Each act stacks its name over its meta (padding `2px 0 8px`, no gap).

@@ -453,8 +453,9 @@ const POSE = {
 - **Pixel ratio:** `dprMax = min(devicePixelRatio, 2)`, starting at `min(dprMax, 1.5)`.
 - **Quality governor.** Six levels: pixel ratios .75, 1 and 1.25 with lighter effects, and 1.5, 1.75 and 2 with full effects. Keep those not above `dprMax` (.75 and 1 always). Start at the highest level that is not above the starting ratio. Lighter effects mean 12 pressure iterations instead of 20 and `renderer.transmissionResolutionScale = 0.5` instead of 1. The page starts with full effects, and a level's effects apply from the first change of level.
   - Measure the real time between frames. Skip the first 30 frames, any frame over 150 ms, and 12 frames after each change of level. Judge the average of every 40 frames.
-  - Over 20.5 ms: go down one level, and never return to the level that was too slow or to any above it.
+  - Over 20.5 ms: go down one level, and rule out the level that was too slow and any above it, apart from the one second chance below.
   - Under 12.5 ms (screens faster than 60 Hz): go up one level, unless that level has already been too slow.
+  - Second chance: stutter while the page loads can cost a level the device could really hold, and on a 60 Hz screen the average never gets under 12.5 ms. So after four averages in a row under 17.6 ms, go up one level, never above the starting one. Each level gets this once; if it is too slow again, it stays ruled out.
   - Phones locked to 30 fps to save battery: if two steps down in a row each fail to make frames more than 7% shorter, and the average is between 30 and 36 ms, go back to the starting level and stop adjusting.
   - `?q=N` in the address holds level N (0 is the lowest; higher numbers are capped at the top level) and turns the governor off.
   - After each change call `resize()`. It sets the pixel ratio and size (`setSize(w, h, false)`), the camera aspect and the liquid's `res`. It does not rebuild the simulation; the full resize listener does both.

@@ -282,7 +282,7 @@ function size() {
   const put = (t, col, x0, x1, base, al, st = 'condensed') => { g.fontStretch = st; g.font = `900 100px Anybody`; g.fontStretch = st; const s = 100 * (x1 - x0) * px / g.measureText(t).width; g.font = `900 ${s}px Anybody`; g.fontStretch = st; g.fillStyle = col; g.textAlign = al; g.fillText(t, (al === 'left' ? x0 : x1) * px + c.width / 2, base * px); return s / px; };
   g.clearRect(0, 0, c.width, c.height);
   if (port) { const m = vw * .055; put('Fade & Fable', '#10193b', -vw / 2 + m, vw / 2 - m, vh * .165, 'left'); }
-  else { const m = vw * .028, i = 1.16, w = Math.min(vw / 2 - m - i, 1.85); put('Fade', '#10193b', -i - w, -i, vh * .72, 'right'); put('Fable', '#9c1613', i, i + w, vh * .72, 'left'); }
+  else { const m = vw * .028, i = innerHeight < 400 ? 1.55 : 1.16, w = Math.min(vw / 2 - m - i, 1.85), b = vh * (innerHeight < 400 ? .5 : .72); put('Fade', '#10193b', -i - w, -i, b, 'right'); put('Fable', '#9c1613', i, i + w, b, 'left'); }
   P.sign.dispose(); P.sign.needsUpdate = true;
   const y = (y0 - view / 2) * (port ? .5 : .52) ; base = y / PITCH - .2; // the story starts on the red stripe in the middle of the first screen
   U.s0.value = sAt(y) - 1.12;
@@ -648,8 +648,9 @@ const TIMES = ['9:00', '10:30', '12:00', '14:15', '16:00'], C = [0, 0, 0, 1], fu
 
 - **Quality governor.** The pole and the head each have their own. Both start at a pixel ratio of `min(devicePixelRatio, 2)`, and their levels are the ratios `[0.75, 1, 1.25, 1.5, 1.75, 2]` not above that (.75 and 1 are always included). The pole's counts frames only while the pole is being drawn and the head is not being created; the head's counts only frames that follow one it actually drew.
   - Measure the real time between frames. Skip the first 30 frames, any frame over 150 ms, and 12 frames after each change of level. Judge the average of every 40 frames.
-  - Over 20.5 ms: go down one level, and never return to the level that was too slow or to any above it.
-  - Under 12.5 ms a level may go back up, but only to one that has not been too slow. Since this page starts at the top level, in practice it only ever steps down.
+  - Over 20.5 ms: go down one level, and rule out the level that was too slow and any above it, apart from the one second chance below.
+  - Under 12.5 ms a level may go back up, but only to one that has not been too slow. Since this page starts at the top level, in practice this never happens.
+  - Second chance: stutter while the page loads can cost a level the device could really hold, and on a 60 Hz screen the average never gets under 12.5 ms. So after four averages in a row under 17.6 ms, go up one level, never above the starting one. Each level gets this once; if it is too slow again, it stays ruled out.
   - Phones locked to 30 fps to save battery: if two steps down in a row each fail to make frames more than 7% shorter, and the average is between 30 and 36 ms, go back to the starting level and stop adjusting.
   - `?q=N` in the address holds level N (0 is the lowest; higher numbers are capped at the top level) and turns the governor off.
 - The pole's loop returns early once `scrollY` is past `#run`, so it stops drawing when covered. Its time step is capped at .033 s.

@@ -535,6 +535,7 @@ When the intro sets `ready`, and on every window resize after that: project the 
   - Shelf head stacks with gap 0; the stage becomes `max(125svh, 960px)` tall.
   - Booking becomes one column; class options and the name/email fields become one column.
 - **≤860px wide and ≤720px high, portrait** (small phones): hero `min-height: 540px`; copy `top: 78px`; eyebrow `margin-bottom: 12px`; h1 `clamp(40px, 11.5vw, 56px)`; lead 14px/1.45, `margin-top: 12px`.
+- The name and email fields and their inputs need `min-width: 0`. Without it they widen the page on a phone held sideways.
 - **≤520px high, landscape** (a phone on its side): words on the left, pot on the right, controls along the bottom.
   - Hero `min-height: 300px`. Nav vertical padding 12px. Copy `top: 62px; bottom: auto; right: auto; max-width: 46vw`; eyebrow `margin-bottom: 10px`; h1 `clamp(34px, 13.5vh, 58px)`; lead 13.5px/1.45, `max-width: 17rem; margin-top: 12px`.
   - Control bar `left: auto; right: var(--gutter); bottom: 12px; justify-content: flex-end`. The tag, scroll cue and hint are hidden.
@@ -545,7 +546,8 @@ When the intro sets `ready`, and on every window resize after that: project the 
 
 - **Quality governor.** Measure real frame times and move between quality levels, lowest first. Each level is a pixel ratio and an effects switch: 0.75, 1 and 1.25 with effects low; 1.5, 1.75 and 2 with effects full. Leave out levels above `dprMax`, but always keep 0.75 and 1. Start at the highest one left. It controls the hero only.
   - Count frames only once the page is ready and while the hero is visible. Skip the first 30 frames, 12 frames after each change, and any gap over 150 ms. Then average every 40 frames.
-  - Average over 20.5 ms: go down one level, and never return to the level that was too slow, so the picture does not bounce between two levels. Under 12.5 ms: go up one level, if that is still allowed.
+  - Average over 20.5 ms: go down one level, and rule out the level that was too slow, apart from the one second chance below, so the picture does not bounce between two levels. Under 12.5 ms: go up one level, if that is still allowed.
+  - Second chance: stutter while the page loads can cost a level the device could really hold, and on a 60 Hz screen the average never gets under 12.5 ms. So after four averages in a row under 17.6 ms, go up one level, never above the starting one. Each level gets this once; if it is too slow again, it stays ruled out.
   - Some phones lock to 30 fps to save battery, and a lower level cannot help them. A step down that leaves the average above 93% of what it was counts as useless. After two useless steps in a row, with the average between 30 and 36 ms, go back to the starting level and stop adjusting.
   - `?q=N` in the URL holds one level for inspection (0 is the lowest; numbers above the top level give the top level).
   - **Effects full:** the key light's shadow map is 2048² with 16 blur samples, and the composer's targets have 4 samples. **Effects low:** 1024², 8 blur samples and 0 samples. Effects are full when the page opens; the switch takes effect from the first change of level. Dispose of the old shadow maps and targets when this changes, then set the pixel ratio and re-run the layout.

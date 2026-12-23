@@ -528,7 +528,8 @@ The **narrow** layout below is for phones held upright: `(max-width: 599px), (ma
 - Swatches are rendered once and copied, never re-rendered.
 - **Quality governor.** Measure real frame times and move between quality levels, lowest first. Here a level is only a pixel ratio: .75, 1, 1.25, 1.5, 1.75 and 2. Leave out levels above the device's own ratio, but always keep .75 and 1. Start at the highest one left.
   - Count a frame only if the frame before it was drawn; a still page says nothing about speed. Skip the first 30 frames, 12 frames after each change, and any gap over 150 ms. Then average every 40 frames.
-  - Average over 20.5 ms: go down one level, and never return to the level that was too slow, so the picture does not bounce between two levels. Under 12.5 ms: go up one level, if that is still allowed.
+  - Average over 20.5 ms: go down one level, and rule out the level that was too slow, apart from the one second chance below, so the picture does not bounce between two levels. Under 12.5 ms: go up one level, if that is still allowed.
+  - Second chance: stutter while the page loads can cost a level the device could really hold, and on a 60 Hz screen the average never gets under 12.5 ms. So after four averages in a row under 17.6 ms, go up one level, never above the starting one. Each level gets this once; if it is too slow again, it stays ruled out.
   - Some phones lock to 30 fps to save battery, and a lower level cannot help them. A step down that leaves the average above 93% of what it was counts as useless. After two useless steps in a row, with the average between 30 and 36 ms, go back to the starting level and stop adjusting.
   - `?q=N` in the URL holds one level for inspection (0 is the lowest; numbers above the top level give the top level).
 - A morph rebuilds all five nails on the CPU each frame, for under half a second.

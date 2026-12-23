@@ -271,12 +271,12 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches, font = (s)
 const LEN = 19.4; let P; try { P = createPole($('gl'), { story: STORY, menu: MENU, font, LEN }); } catch { document.body.classList.add('nogl'); }
 /* ================= quality governor =================
    Watches real frame times and moves between quality levels (lowest first). It steps down within about a
-   second when frames run long, never climbs back to a level that was too slow, and if stepping down
+   second when frames run long, gives a level that was too slow one second chance, and if stepping down
    changes nothing (a phone locked to 30 fps to save battery) it goes back to where it began and stays.
    Add ?q=0 (or 1, 2, ...) to the address to hold one level and look at it. */
 function governor(levels, start, apply) {
-  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, off = false, held = new URLSearchParams(location.search).get('q');
-  const go = (k) => { i = k; skip = 12; apply(levels[i]); };
+  let i = start, cap = levels.length - 1, n = 0, sum = 0, skip = 30, before = 0, useless = 0, good = 0, off = false, held = new URLSearchParams(location.search).get('q');
+  const tried = {}, go = (k) => { i = k; skip = 12; apply(levels[i]); };
   return { get level() { return levels[i]; }, tick(ms) {
     if (held !== null) { const k = Math.min(cap, Math.max(0, +held || 0)); held = null; off = true; go(k); return; }
     if (off || ms > 150) return;
@@ -284,8 +284,10 @@ function governor(levels, start, apply) {
     sum += ms; if (++n < 40) return;
     const avg = sum / n; n = 0; sum = 0;
     if (before) { useless = avg > before * 0.93 ? useless + 1 : 0; before = 0; if (useless >= 2 && avg > 30 && avg < 36) { off = true; go(start); return; } }
-    if (avg > 20.5 && i > 0) { before = avg; cap = i - 1; go(i - 1); }
+    if (avg > 20.5 && i > 0) { good = 0; before = avg; cap = i - 1; go(i - 1); }
     else if (avg < 12.5 && i < cap) go(i + 1);
+    else if (avg < 17.6 && i < start && !tried[i + 1]) { if (++good >= 4) { good = 0; tried[i + 1] = 1; cap = i + 1; go(i + 1); } } // stutter while loading isn't the level's fault: one second chance each
+    else good = 0;
   } };
 }
 let busyHead = false;
@@ -302,7 +304,7 @@ function size() {
   const put = (t, col, x0, x1, base, al, st = 'condensed') => { g.fontStretch = st; g.font = `900 100px Anybody`; g.fontStretch = st; const s = 100 * (x1 - x0) * px / g.measureText(t).width; g.font = `900 ${s}px Anybody`; g.fontStretch = st; g.fillStyle = col; g.textAlign = al; g.fillText(t, (al === 'left' ? x0 : x1) * px + c.width / 2, base * px); return s / px; };
   g.clearRect(0, 0, c.width, c.height);
   if (port) { const m = vw * .055; put('Fade & Fable', '#10193b', -vw / 2 + m, vw / 2 - m, vh * .165, 'left'); }
-  else { const m = vw * .028, i = 1.16, w = Math.min(vw / 2 - m - i, 1.85); put('Fade', '#10193b', -i - w, -i, vh * .72, 'right'); put('Fable', '#9c1613', i, i + w, vh * .72, 'left'); }
+  else { const m = vw * .028, i = innerHeight < 400 ? 1.55 : 1.16, w = Math.min(vw / 2 - m - i, 1.85), b = vh * (innerHeight < 400 ? .5 : .72); put('Fade', '#10193b', -i - w, -i, b, 'right'); put('Fable', '#9c1613', i, i + w, b, 'left'); }
   P.sign.dispose(); P.sign.needsUpdate = true;
   const y = (y0 - view / 2) * (port ? .5 : .52) ; base = y / PITCH - .2; // the story starts on the red stripe in the middle of the first screen
   U.s0.value = sAt(y) - 1.12;
