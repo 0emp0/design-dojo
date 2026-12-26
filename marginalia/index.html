@@ -163,6 +163,7 @@
   @media (max-width: 960px) { .room-head { display: block; } .room-head p { margin-top: 16px; } .street { grid-template-columns: 1fr; } }
   @media (max-width: 700px) { .board { padding: 12px; margin-inline: -8px; } .baize { grid-template-columns: 1fr; gap: 40px; padding: 32px 16px 44px; } .notice, .notice:nth-child(n) { margin-top: 0; transform: rotate(calc(var(--r) * .5)); } .hang b { font-size: 40px; } .chip.blind { order: -1; margin: 0 4px 0 0; } }
   @media (prefers-reduced-motion: reduce) { .hang, .tabs i.off { animation-duration: .01s; animation-iteration-count: 1; } .notice { transition: none; } }
+  @media (max-width: 960px) and (min-aspect-ratio: 851/1000) { .panel { left: auto; right: var(--gutter); } } /* wide but small windows: the panel stays beside the book */
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -338,7 +339,7 @@ new RGBELoader().load(BASE + 'room.hdr', (t) => { t.mapping = THREE.Equirectangu
 scene.environmentIntensity = .42;
 
 /* ================= the books' materials and artwork ================= */
-const weave = { nor: load('book_pattern_nor.webp', 0, 3, 4), rough: load('book_pattern_rough.webp', 0, 3, 4) }, hide = { nor: load('brown_leather_nor.webp', 0, 1.2, 1.7), rough: load('brown_leather_rough.webp', 0, 1.2, 1.7) };
+const weave = { nor: load('book_pattern_nor.webp', 0, 3, 4) }, hide = { nor: load('brown_leather_nor.webp', 0, 1.2, 1.7) };
 const weaveS = load('book_pattern_nor.webp', 0, .8, 4), hideS = load('brown_leather_nor.webp', 0, .35, 1.7);
 const GOLD = '#edbd62', LEATHER = new Set(['Anna Karenina', 'Middlemarch', 'The Odyssey', 'Great Expectations', 'Jane Eyre', 'Wuthering Heights']);
 const FACE = { cloth: ['"Libre Caslon Text"', 700, 1, .1], label: ['"Libre Caslon Text"', 400, 0, .02], paper: ['"Oswald"', 600, 1, .02], split: ['"Abril Fatface"', 400, 0, .01], stripe: ['"Josefin Sans"', 700, 1, .1] };
@@ -577,7 +578,7 @@ function fly(to, d, ease, done, arc = 0) { H.move && (H.move.stop = true); const
 const dim = (to, d) => { const a = veil.material.opacity, i = desk.intensity; veil.visible = true; tw(d, io, (t) => { veil.material.opacity = mix(a, to, t); veil.material.color.setScalar(mix(1, .34, veil.material.opacity)); desk.intensity = mix(i, to * 3.3, t); }, () => { world.visible = !to; veil.visible = !!to; poke(true); }); };
 const dressed = (b) => { if (!b.coverM) { seed = 300 + b.i * 17; b.coverM = matOf(b, coverArt(b), false); } return b.coverM; };
 function unwrap() { // the paper tears down the middle and falls away
-  const b = H.b, src = b.wrapM.map.image, W = src.width, h = src.height, tear = Array.from({ length: 26 }, (_, i) => [W * .5 + (rnd() - .5) * 46, h * i / 25]); H.state = 'moving'; dressed(b); wrapUp(b, false); b.front.material = [b.plain, b.plain, b.plain, b.plain, b.coverM, b.plain]; fillPanel(b);
+  const b = H.b, src = b.wrapM.map.image, W = src.width, h = src.height, tear = Array.from({ length: 26 }, (_, i) => [W * .5 + (rnd() - .5) * 46, h * i / 25]); H.state = 'moving'; dressed(b); wrapUp(b, false); b.btn.textContent = `${b.t} by ${b.a}`; b.front.material = [b.plain, b.plain, b.plain, b.plain, b.coverM, b.plain]; fillPanel(b);
   const halves = [-1, 1].map((s) => { const [c, g] = canvas(W, h); g.beginPath(); g.moveTo(s < 0 ? 0 : W, 0); tear.forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(s < 0 ? 0 : W, h); g.closePath(); g.clip(); g.drawImage(src, 0, 0); g.lineWidth = 9; g.strokeStyle = '#ead3ac'; g.beginPath(); tear.forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); const m = new THREE.Mesh(new THREE.PlaneGeometry(b.w - .4, b.h + .06), new THREE.MeshStandardMaterial({ map: cnTex(c), roughness: .92, transparent: true, side: THREE.DoubleSide })), q = new THREE.Group(); m.position.x = .5 + (b.w - .5) / 2; m.renderOrder = 3; q.position.z = b.t0 / 2 + .05; q.add(m); b.g.add(q); return { q, m, s }; });
   tw(1.15, (t) => t, (t) => { const e = t * t * (1.6 - .6 * t); halves.forEach(({ q, m, s }) => { m.position.x = .5 + (b.w - .5) / 2 + s * e * 9; m.position.y = -e * e * 13; m.position.z = sin(min(1, t * 1.6) * PI / 2) * 4; m.rotation.set(-e * .5, s * e * 1.5, -s * e * .7); m.material.opacity = 1 - ss(.6, 1, t); }); }, () => { halves.forEach(({ q, m }) => { b.g.remove(q); m.geometry.dispose(); m.material.map.dispose(); m.material.dispose(); }); if (H) { H.state = 'closed'; $('r-open').focus({ preventScroll: true }); } poke(true); }); }
 function take(b) {
