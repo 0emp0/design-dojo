@@ -205,7 +205,7 @@
     .log { display: block; background: none; border: 0; padding: 0; }
     .log li, .log li:nth-child(n+3) { display: block; margin-bottom: 30px; }
     .log i, .log li:nth-child(n+3) i { display: block; margin-left: calc(var(--a) / 42 * 100%); width: calc((var(--b) - var(--a)) / 42 * 100%); }
-    .log div, .log li:nth-child(n+3) div { padding: 0; text-align: left; max-width: none; }
+    .log div, .log li:nth-child(n+3) div { justify-self: start; padding: 0; text-align: left; max-width: none; }
     .macros::before { background: linear-gradient(0deg, rgba(11,10,9,.92), rgba(11,10,9,.6) 34%, transparent 56%); }
     .fitting { padding: 0; }
     .fitting form { width: 100%; }
@@ -255,7 +255,7 @@
     .intro-row { gap: 20px; }
     .intro p { font-size: 13px; line-height: 1.45; }
     .intro .clock { font-size: 24px; }
-    .scroll-cue { display: none; }
+    .scroll-cue, .parts { display: none; }
     .caption { bottom: 22px; width: 33vw; }
     .cap-n { margin-bottom: 10px; }
     .cap-n i { width: 70px; }
@@ -477,18 +477,23 @@ const envReady = new RGBELoader().loadAsync('https://dl.polyhaven.org/file/ph-as
   .then((hdr) => { envMat.uniforms.map.value = hdr; envMat.uniforms.has.value = 1; lightStudio(); hdr.dispose(); }).catch(() => {});
 
 // backdrop: a painted gradient far behind the watch, so the glass has something to refract
-const backdropTex = (() => {
-  const c = document.createElement('canvas'); c.width = 1024; c.height = 640;
-  const x = c.getContext('2d'), g = x.createRadialGradient(640, 280, 10, 600, 320, 640);
-  g.addColorStop(0, '#5a5048'); g.addColorStop(0.45, '#352f2a'); g.addColorStop(1, '#1d1a18');
-  x.fillStyle = g; x.fillRect(0, 0, 1024, 640);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: backdropTex, toneMapped: false, depthWrite: false }));
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+  depthWrite: false, toneMapped: false,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+  fragmentShader: `varying vec2 vUv;
+    float n(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
+    void main() {
+      vec2 p = vec2(vUv.x, 1. - vUv.y) * vec2(1024., 640.);
+      float t = clamp((length(p - vec2(640., 280.)) - 10.) / 630., 0., 1.); t = clamp((length(p - mix(vec2(640., 280.), vec2(600., 320.), t)) - 10.) / 630., 0., 1.);
+      vec3 a = vec3(90., 80., 72.), b = vec3(53., 47., 42.), c = vec3(29., 26., 24.);
+      vec3 s = (t < .45 ? mix(a, b, t / .45) : mix(b, c, (t - .45) / .55)) + (n(gl_FragCoord.xy) - .5) * 3.;
+      gl_FragColor = vec4(pow((s / 255. + .055) / 1.055, vec3(2.4)), 1.);
+    }`,
+}));
 backdrop.renderOrder = -1;
 scene.add(backdrop);
 
-const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(1, 1) });
+const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: coarse ? 2 : 4, depthTexture: new THREE.DepthTexture(1, 1) });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, null));
 // shallow depth of field, switched on for the close-ups only
@@ -512,7 +517,7 @@ dof.enabled = false;
 { const draw = dof.render; dof.render = function (r, wb, rb, ...a) { this.uniforms.tDepth.value = rb.depthTexture; draw.call(this, r, wb, rb, ...a); }; }
 composer.addPass(dof);
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.14, 0.4, 1.0);
-composer.addPass(bloom);
+composer.addPass(bloom); bloom.enabled = !coarse;
 composer.addPass(new OutputPass());
 
 const camera = new THREE.PerspectiveCamera(26, 1, 1, 1200);
@@ -1373,6 +1378,7 @@ const finishButtons = document.querySelectorAll('.finish button');
 function show(kind) {
   root = ROOTS[kind]; if (!BUILT[kind]) BUILT[kind] = buildWatch(kind); W = BUILT[kind];
   for (const k in ROOTS) ROOTS[k].visible = k === kind;
+  for (const k in W.L) W.L[k].visible = true; // the finishing shots hide some
 }
 function setLook(next) {
   if (next === look && W) return;
@@ -1395,13 +1401,16 @@ function placePill() {
 addEventListener('resize', placePill);
 
 /* ---------- layout ---------- */
+let sized = '', tall = 1;
 function resize() {
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight, vis = Math.min(h, stage.clientHeight || h), key = [w, h, vis, dpr, fxNow].join();
+  if (key === sized) return; // the address bar sliding away fires resize without changing anything here
+  sized = key; tall = h / vis;
   renderer.setSize(w, h, false);
   composer.setPixelRatio(dpr); composer.setSize(w, h);
   bloom.resolution.set(w, h); dof.uniforms.aspect.value = w / h;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  camera.aspect = w / vis;
+  camera.setViewOffset(w, vis, 0, 0, w, h); // the picture is laid out in the visible part and carries on below it
 }
 addEventListener('resize', resize);
 const tanHalf = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -1537,7 +1546,8 @@ function frame(now) {
     mix(mix(front.z, exploded.z, eRot), backPose.z, b),
   );
 
-  const distFront = portrait ? fit(33, 37, 0.7) : fit(31, 37, 0.74);
+  const squat = Math.max(1, camera.aspect / 0.49); // shorter phone screens: a smaller watch, clear of the words
+  const distFront = portrait ? fit(33, 37, 0.7) * squat : fit(31, 37, 0.74);
   const distExp = portrait ? fit(42, 120, 0.9) : fit(104, 66, 0.92) * (low ? 1.3 : 1);
   const dist = mix(mix(distFront, distExp, eRot), distFront, b);
   const viewH = 2 * dist * tanHalf(), viewW = viewH * camera.aspect;
@@ -1545,7 +1555,7 @@ function frame(now) {
   const shiftExp = portrait ? { x: 0, y: viewH * 0.08 } : { x: viewW * (low ? 0.15 : 0.02), y: viewH * 0.02 };
   root.position.set(
     mix(mix(shiftFront.x, shiftExp.x, eRot), shiftFront.x, b),
-    mix(mix(shiftFront.y, shiftExp.y, eRot), shiftFront.y, b),
+    mix(mix(shiftFront.y, shiftExp.y, eRot), portrait ? viewH * 0.1 : shiftFront.y, b),
     0,
   );
 
@@ -1560,7 +1570,7 @@ function frame(now) {
     const u = g.userData, me = parts.findIndex((x) => x.key === u.key), shot = CLOSE[u.key];
     const ease = (r) => (cut ? 1 : 1 - Math.exp(-dt * r));
     u.lift += ((me === idx ? 1 : 0) - u.lift) * ease(3.6);
-    u.gap = (u.gap || 0) + ((idx < 0 || me === idx ? 0 : me < idx ? 95 : portrait ? -150 : -105) - (u.gap || 0)) * ease(me < idx ? 2.6 : 3.6);
+    u.gap = (u.gap || 0) + ((idx < 0 || me === idx ? 0 : me < idx ? 95 : low ? -520 : portrait ? -150 : -105) - (u.gap || 0)) * ease(me < idx ? 2.6 : 3.6);
     u.sway = (u.sway || 0) + ((me === idx ? local - 0.5 : 0) - (u.sway || 0)) * ease(5);
     const f = u.lift * ex;
     g.position.set(0, 0, (u.offset + 8.5 + u.gap) * ex);
@@ -1587,7 +1597,7 @@ function frame(now) {
   camera.position.copy(eye); camera.quaternion.identity();
   setDof(eye.z - mix(root.position.z, cf.z, cw), mix(60, cr * 1.15, cw), activeKey === 'crystal' ? 0 : 0.007 * ss(0.5, 1, cw));
   lightAt.copy(root.position).lerp(cf, cw);
-  setLights(lightAt, mix(mix(22, 62, ex), cr * 1.35, ss(0.6, 1, cw)), b > 0.5 && false, (coarse ? Math.sin(t * 0.3) * 0.12 : mouse.x * 0.22) + cw * (local - 0.5) * 0.9, mix(1, closeLevel, cw));
+  setLights(lightAt, mix(mix(22, 62, ex), cr * 1.35, ss(0.6, 1, cw)), false, (coarse ? Math.sin(t * 0.3) * 0.12 : mouse.x * 0.22) + cw * (local - 0.5) * 0.9, mix(1, closeLevel, cw));
 
   /* captions */
   intro.style.opacity = String(1 - ss(0.025, 0.08, p));
@@ -1667,8 +1677,8 @@ function drawFitting(rt, vh, dt, cut, t, portrait, low) {
   root.rotation.set(-0.3 + (coarse ? 0 : mouse.y * 0.08), -0.5 + Math.sin(t * 0.3) * 0.08 + (coarse ? 0 : mouse.x * 0.2), 0.06);
   for (const g of W.layers) { g.position.set(0, 0, 0); g.quaternion.identity(); }
   slideStraps(0); closeW = 0; W.M.glass.specularIntensity = 0.12; W.M.plate.normalScale.setScalar(0.5);
-  const dist = portrait ? fit(33, 60, 0.94) : fit(34, 46, low ? 0.95 : 0.76), vH = 2 * dist * tanHalf();
-  root.position.set(portrait ? 0 : vH * camera.aspect * 0.235, portrait ? vH * (0.055 + target) : 0, 0);
+  const dist = portrait ? fit(33, 60, 0.94) * Math.max(1, camera.aspect / 0.49) : fit(34, 46, low ? 0.95 : 0.76), vH = 2 * dist * tanHalf();
+  root.position.set(portrait ? 0 : vH * camera.aspect * 0.235, portrait ? vH * (0.045 + target) : 0, 0);
   camera.position.set(0, 0, dist); camera.up.copy(UP); camera.quaternion.identity();
   setDof(dist, 40, 0);
   setLights(root.position, 24, false, coarse ? Math.sin(t * 0.3) * 0.15 : mouse.x * 0.35);
@@ -1678,7 +1688,7 @@ function drawFitting(rt, vh, dt, cut, t, portrait, low) {
 function paint(raw, dt) {
   // the backdrop is pinned behind everything, square to the camera
   const bh = 2 * 900 * tanHalf() * 1.02;
-  backdrop.position.set(0, 0, -900).applyQuaternion(camera.quaternion).add(camera.position); backdrop.quaternion.copy(camera.quaternion); backdrop.scale.set(bh * camera.aspect, bh, 1);
+  backdrop.position.set(0, 0, -900).applyQuaternion(camera.quaternion).add(camera.position); backdrop.quaternion.copy(camera.quaternion); backdrop.scale.set(bh * camera.aspect, bh * (2 * tall - 1), 1);
   ftAvg += ((dt * 1000) - ftAvg) * 0.05;
   gov.tick(raw);
   if (fpsEl) fpsEl.textContent = `${(1000 / ftAvg).toFixed(0)} fps  ${ftAvg.toFixed(1)} ms  dpr ${dpr}`;
@@ -1705,8 +1715,8 @@ function governor(levels, start, apply) {
     else good = 0;
   } };
 }
-let ftAvg = 16, fxNow = 1;
-const LEVELS = [{ dpr: 0.75, fx: 0 }, { dpr: 1, fx: 0 }, { dpr: 1.25, fx: 0 }, { dpr: 1.5, fx: 1 }, { dpr: 1.75, fx: 1 }, { dpr: 2, fx: 1 }].filter((l) => l.dpr <= dprMax || l.dpr <= 1);
+let ftAvg = 16, fxNow = coarse ? 0 : 1; // the blur and glow cost a phone more than a whole frame; it spends that on sharpness instead
+const LEVELS = [{ dpr: 0.75, fx: 0 }, { dpr: 1, fx: 0 }, { dpr: 1.25, fx: 0 }, { dpr: 1.5, fx: 1 }, { dpr: 1.75, fx: 1 }, { dpr: 2, fx: 1 }].map((l) => (coarse ? { ...l, fx: 0 } : l)).filter((l) => l.dpr <= dprMax || l.dpr <= 1);
 const gov = governor(LEVELS, Math.max(0, LEVELS.findLastIndex((l) => l.dpr <= dpr)), (l) => {
   dpr = l.dpr; renderer.setPixelRatio(dpr);
   if (l.fx !== fxNow) { fxNow = l.fx; bloom.enabled = !!l.fx; for (const t of [composer.renderTarget1, composer.renderTarget2]) { t.samples = l.fx ? 4 : 2; t.dispose(); } }
@@ -1746,7 +1756,7 @@ async function start() {
   setLights(root.position, 22, false, 0);
   setLook(other); cull(false); composer.render(); setLook(first); cull(false); composer.render(); cull(true);
   setLoad(75);
-  { const v = dof.enabled; dof.enabled = true; composer.render(); dof.enabled = v; } // the close-up lens, too
+  if (!coarse) { const v = dof.enabled; dof.enabled = true; composer.render(); dof.enabled = v; } // the close-up lens, too
   setLoad(100);
   requestAnimationFrame((n) => { last = n; frame(n); });
   if (params.has('debug')) Object.assign(window, { ilvar: { scene, camera, renderer, gov, setLook, setStrap, get W() { return W; } } });
