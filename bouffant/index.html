@@ -84,7 +84,7 @@ const spring = (o, k, tgt, K, D, dt) => { o['v' + k] = (o['v' + k] || 0) + ((tgt
 class Sitter {
   constructor(look, dye, wild = 1) { this.tgt = { ...look }; this.cur = { ...look }; this.vel = Object.fromEntries(KEYS.map((k) => [k, 0])); this.hist = []; this.dye = this.was = dye; this.fade = 1; this.t = HASH(dye + look.L) * 9; this.wild = wild; this.eye = this.smile = this.lean = 0; this.want = { eye: 0, smile: 0, lean: 0 }; this.off = LOCKS.map(() => ({ x: 0, y: 0 })); this.off2 = LOOSE.map(() => ({ x: 0, y: 0 })); this.blink = 0; }
   colour(d) { if (d === this.dye) return; this.was = this.dye; this.dye = d; this.fade = still ? 1 : 0; }
-  settle() { Object.assign(this.cur, this.tgt); KEYS.forEach((k) => this.vel[k] = 0); this.hist = []; this.eye = this.want.eye; this.smile = this.want.smile; this.lean = this.want.lean; this.fade = 1; }
+  settle() { Object.assign(this.cur, this.tgt); KEYS.forEach((k) => this.vel[k] = 0); this.hist = []; this.eye = this.want.eye; this.smile = this.want.smile; this.lean = this.want.lean; this.fade = 1; this.L = null; }
   get busy() { return this.fade < 1 || KEYS.some((k) => abs(this.vel[k]) > .006 || abs(this.tgt[k] - this.cur[k]) > .003) || abs(this.eye - this.want.eye) > .01 || abs(this.smile - this.want.smile) > .01 || abs(this.lean - this.want.lean) > .0008 || abs(this.vlean || 0) > .003 || this.off2.some((o) => abs(o.x) + abs(o.y) > .012); }
   step(dt) { this.t += dt; if (still) { this.settle(); return; } this.fade = min(1, this.fade + dt / .55);
     for (let s = 0; s < 2; s++) { for (const k of KEYS) { this.vel[k] += ((this.tgt[k] - this.cur[k]) * 130 - this.vel[k] * 9) * dt / 2; this.cur[k] += this.vel[k] * dt / 2; } spring(this, 'lean', this.want.lean, 70, 9, dt / 2); }
