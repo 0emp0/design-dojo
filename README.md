@@ -54,9 +54,9 @@ Builders, Hertford. Scroll and a house goes up brick by brick, from the first pe
 
 ## Marginalia
 
-Bookshop, Bristol. Pull a book off the shelf to read its first line, or take one wrapped up and unseen.
+Bookshop, Bristol. Take a book off the shelf and read its first pages, or take one wrapped up and unseen.
 
-[![The Marginalia site: a green bookshop page beside a wooden bookcase of old books](screenshots/marginalia.jpg)](https://emp0-landing.vercel.app/services/web-design/marginalia)
+[![The Marginalia site: a gold headline on a dark wooden bookcase, with old cloth and leather books, a bronze whale and a marble bust on its shelves](screenshots/marginalia.jpg)](https://emp0-landing.vercel.app/services/web-design/marginalia)
 
 [See it live](https://emp0-landing.vercel.app/services/web-design/marginalia) · [Code](marginalia/index.html) · [Prompt](marginalia/PROMPT.md)
 
